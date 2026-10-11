@@ -29,8 +29,10 @@ var mouse_pos_at_click: Vector2
 var shot_count: int = 0
 var current_par: int = 0
 
+var rng_seed: int = 12345 # applied at startup and on every level load
+
 func _ready() -> void:
-	seed(12345)
+	seed(rng_seed)
 	shot_count = 0
 
 func _input(event: InputEvent) -> void:

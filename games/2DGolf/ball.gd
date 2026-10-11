@@ -19,6 +19,8 @@ var last_shot_power: float = 0.
 var last_shot_angle: float = 0.
 var score_tween: Tween
 
+signal shot_fired(angle_degrees: float, power: float)
+
 # Sound
 @onready var ball_in_hole_AS: AudioStreamPlayer2D = $BallInHoleAS
 @onready var ball_hit_01_AS: AudioStreamPlayer2D = $BallHit01AS
@@ -119,6 +121,7 @@ func shoot(angle_degrees: float, power: float):
 	
 	last_shot_power = snappedf(power * 100., 1.)
 	last_shot_angle = Vector2.UP.angle_to(shot_vec if !Game.reverse_mouse_draw else -shot_vec)
+	shot_fired.emit(angle_degrees, power)
 
 func _integrate_forces(_state: PhysicsDirectBodyState2D) -> void:
 	if freeze: return
