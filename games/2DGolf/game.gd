@@ -30,7 +30,7 @@ var shot_count: int = 0
 var current_par: int = 0
 
 func _ready() -> void:
-	randomize()
+	seed(12345)
 	shot_count = 0
 
 func _input(event: InputEvent) -> void:
