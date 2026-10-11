@@ -95,6 +95,34 @@ with GolfEnv() as env:                       # GolfEnv(render=True) for screensh
 shots three times (two fresh processes, then a reset of the second) and compares the
 hash after every shot.
 
+## Invariant Monitor (bug detector)
+
+`invariant_monitor.py` checks fixed rules on every physics tick, with no AI:
+`invalid_state`, `impossible_speed`, `out_of_bounds`, `never_rests`,
+`hole_mismatch`, `stroke_mismatch`. The thresholds, and the game numbers they come
+from, are explained at the top of the file. Attach it to the env and every tick is
+checked, including ticks inside a long `wait`:
+
+```python
+monitor = InvariantMonitor()
+with GolfEnv(monitor=monitor) as env:
+    ...
+print(monitor.summary(), monitor.violations)
+```
+
+`python harness/monitored_agent.py --shots 50` plays random shots across all four
+levels under the monitor. `python harness/test_invariant_monitor.py` checks each rule
+on synthetic ticks.
+
+### Planted bugs
+
+Start the game with `-- --bug=<name>` (or `GolfEnv(bugs=[...])`,
+`monitored_agent.py --bug <name>`). Off by default; with no flag the game is unchanged.
+
+| Bug | Effect |
+|---|---|
+| `wall_speedup` | Ball speed x1.1 on every wall hit |
+
 ## Files
 
 | File | Purpose |
@@ -102,6 +130,9 @@ hash after every shot.
 | `replay.gd` | Headless replay of one trace; prints final snapshot, hash, shots, collisions |
 | `run_replays.py` | Runs `replay.gd` N times and compares the results |
 | `golf_env.py` | Live Python interface: `reset` / `step` / `wait_until_rest` / `screenshot` |
+| `invariant_monitor.py` | Per-tick rule checks (the bug detector) |
+| `monitored_agent.py` | Random agent across all levels under the monitor, optional `--bug` |
+| `test_invariant_monitor.py` | Unit tests for each rule |
 | `random_agent.py` | Random agent; checks live runs are identical |
 | `sim_mouse_player.gd` | Simulated human: plays level 1 via mouse events while recording |
 | `traces/level01_4shots.json` | Hand-written test: 4 shots, one while moving, one full power |
