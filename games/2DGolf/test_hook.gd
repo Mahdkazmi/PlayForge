@@ -14,6 +14,11 @@ extends Node
 #             before the tick, so Ball._integrate_forces sees the new velocity.
 #   "physics" inside the tick's physics frame (a shot fired from _physics_process),
 #             after _integrate_forces has already run for that frame.
+#
+# Live control: run with  --fixed-fps 120 ... -- --control-port=<port>  and connect
+# over TCP (see harness/golf_env.py). Messages are one JSON object per line. The game
+# only advances while a command needs ticks; otherwise it waits in _process, between
+# physics frames, which is where shots fire (the "idle" phase).
 
 const CHECKPOINT_EVERY: int = 60
 
@@ -32,9 +37,15 @@ var replay_log: Array = [] # one entry per fired-or-refused replay shot
 
 var checkpoints: Dictionary = {} # tick -> state hash, while recording or replaying
 
+var _peer: StreamPeerTCP = null # live control connection
+var _inbox: PackedByteArray = []
+var _pending: Dictionary = {} # command waiting for ticks to pass
+var _wait_start_tick: int = 0
+
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--record="): start_recording(arg.trim_prefix("--record="))
+		elif arg.begins_with("--control-port="): _start_control(int(arg.trim_prefix("--control-port=")))
 
 func _physics_process(_delta: float) -> void:
 	var scene := get_tree().current_scene
@@ -52,6 +63,7 @@ func _physics_process(_delta: float) -> void:
 func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	if scene && scene.get_instance_id() == _scene_id: _fire_due_shots("idle", tick + 1)
+	if _peer != null: _control()
 
 func _exit_tree() -> void:
 	if recording && !trace.is_empty(): _save_trace()
@@ -120,6 +132,124 @@ func _fire_due_shots(phase: String, the_tick: int) -> void:
 		var before: int = _shots_fired
 		_ball.shoot(s.angle_degrees, s.power)
 		replay_log.append({"tick": s.tick, "phase": phase, "fired_on": the_tick, "fired": _shots_fired > before, "speed_before": speed})
+
+# --- Live control ---
+
+func _start_control(port: int) -> void:
+	var server := TCPServer.new()
+	if server.listen(port, "127.0.0.1") != OK:
+		push_error("TestHook: cannot listen on port %d" % port)
+		get_tree().quit(1)
+		return
+	var deadline: int = Time.get_ticks_msec() + 30000
+	while !server.is_connection_available():
+		if Time.get_ticks_msec() > deadline:
+			push_error("TestHook: no controller connected on port %d" % port)
+			get_tree().quit(1)
+			return
+		OS.delay_msec(10)
+	_peer = server.take_connection()
+	server.stop()
+
+# Called every idle frame in control mode. Finishes the pending command once its
+# ticks have passed, then blocks on the socket until a command needs ticks again.
+func _control() -> void:
+	if !_pending.is_empty():
+		if !_pending_done(): return
+		var cmd: Dictionary = _pending
+		_pending = {}
+		var reply: Dictionary = {"ok": true}
+		if cmd.cmd == "wait_until_rest": reply["ticks"] = tick - _wait_start_tick
+		if cmd.has("fired"): reply["fired"] = cmd.fired
+		_reply_state(reply)
+	while _pending.is_empty():
+		var line: String = _read_line()
+		if line == "":
+			get_tree().quit()
+			return
+		var cmd: Variant = JSON.parse_string(line)
+		if cmd is Dictionary: _handle(cmd)
+		else: _send({"ok": false, "error": "invalid JSON"})
+
+func _handle(cmd: Dictionary) -> void:
+	match cmd.get("cmd", ""):
+		"reset":
+			Game.rng_seed = int(cmd.get("seed", Game.rng_seed))
+			replaying = false
+			recording = false
+			if cmd.get("record", "") != "": start_recording(cmd.record)
+			var level: String = cmd.get("level", "res://scenes/level_01.tscn")
+			if !ResourceLoader.exists(level):
+				_send({"ok": false, "error": "no such level: " + level})
+				return
+			var scene := get_tree().current_scene
+			cmd["old_scene"] = scene.get_instance_id() if scene else 0
+			get_tree().change_scene_to_file(level)
+			_pending = cmd
+		"shoot":
+			if !is_instance_valid(_ball):
+				_send({"ok": false, "error": "no ball: call reset first"})
+				return
+			var before: int = _shots_fired
+			_ball.shoot(float(cmd.angle), float(cmd.power))
+			cmd["fired"] = _shots_fired > before
+			cmd["until"] = tick + 1 # advance one tick so the shot takes effect
+			_pending = cmd
+		"wait":
+			cmd["until"] = tick + maxi(1, int(cmd.get("ticks", 1)))
+			_pending = cmd
+		"wait_until_rest":
+			_wait_start_tick = tick
+			cmd["until"] = tick + int(cmd.get("max_ticks", 36000))
+			if _at_rest(): _reply_state({"ok": true, "ticks": 0})
+			else: _pending = cmd
+		"state":
+			_reply_state({"ok": true})
+		"screenshot":
+			if DisplayServer.get_name() == "headless":
+				_send({"ok": false, "error": "screenshots need rendering: start the env with render=True"})
+				return
+			RenderingServer.force_draw(true, 0.0)
+			var png: PackedByteArray = get_viewport().get_texture().get_image().save_png_to_buffer()
+			_send({"ok": true, "png_base64": Marshalls.raw_to_base64(png)})
+		"close":
+			_send({"ok": true})
+			get_tree().quit()
+		var other:
+			_send({"ok": false, "error": "unknown command: " + str(other)})
+
+func _pending_done() -> bool:
+	if _pending.cmd == "reset":
+		var scene := get_tree().current_scene
+		return scene != null && scene.get_instance_id() != _pending.old_scene 			&& scene.get_instance_id() == _scene_id && tick >= 1
+	if _pending.cmd == "wait_until_rest" && _at_rest(): return true
+	return tick >= _pending.until
+
+func _at_rest() -> bool:
+	return is_instance_valid(_ball) && (_ball.sleeping || _ball.freeze)
+
+func _reply_state(reply: Dictionary) -> void:
+	reply["snapshot"] = get_snapshot()
+	reply["hash"] = get_state_hash()
+	_send(reply)
+
+func _send(msg: Dictionary) -> void:
+	_peer.put_data((JSON.stringify(msg, "", false, true) + "
+").to_utf8_buffer())
+
+func _read_line() -> String:
+	while true:
+		var i: int = _inbox.find(10)
+		if i >= 0:
+			var line: String = _inbox.slice(0, i).get_string_from_utf8()
+			_inbox = _inbox.slice(i + 1)
+			return line
+		_peer.poll()
+		if _peer.get_status() != StreamPeerTCP.STATUS_CONNECTED: return ""
+		var n: int = _peer.get_available_bytes()
+		if n > 0: _inbox.append_array(_peer.get_data(n)[1])
+		else: OS.delay_usec(200)
+	return ""
 
 # --- State ---
 
