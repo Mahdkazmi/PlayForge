@@ -95,22 +95,30 @@ func finish_shot():
 	if get_global_mouse_position() == Game.mouse_pos_at_click: return
 	
 	var power_lerp: float = (mouse_line.points[1].length() / Game.max_mouse_line_length)
+	var shot_dir: Vector2 = -mouse_line.points[1].normalized()
+	if Game.reverse_mouse_draw: shot_dir *= -1.
+	shoot(rad_to_deg(shot_dir.angle()), power_lerp)
+
+# angle_degrees: direction the ball travels (0 = right, 90 = down). power: 0..1
+func shoot(angle_degrees: float, power: float):
+	if freeze || !can_shoot: return
+	power = clampf(power, 0., 1.)
 	
 	if randf() > .66:
-		ball_hit_01_AS.pitch_scale = lerpf(.5, 1.5, power_lerp) + randf_range(-.1, .1)
+		ball_hit_01_AS.pitch_scale = lerpf(.5, 1.5, power) + randf_range(-.1, .1)
 		ball_hit_01_AS.play()
 	else:
-		ball_hit_01_AS.pitch_scale = lerpf(.5, 1.5, power_lerp) + randf_range(-.1, .1)
+		ball_hit_01_AS.pitch_scale = lerpf(.5, 1.5, power) + randf_range(-.1, .1)
 		ball_hit_01_AS.play()
 	
-	var shot_vec:Vector2 = -mouse_line.points[1].normalized() * Game.shot_power * power_lerp
-	if Game.reset_velocity_on_shot: linear_velocity = shot_vec if !Game.reverse_mouse_draw else -shot_vec
-	else: apply_central_impulse(shot_vec if !Game.reverse_mouse_draw else -shot_vec)
+	var shot_vec: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(angle_degrees)) * Game.shot_power * power
+	if Game.reset_velocity_on_shot: linear_velocity = shot_vec
+	else: apply_central_impulse(shot_vec)
 	
 	Game.shot_count += 1
 	
-	last_shot_power = snappedf(power_lerp * 100., 1.)
-	last_shot_angle = Vector2.UP.angle_to(shot_vec)
+	last_shot_power = snappedf(power * 100., 1.)
+	last_shot_angle = Vector2.UP.angle_to(shot_vec if !Game.reverse_mouse_draw else -shot_vec)
 
 func _integrate_forces(_state: PhysicsDirectBodyState2D) -> void:
 	if freeze: return
