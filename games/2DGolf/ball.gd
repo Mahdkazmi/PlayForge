@@ -184,3 +184,4 @@ func _on_body_entered(_body: Node) -> void:
 	ball_impact_AS.pitch_scale = lerpf(1.2, .8, linear_velocity.length() / Game.shot_power) + randf_range(-.025, .025)
 	ball_impact_AS.volume_db = lerpf(ball_impact_volume_ref - 5., ball_impact_volume_ref + 5, linear_velocity.length() / Game.shot_power)
 	ball_impact_AS.play()
+	if "wall_speedup" in Game.bugs: linear_velocity *= 1.1 # planted bug, off by default

@@ -31,9 +31,15 @@ var current_par: int = 0
 
 var rng_seed: int = 12345 # applied at startup and on every level load
 
+# Deliberately planted bugs for testing, enabled with  -- --bug=name[,name]
+# wall_speedup: the ball speeds up by 10% on every wall hit
+var bugs: PackedStringArray = []
+
 func _ready() -> void:
 	seed(rng_seed)
 	shot_count = 0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bug="): bugs = arg.trim_prefix("--bug=").split(",", false)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"): get_tree().quit()
