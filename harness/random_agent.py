@@ -5,7 +5,7 @@
 Plays one episode of random shots on level 1 through GolfEnv. After each shot it
 either waits for the ball to come to rest, or waits a random 30-180 ticks so the
 next shot hits a moving ball. The same episode is run three times:
-  run 1: fresh Godot process (its trace is saved to --trace)
+  run 1: fresh Godot process (its trace is saved to --trace, default harness/out/)
   run 2: another fresh Godot process
   run 3: run 2's process, reset again (checks reset leaves no state behind)
 and the state hash after every shot is compared across the runs.
@@ -15,7 +15,7 @@ import argparse
 import random
 import sys
 
-from golf_env import HARNESS, GolfEnv, OUT
+from golf_env import GolfEnv, OUT
 
 
 def episode(env: GolfEnv, seed: int, agent_seed: int, shots: int, trace_path) -> list[dict]:
@@ -47,14 +47,15 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=12345, help="game seed")
     ap.add_argument("--agent-seed", type=int, default=7, help="seed for the agent's random choices")
     ap.add_argument("--shots", type=int, default=8)
-    ap.add_argument("--trace", default=str(HARNESS / "traces" / "level01_random_agent.json"))
+    ap.add_argument("--trace", default=str(OUT / "random_agent_run1.json"),
+                    help="where to save run 1's trace (harness/traces/ holds the reference copies)")
     ap.add_argument("--godot", default=None)
     args = ap.parse_args()
 
     run = lambda env, n, trace: episode(env, args.seed, args.agent_seed, args.shots, trace)
     with GolfEnv(godot=args.godot) as env:
         run1 = run(env, 1, args.trace)
-    with GolfEnv(godot=args.godot) as env:
+    with GolfEnv(godot=args.godot, fresh_process=False) as env:  # run 3 reuses this process
         run2 = run(env, 2, OUT / "random_agent_run2.json")
         run3 = run(env, 3, OUT / "random_agent_run3.json")
 

@@ -14,6 +14,13 @@ phase), exactly as mouse input and trace replays do, so runs are reproducible.
 Every reset starts a new trace in the harness trace format; it is written as the
 episode runs and can be replayed with run_replays.py.
 
+Each reset starts a fresh Godot process by default. Godot's physics carries hidden
+state across levels inside one process (an episode on level 4 played after levels
+1-3 differs from the same episode in a fresh process), so only fresh-process
+episodes are guaranteed to match a replay of their trace. fresh_process=False
+reuses the process (faster); reloading the same level that way has matched so far,
+switching levels does not.
+
 Per-tick data: every reply carries one row per physics tick that passed, as dicts in
 env.last_ticks (tick, x, y, vx, vy, sleeping, in_hole, shot_count, shots_fired,
 shot_power). Pass monitor= (e.g. invariant_monitor.InvariantMonitor) to have them
@@ -44,7 +51,7 @@ class GolfEnvError(RuntimeError):
 
 class GolfEnv:
     def __init__(self, godot: str | None = None, render: bool = False, timeout: float = 60.0,
-                 bugs: list[str] | tuple = (), monitor=None):
+                 bugs: list[str] | tuple = (), monitor=None, fresh_process: bool = True):
         """Start a Godot instance and connect to it.
 
         godot: path to the Godot 4.7.2 executable (default: $GODOT, else `godot`).
@@ -52,16 +59,27 @@ class GolfEnv:
         bugs: planted bugs to switch on, e.g. ["wall_speedup"] (see game.gd).
         monitor: object with start_episode(level_info), feed(ticks) and
             on_shot(fired, snapshot); called on every reset / reply / shot.
+        fresh_process: restart Godot on every reset after the first, so each
+            episode is exactly reproducible (see module docstring).
         """
         self.godot = godot or os.environ.get("GODOT", "godot")
         self.render = render
         self.monitor = monitor
+        self.fresh_process = fresh_process
         self.trace_path: Path | None = None
         self.level_info: dict = {}
         self.last_info: dict = {}
         self.last_ticks: list[dict] = []
         self._episode = 0
+        self._hole_settled = False
+        self._timeout = timeout
+        self._bugs = list(bugs)
+        self._sock = None
+        self._log = None
+        self._start()
 
+    def _start(self) -> None:
+        timeout, bugs, render = self._timeout, self._bugs, self.render
         port = _free_port()
         OUT.mkdir(exist_ok=True)
         self._log_path = OUT / f"godot_env_{port}.log"
@@ -96,6 +114,9 @@ class GolfEnv:
         """
         if not level.startswith("res://"):
             level = f"res://scenes/{level}.tscn"
+        if self.fresh_process and self._episode > 0:
+            self._stop()
+            self._start()
         self._episode += 1
         if trace_path is None:
             name = f"{Path(level).stem}_seed{seed}_{time.strftime('%Y%m%d_%H%M%S')}_{self._episode}.json"
@@ -105,6 +126,7 @@ class GolfEnv:
         reply = self._call({"cmd": "reset", "seed": seed, "level": level, "record": self.trace_path.as_posix()},
                            feed=False)
         self.level_info = reply["level_info"]
+        self._hole_settled = False
         if self.monitor:
             self.monitor.start_episode(self.level_info)
             self.monitor.feed(self.last_ticks)
@@ -127,12 +149,21 @@ class GolfEnv:
             raise ValueError(f"unknown action type: {kind!r}")
         return reply["snapshot"], reply["hash"]
 
-    def wait_until_rest(self, max_ticks: int = 36000) -> tuple[dict, str]:
+    def wait_until_rest(self, max_ticks: int = 36000, after_hole_s: float = 1.0) -> tuple[dict, str]:
         """Advance until the ball is asleep or in the hole (or max_ticks pass).
 
-        last_info["ticks"] says how many ticks were advanced.
+        When the ball has been holed, the game keeps running for after_hole_s more
+        seconds (once per hole) so the scoring animation plays out: some bugs only
+        show up there. last_info["ticks"] says how many ticks were advanced in all.
         """
         reply = self._call({"cmd": "wait_until_rest", "max_ticks": max_ticks})
+        if reply["snapshot"]["in_hole"] and not self._hole_settled and after_hole_s > 0:
+            self._hole_settled = True
+            waited, ticks = reply.get("ticks", 0), list(self.last_ticks)
+            n = round(after_hole_s * self.level_info.get("physics_ticks_per_second", 120))
+            reply = self._call({"cmd": "wait", "ticks": n})
+            self.last_ticks = ticks + self.last_ticks
+            self.last_info["ticks"] = waited + n
         return reply["snapshot"], reply["hash"]
 
     def state(self) -> tuple[dict, str]:
@@ -145,8 +176,11 @@ class GolfEnv:
         return base64.b64decode(self._call({"cmd": "screenshot"})["png_base64"])
 
     def close(self) -> None:
+        self._stop()
+
+    def _stop(self) -> None:
         try:
-            if getattr(self, "_sock", None):
+            if self._sock:
                 try:
                     self._send({"cmd": "close"})
                 except OSError:
@@ -159,7 +193,9 @@ class GolfEnv:
                 except subprocess.TimeoutExpired:
                     self._proc.kill()
         finally:
-            self._log.close()
+            if self._log:
+                self._log.close()
+                self._log = None
 
     def __enter__(self):
         return self

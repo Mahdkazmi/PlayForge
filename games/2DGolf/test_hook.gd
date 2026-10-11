@@ -28,6 +28,8 @@ var _ball: Node = null
 var _shots_fired: int = 0
 var _level_shots: int = 0 # shot_fired signals since the level loaded
 var _shot_power_since_sample: float = 0.0
+var _shot_impulse_since_sample: Vector2 = Vector2.ZERO # nominal shot vectors since the last row
+var _shot_v0: Variant = null # ball velocity at the moment of a controller shot (from the physics server)
 
 var recording: bool = false
 var record_path: String = ""
@@ -43,8 +45,10 @@ var _peer: StreamPeerTCP = null # live control connection
 var _inbox: PackedByteArray = []
 var _pending: Dictionary = {} # command waiting for ticks to pass
 var _wait_start_tick: int = 0
+var _last_shot_tick: int = -100 # tick on which the last controller shot was fired
 # Per-tick rows for the controller (one per physics tick, sent with each reply).
-const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired", "shot_power"]
+const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired",
+	"shot_power", "shot_ix", "shot_iy", "shot_v0x", "shot_v0y"]
 var _samples: Array = []
 
 func _ready() -> void:
@@ -84,7 +88,10 @@ func _on_scene_loaded(scene: Node) -> void:
 	checkpoints = {}
 	_level_shots = 0
 	_shot_power_since_sample = 0.0
+	_shot_impulse_since_sample = Vector2.ZERO
+	_shot_v0 = null
 	_samples = []
+	_last_shot_tick = -100
 	_ball = scene.get_node_or_null("Ball") if scene else null
 	if !(_ball is Ball):
 		_ball = null
@@ -99,6 +106,8 @@ func _on_shot_fired(angle_degrees: float, power: float) -> void:
 	_shots_fired += 1
 	_level_shots += 1
 	_shot_power_since_sample += power
+	# The impulse the shot is supposed to apply, from its requested angle and power.
+	_shot_impulse_since_sample += Vector2.RIGHT.rotated(deg_to_rad(angle_degrees)) * Game.shot_power * power
 	if !recording || trace.is_empty(): return
 	# A shot fired outside a physics frame (mouse input) takes effect on the next tick.
 	var in_physics: bool = Engine.is_in_physics_frame()
@@ -203,9 +212,15 @@ func _handle(cmd: Dictionary) -> void:
 				_send({"ok": false, "error": "no ball: call reset first"})
 				return
 			var before: int = _shots_fired
+			var was_sleeping: bool = _ball.sleeping
+			var v0: Vector2 = PhysicsServer2D.body_get_state(_ball.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
 			_ball.shoot(float(cmd.angle), float(cmd.power))
+			if _shots_fired > before: _shot_v0 = v0
 			cmd["fired"] = _shots_fired > before
-			cmd["until"] = tick + 1 # advance one tick so the shot takes effect
+			if cmd.fired: _last_shot_tick = tick
+			# Advance until the shot shows in the ball's state: one tick, or two if the
+			# ball was asleep (a sleeping body only reports its new velocity a tick later).
+			cmd["until"] = tick + (2 if was_sleeping && cmd.fired else 1)
 			_pending = cmd
 		"wait":
 			cmd["until"] = tick + maxi(1, int(cmd.get("ticks", 1)))
@@ -237,8 +252,10 @@ func _pending_done() -> bool:
 	if _pending.cmd == "wait_until_rest" && _at_rest(): return true
 	return tick >= _pending.until
 
+# Right after a shot on a sleeping ball, `sleeping` is still true for a tick, so it
+# only counts as rest two ticks after the last shot.
 func _at_rest() -> bool:
-	return is_instance_valid(_ball) && (_ball.sleeping || _ball.freeze)
+	return is_instance_valid(_ball) && (_ball.freeze || (_ball.sleeping && tick - _last_shot_tick >= 2))
 
 func _reply_state(reply: Dictionary) -> void:
 	reply["snapshot"] = _json_safe(get_snapshot())
@@ -249,12 +266,23 @@ func _reply_state(reply: Dictionary) -> void:
 	_send(reply)
 
 # State at the start of this physics frame (after the previous step), like the hash.
-# shot_power is the total power of shots fired since the previous row.
+# shot_power / shot_ix, shot_iy: total power and nominal impulse vector (what the
+# requested angle and power should apply) of shots fired since the previous row.
+# For shots fired between frames (env, mouse, replay "idle"), the impulse is already
+# in this row's velocity (a row later if the ball was asleep).
+# shot_v0x, shot_v0y: for a controller shot, the ball's real velocity at the moment it
+# was fired. A physics step runs between the previous row and the shot, so this can
+# differ from the previous row (e.g. after a bounce). null if not known.
 func _sample() -> Array:
+	var v0: Variant = _shot_v0
 	var row: Array = [tick, _num(_ball.global_position.x), _num(_ball.global_position.y),
 		_num(_ball.linear_velocity.x), _num(_ball.linear_velocity.y), int(_ball.sleeping), int(_ball.freeze),
-		Game.shot_count, _level_shots, _shot_power_since_sample]
+		Game.shot_count, _level_shots, _shot_power_since_sample,
+		_shot_impulse_since_sample.x, _shot_impulse_since_sample.y,
+		_num(v0.x) if v0 != null else null, _num(v0.y) if v0 != null else null]
 	_shot_power_since_sample = 0.0
+	_shot_impulse_since_sample = Vector2.ZERO
+	_shot_v0 = null
 	return row
 
 # Facts about the loaded level that invariant checks need, read from the game itself.
@@ -290,6 +318,7 @@ func _level_info() -> Dictionary:
 		"sleep_threshold_linear": ProjectSettings.get_setting("physics/2d/sleep_threshold_linear"),
 		"time_before_sleep": ProjectSettings.get_setting("physics/2d/time_before_sleep"),
 		"max_distance_to_score": Game.max_distance_to_score,
+		"reset_velocity_on_shot": Game.reset_velocity_on_shot,
 		"bugs": Array(Game.bugs),
 	}
 
