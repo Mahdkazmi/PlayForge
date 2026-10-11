@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Game="*res://game.gd"
+TestHook="*res://test_hook.gd"
 
 [display]
 
