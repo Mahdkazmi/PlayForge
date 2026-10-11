@@ -26,6 +26,8 @@ var tick: int = 0 # physics ticks since the current scene was loaded
 var _scene_id: int = 0
 var _ball: Node = null
 var _shots_fired: int = 0
+var _level_shots: int = 0 # shot_fired signals since the level loaded
+var _shot_power_since_sample: float = 0.0
 
 var recording: bool = false
 var record_path: String = ""
@@ -41,6 +43,9 @@ var _peer: StreamPeerTCP = null # live control connection
 var _inbox: PackedByteArray = []
 var _pending: Dictionary = {} # command waiting for ticks to pass
 var _wait_start_tick: int = 0
+# Per-tick rows for the controller (one per physics tick, sent with each reply).
+const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired", "shot_power"]
+var _samples: Array = []
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -56,6 +61,7 @@ func _physics_process(_delta: float) -> void:
 		_on_scene_loaded(scene)
 	tick += 1
 	_fire_due_shots("physics", tick)
+	if _peer != null && is_instance_valid(_ball): _samples.append(_sample())
 	if (recording || replaying) && tick % CHECKPOINT_EVERY == 0:
 		checkpoints[tick] = get_state_hash()
 		if recording && !trace.is_empty(): _save_trace()
@@ -76,6 +82,9 @@ func start_recording(path: String) -> void:
 
 func _on_scene_loaded(scene: Node) -> void:
 	checkpoints = {}
+	_level_shots = 0
+	_shot_power_since_sample = 0.0
+	_samples = []
 	_ball = scene.get_node_or_null("Ball") if scene else null
 	if !(_ball is Ball):
 		_ball = null
@@ -88,6 +97,8 @@ func _on_scene_loaded(scene: Node) -> void:
 
 func _on_shot_fired(angle_degrees: float, power: float) -> void:
 	_shots_fired += 1
+	_level_shots += 1
+	_shot_power_since_sample += power
 	if !recording || trace.is_empty(): return
 	# A shot fired outside a physics frame (mouse input) takes effect on the next tick.
 	var in_physics: bool = Engine.is_in_physics_frame()
@@ -160,6 +171,7 @@ func _control() -> void:
 		_pending = {}
 		var reply: Dictionary = {"ok": true}
 		if cmd.cmd == "wait_until_rest": reply["ticks"] = tick - _wait_start_tick
+		if cmd.cmd == "reset": reply["level_info"] = _level_info()
 		if cmd.has("fired"): reply["fired"] = cmd.fired
 		_reply_state(reply)
 	while _pending.is_empty():
@@ -229,9 +241,73 @@ func _at_rest() -> bool:
 	return is_instance_valid(_ball) && (_ball.sleeping || _ball.freeze)
 
 func _reply_state(reply: Dictionary) -> void:
-	reply["snapshot"] = get_snapshot()
+	reply["snapshot"] = _json_safe(get_snapshot())
+	reply["sample_columns"] = SAMPLE_COLUMNS
+	reply["samples"] = _samples
+	_samples = []
 	reply["hash"] = get_state_hash()
 	_send(reply)
+
+# State at the start of this physics frame (after the previous step), like the hash.
+# shot_power is the total power of shots fired since the previous row.
+func _sample() -> Array:
+	var row: Array = [tick, _num(_ball.global_position.x), _num(_ball.global_position.y),
+		_num(_ball.linear_velocity.x), _num(_ball.linear_velocity.y), int(_ball.sleeping), int(_ball.freeze),
+		Game.shot_count, _level_shots, _shot_power_since_sample]
+	_shot_power_since_sample = 0.0
+	return row
+
+# Facts about the loaded level that invariant checks need, read from the game itself.
+func _level_info() -> Dictionary:
+	var scene := get_tree().current_scene
+	var goal: Node2D = scene.get_node_or_null("Goal")
+	var radius: float = (_ball.get_node("CollisionShape2D").shape as CircleShape2D).radius
+	# Course = inside of the four long border walls (static rectangles >= 1000 px long).
+	var centre := Vector2(960, 540)
+	var bounds := {"left": -INF, "right": INF, "top": -INF, "bottom": INF}
+	var max_gravity: float = 0.0
+	for node in scene.find_children("*", "", true, false):
+		if node is CollisionShape2D && node.get_parent() is StaticBody2D && node.shape is RectangleShape2D:
+			var r: Rect2 = node.global_transform * (node.shape as RectangleShape2D).get_rect()
+			if r.size.y >= 1000: # vertical wall
+				if r.get_center().x < centre.x: bounds.left = maxf(bounds.left, r.end.x)
+				else: bounds.right = minf(bounds.right, r.position.x)
+			elif r.size.x >= 1000: # horizontal wall
+				if r.get_center().y < centre.y: bounds.top = maxf(bounds.top, r.end.y)
+				else: bounds.bottom = minf(bounds.bottom, r.position.y)
+		if node is Area2D && node.gravity_space_override != Area2D.SPACE_OVERRIDE_DISABLED:
+			max_gravity += node.gravity
+	return {
+		"level": scene.scene_file_path.get_file(),
+		"par": Game.current_par,
+		"hole": [goal.global_position.x, goal.global_position.y] if goal else null,
+		"course": bounds,
+		"ball_radius": radius,
+		"shot_power": Game.shot_power,
+		"linear_damp": _ball.linear_damp,
+		"max_area_gravity": max_gravity,
+		"physics_ticks_per_second": Engine.physics_ticks_per_second,
+		"sleep_threshold_linear": ProjectSettings.get_setting("physics/2d/sleep_threshold_linear"),
+		"time_before_sleep": ProjectSettings.get_setting("physics/2d/time_before_sleep"),
+		"max_distance_to_score": Game.max_distance_to_score,
+		"bugs": Array(Game.bugs),
+	}
+
+# JSON has no NaN or infinity: send them as strings.
+func _num(v: float) -> Variant:
+	if is_nan(v): return "nan"
+	if is_inf(v): return "inf" if v > 0 else "-inf"
+	return v
+
+func _json_safe(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_FLOAT: return _num(v)
+		TYPE_ARRAY: return v.map(_json_safe)
+		TYPE_DICTIONARY:
+			var out: Dictionary = {}
+			for k in v: out[k] = _json_safe(v[k])
+			return out
+	return v
 
 func _send(msg: Dictionary) -> void:
 	_peer.put_data((JSON.stringify(msg, "", false, true) + "

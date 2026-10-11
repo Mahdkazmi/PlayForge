@@ -14,6 +14,11 @@ phase), exactly as mouse input and trace replays do, so runs are reproducible.
 Every reset starts a new trace in the harness trace format; it is written as the
 episode runs and can be replayed with run_replays.py.
 
+Per-tick data: every reply carries one row per physics tick that passed, as dicts in
+env.last_ticks (tick, x, y, vx, vy, sleeping, in_hole, shot_count, shots_fired,
+shot_power). Pass monitor= (e.g. invariant_monitor.InvariantMonitor) to have them
+checked automatically; env.level_info has the level facts from the last reset.
+
 Actions passed to step():
     {"type": "shoot", "angle": deg, "power": 0..1}  fire, then advance 1 tick
     {"type": "wait", "ticks": N}                      advance N ticks
@@ -38,16 +43,23 @@ class GolfEnvError(RuntimeError):
 
 
 class GolfEnv:
-    def __init__(self, godot: str | None = None, render: bool = False, timeout: float = 60.0):
+    def __init__(self, godot: str | None = None, render: bool = False, timeout: float = 60.0,
+                 bugs: list[str] | tuple = (), monitor=None):
         """Start a Godot instance and connect to it.
 
         godot: path to the Godot 4.7.2 executable (default: $GODOT, else `godot`).
         render: open a window so screenshot() works; otherwise run headless.
+        bugs: planted bugs to switch on, e.g. ["wall_speedup"] (see game.gd).
+        monitor: object with start_episode(level_info), feed(ticks) and
+            on_shot(fired, snapshot); called on every reset / reply / shot.
         """
         self.godot = godot or os.environ.get("GODOT", "godot")
         self.render = render
+        self.monitor = monitor
         self.trace_path: Path | None = None
+        self.level_info: dict = {}
         self.last_info: dict = {}
+        self.last_ticks: list[dict] = []
         self._episode = 0
 
         port = _free_port()
@@ -56,6 +68,8 @@ class GolfEnv:
         cmd = [self.godot, "--fixed-fps", "120", "--path", str(GAME)]
         cmd += ["--resolution", "1280x720"] if render else ["--headless"]
         cmd += ["--", f"--control-port={port}"]
+        if bugs:
+            cmd.append("--bug=" + ",".join(bugs))
         self._log = open(self._log_path, "w")
         self._proc = subprocess.Popen(cmd, stdout=self._log, stderr=subprocess.STDOUT)
 
@@ -88,7 +102,12 @@ class GolfEnv:
             trace_path = OUT / "env_traces" / name
         self.trace_path = Path(trace_path).resolve()
         self.trace_path.parent.mkdir(parents=True, exist_ok=True)
-        reply = self._call({"cmd": "reset", "seed": seed, "level": level, "record": self.trace_path.as_posix()})
+        reply = self._call({"cmd": "reset", "seed": seed, "level": level, "record": self.trace_path.as_posix()},
+                           feed=False)
+        self.level_info = reply["level_info"]
+        if self.monitor:
+            self.monitor.start_episode(self.level_info)
+            self.monitor.feed(self.last_ticks)
         return reply["snapshot"]
 
     def step(self, action: dict) -> tuple[dict, str]:
@@ -100,6 +119,8 @@ class GolfEnv:
         kind = action.get("type")
         if kind == "shoot":
             reply = self._call({"cmd": "shoot", "angle": float(action["angle"]), "power": float(action["power"])})
+            if self.monitor:
+                self.monitor.on_shot(reply["fired"], reply["snapshot"])
         elif kind == "wait":
             reply = self._call({"cmd": "wait", "ticks": int(action.get("ticks", 1))})
         else:
@@ -151,7 +172,7 @@ class GolfEnv:
     def _send(self, msg: dict) -> None:
         self._sock.sendall((json.dumps(msg) + "\n").encode("utf-8"))
 
-    def _call(self, msg: dict) -> dict:
+    def _call(self, msg: dict, feed: bool = True) -> dict:
         self._send(msg)
         line = self._file.readline()
         if not line:
@@ -159,8 +180,27 @@ class GolfEnv:
         reply = json.loads(line)
         if not reply.get("ok"):
             raise GolfEnvError(reply.get("error", "unknown error"))
+        if "snapshot" in reply:
+            reply["snapshot"] = _floats(reply["snapshot"])
+        cols = reply.pop("sample_columns", None)
+        rows = reply.pop("samples", None)
+        if rows is not None:
+            self.last_ticks = [dict(zip(cols, _floats(r))) for r in rows]
+            if feed and self.monitor:
+                self.monitor.feed(self.last_ticks)
         self.last_info = {k: v for k, v in reply.items() if k not in ("ok", "snapshot", "hash", "png_base64")}
         return reply
+
+
+def _floats(v):
+    """Undo the game's JSON encoding of non-finite floats ("nan", "inf", "-inf")."""
+    if isinstance(v, str) and v in ("nan", "inf", "-inf"):
+        return float(v)
+    if isinstance(v, list):
+        return [_floats(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _floats(x) for k, x in v.items()}
+    return v
 
 
 def _free_port() -> int:
