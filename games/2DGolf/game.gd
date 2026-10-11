@@ -32,14 +32,20 @@ var current_par: int = 0
 var rng_seed: int = 12345 # applied at startup and on every level load
 
 # Deliberately planted bugs for testing, enabled with  -- --bug=name[,name]
-# wall_speedup: the ball speeds up by 10% on every wall hit
+# (the flag can also be repeated). Off by default. Answer key: harness/bugs.json
+#   wall_speedup:   ball speeds up by 10% on every wall hit (ball.gd)
+#   power_overflow: shots above 80% power push 50% harder (ball.gd)
+#   fast_wall_shot: a shot fired fast (>400 px/s) and near a border wall pushes twice as hard (ball.gd)
+#   wall_gap:       level 1's bottom wall has no collision for x 1600-1650 (level.gd)
+#   hole_offset:    a holed ball is animated to a spot 60 px below the hole (goal.gd)
 var bugs: PackedStringArray = []
 
 func _ready() -> void:
 	seed(rng_seed)
 	shot_count = 0
+	bugs = []
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--bug="): bugs = arg.trim_prefix("--bug=").split(",", false)
+		if arg.begins_with("--bug="): bugs.append_array(arg.trim_prefix("--bug=").split(",", false))
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"): get_tree().quit()

@@ -113,7 +113,10 @@ func shoot(angle_degrees: float, power: float):
 		ball_hit_01_AS.pitch_scale = lerpf(.5, 1.5, power) + randf_range(-.1, .1)
 		ball_hit_01_AS.play()
 	
-	var shot_vec: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(angle_degrees)) * Game.shot_power * power
+	var impulse_power: float = power
+	if "power_overflow" in Game.bugs && power > .8: impulse_power *= 1.5 # planted bug
+	if "fast_wall_shot" in Game.bugs && linear_velocity.length() > 400. && _near_border_wall(40.): impulse_power *= 2. # planted bug
+	var shot_vec: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(angle_degrees)) * Game.shot_power * impulse_power
 	if Game.reset_velocity_on_shot: linear_velocity = shot_vec
 	else: apply_central_impulse(shot_vec)
 	
@@ -122,6 +125,12 @@ func shoot(angle_degrees: float, power: float):
 	last_shot_power = snappedf(power * 100., 1.)
 	last_shot_angle = Vector2.UP.angle_to(shot_vec if !Game.reverse_mouse_draw else -shot_vec)
 	shot_fired.emit(angle_degrees, power)
+
+# Used only by the fast_wall_shot planted bug: is the ball's edge within `gap` px
+# of a border wall's inner face (x 204-1718, y 205-877 on every level)?
+func _near_border_wall(gap: float) -> bool:
+	var p: Vector2 = global_position
+	return p.x - 214. < gap || 1708. - p.x < gap || p.y - 215. < gap || 867. - p.y < gap
 
 func _integrate_forces(_state: PhysicsDirectBodyState2D) -> void:
 	if freeze: return
