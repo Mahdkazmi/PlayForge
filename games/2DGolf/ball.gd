@@ -49,12 +49,12 @@ func update_UI(delta: float):
 	
 	if is_shooting && (is_selected || !Game.multi_ball_mode):
 		mouse_line.global_position = Game.mouse_pos_at_click
-		mouse_line.points[1] = mouse_line.to_local(get_global_mouse_position()).limit_length(Game.max_mouse_line_length)
+		mouse_line.set_point_position(1, mouse_line.to_local(get_global_mouse_position()).limit_length(Game.max_mouse_line_length))
 		var directional_fac: float = -1. if !Game.reverse_mouse_draw else 1.
 		var aim_line_vec: Vector2 = (directional_fac * mouse_line.to_local(get_global_mouse_position())).limit_length(Game.max_mouse_line_length * .75)
-		aim_line.points[1] = aim_line_vec 
+		aim_line.set_point_position(1, aim_line_vec)
 		aim_line.position = aim_line_vec.normalized() * Game.max_mouse_line_length * .05
-		power_line.points[1].y = -(mouse_line.points[1].length() / Game.max_mouse_line_length) * 125
+		power_line.set_point_position(1, Vector2(power_line.points[1].x, -(mouse_line.points[1].length() / Game.max_mouse_line_length) * 125))
 		
 		var color_lerp:float = (mouse_line.points[1].length() / Game.max_mouse_line_length)
 		var col = Color.PALE_TURQUOISE.lerp(Color.PALE_GOLDENROD.lerp(Color.PALE_VIOLET_RED, color_lerp), color_lerp)
