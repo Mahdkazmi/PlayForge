@@ -1,0 +1,10 @@
+{
+  "seed": 12345,
+  "level": "res://scenes/level_01.tscn",
+  "shots": [
+    { "tick": 10, "angle_degrees": 0.0, "power": 0.5 },
+    { "tick": 240, "angle_degrees": -100.0, "power": 0.35 },
+    { "tick": 1500, "angle_degrees": 150.0, "power": 1.0 },
+    { "tick": 5000, "angle_degrees": 30.0, "power": 0.6 }
+  ]
+}
