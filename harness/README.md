@@ -74,3 +74,4 @@ Exits non-zero if anything differs. Per-run results are written to `harness/out/
 | `sim_mouse_player.gd` | Simulated human: plays level 1 via mouse events while recording |
 | `traces/level01_4shots.json` | Hand-written test: 4 shots, one while moving, one full power |
 | `traces/level01_mouse_sim.json` | Recorded from `sim_mouse_player.gd` |
+| `traces/my_run.json` | Recorded from a real human game of level 1 (13 shots, 12 on a moving ball) |
