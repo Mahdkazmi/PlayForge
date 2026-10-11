@@ -65,13 +65,46 @@ python harness/run_replays.py harness/traces/level01_4shots.json -n 10
 
 Exits non-zero if anything differs. Per-run results are written to `harness/out/`.
 
+## Live control from Python
+
+`golf_env.py` starts a Godot process and drives it over a local TCP socket. The game
+only advances when Python asks, and shots fire between physics frames (the "idle"
+phase), so a live episode is as reproducible as a replay.
+
+```python
+from golf_env import GolfEnv   # run from harness/, or add it to sys.path
+
+with GolfEnv() as env:                       # GolfEnv(render=True) for screenshots
+    obs = env.reset(seed=12345, level="level_01")
+    obs, state_hash = env.step({"type": "shoot", "angle": 0.0, "power": 0.5})
+    obs, state_hash = env.step({"type": "wait", "ticks": 60})
+    obs, state_hash = env.wait_until_rest()
+    png = env.screenshot()                   # needs render=True
+```
+
+- `reset()` returns the first snapshot. `step()` and `wait_until_rest()` return
+  `(snapshot, state_hash)`.
+- A `shoot` step fires the shot and advances 1 tick. `env.last_info["fired"]` is
+  False if the game refused it (ball in the hole, or `can_shoot` false).
+- Every episode is written as a trace in the format above (default
+  `harness/out/env_traces/`, or pass `trace_path=` to `reset()`), so any episode can
+  be replayed with `run_replays.py`.
+- Headless by default. `render=True` opens a 1280x720 window; results are identical.
+
+`random_agent.py` is an example agent and a determinism check: it plays 8 random
+shots three times (two fresh processes, then a reset of the second) and compares the
+hash after every shot.
+
 ## Files
 
 | File | Purpose |
 |---|---|
 | `replay.gd` | Headless replay of one trace; prints final snapshot, hash, shots, collisions |
 | `run_replays.py` | Runs `replay.gd` N times and compares the results |
+| `golf_env.py` | Live Python interface: `reset` / `step` / `wait_until_rest` / `screenshot` |
+| `random_agent.py` | Random agent; checks live runs are identical |
 | `sim_mouse_player.gd` | Simulated human: plays level 1 via mouse events while recording |
 | `traces/level01_4shots.json` | Hand-written test: 4 shots, one while moving, one full power |
 | `traces/level01_mouse_sim.json` | Recorded from `sim_mouse_player.gd` |
+| `traces/level01_random_agent.json` | Recorded from `random_agent.py` through `golf_env.py` |
 | `traces/my_run.json` | Recorded from a real human game of level 1 (13 shots, 12 on a moving ball) |
