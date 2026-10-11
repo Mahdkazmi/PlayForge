@@ -1,0 +1,151 @@
+[gd_scene load_steps=16 format=3 uid="uid://cfgjfsautkryy"]
+
+[ext_resource type="Script" path="res://ball.gd" id="1_3omi1"]
+[ext_resource type="AudioStream" uid="uid://tv03erv2acpi" path="res://assets/ball_in_hole.mp3" id="2_cb0w8"]
+[ext_resource type="Texture2D" uid="uid://b3sy1lnocmwwn" path="res://assets/ball.png" id="2_kqcl7"]
+[ext_resource type="AudioStream" uid="uid://cwddrrr4n8e6u" path="res://assets/golf_ball_hit_01.mp3" id="3_golc5"]
+[ext_resource type="AudioStream" uid="uid://ui1w8cu0ut7p" path="res://assets/golf_ball_hit_02.mp3" id="4_cuqso"]
+[ext_resource type="Texture2D" uid="uid://xlofwpr2j6iv" path="res://assets/hole_start.png" id="4_wj2uv"]
+[ext_resource type="AudioStream" uid="uid://bfmsmxg6ro35m" path="res://assets/hole_in_one.mp3" id="5_p4li0"]
+[ext_resource type="AudioStream" uid="uid://dj7rvo0q87t12" path="res://assets/ball_impact.mp3" id="5_vi43m"]
+[ext_resource type="Texture2D" uid="uid://cmnui1rvq7qmq" path="res://assets/crosshair.png" id="6_jl30q"]
+[ext_resource type="FontFile" uid="uid://b6kdap2sdhueq" path="res://assets/w3-ip.ttf" id="8_obkd5"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fo4ki"]
+friction = 0.01
+bounce = 1.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sjwmy"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_plrxk"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_xpom2"]
+offsets = PackedFloat32Array(0, 0.410822, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_acavb"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.282565)
+colors = PackedColorArray(1, 1, 1, 0.388235, 1, 1, 1, 0)
+
+[node name="Ball" type="RigidBody2D"]
+z_index = 1000
+position = Vector2(366, 233)
+input_pickable = true
+physics_material_override = SubResource("PhysicsMaterial_fo4ki")
+lock_rotation = true
+freeze_mode = 1
+continuous_cd = 1
+max_contacts_reported = 1
+contact_monitor = true
+linear_damp_mode = 1
+linear_damp = 0.3
+script = ExtResource("1_3omi1")
+
+[node name="BallSprite" type="Sprite2D" parent="."]
+scale = Vector2(0.081, 0.081)
+texture = ExtResource("2_kqcl7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+z_index = 1000
+shape = SubResource("CircleShape2D_sjwmy")
+debug_color = Color(0, 0.6, 0.701961, 0.419608)
+
+[node name="Crosshair" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-0.5, 0.5)
+texture = ExtResource("6_jl30q")
+
+[node name="StartMarker" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.454902)
+z_index = -50
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_wj2uv")
+
+[node name="MouseLine" type="Line2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.137255)
+material = SubResource("CanvasItemMaterial_plrxk")
+points = PackedVector2Array(0, 0, 0, 0)
+width = 3.5
+gradient = SubResource("Gradient_xpom2")
+
+[node name="AimLine" type="Line2D" parent="."]
+visible = false
+material = SubResource("CanvasItemMaterial_plrxk")
+points = PackedVector2Array(0, 0, 0, 0)
+width = 2.5
+gradient = SubResource("Gradient_acavb")
+
+[node name="PowerLine" type="Line2D" parent="."]
+visible = false
+material = SubResource("CanvasItemMaterial_plrxk")
+position = Vector2(100, 50)
+scale = Vector2(2, 2)
+points = PackedVector2Array(0, 0, 0, -125)
+width = 2.5
+
+[node name="PowerLineLegend" type="Line2D" parent="PowerLine"]
+material = SubResource("CanvasItemMaterial_plrxk")
+position = Vector2(-10, 0)
+points = PackedVector2Array(0, 0, 0, -125)
+width = 1.5
+
+[node name="PowerLineLegend4" type="Line2D" parent="PowerLine"]
+material = SubResource("CanvasItemMaterial_plrxk")
+position = Vector2(-10.5, 0)
+points = PackedVector2Array(0, -0.75, 6, -0.75)
+width = 1.5
+
+[node name="PowerLineLegend5" type="Line2D" parent="PowerLine"]
+material = SubResource("CanvasItemMaterial_plrxk")
+position = Vector2(-10.5, -61.75)
+points = PackedVector2Array(0, -0.75, 6, -0.75)
+width = 1.5
+
+[node name="PowerLineLegend6" type="Line2D" parent="PowerLine"]
+material = SubResource("CanvasItemMaterial_plrxk")
+position = Vector2(-10.5, -123.5)
+points = PackedVector2Array(0, -0.75, 6, -0.75)
+width = 1.5
+
+[node name="BallInHoleAS" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_cb0w8")
+volume_db = -5.0
+bus = &"Sfx"
+
+[node name="BallHit01AS" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_golc5")
+volume_db = 3.0
+bus = &"Sfx"
+
+[node name="BallHit02AS" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_cuqso")
+volume_db = 3.0
+bus = &"Sfx"
+
+[node name="BallImpactAS" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_vi43m")
+volume_db = -20.591
+bus = &"Sfx"
+
+[node name="HoleInOneAS" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_p4li0")
+bus = &"Sfx"
+
+[node name="LastShotInfo" type="Label" parent="."]
+offset_right = 40.0
+offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("8_obkd5")
+
+[node name="CurrentShotInfo" type="Label" parent="."]
+texture_filter = 1
+offset_right = 81.0
+offset_bottom = 66.0
+theme_override_fonts/font = ExtResource("8_obkd5")
+text = " "
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]
