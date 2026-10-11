@@ -22,12 +22,21 @@ invalid_state
 impossible_speed
     Between two ticks the ball's speed may only grow by:
       - damping: the ball uses linear_damp 0.3 in REPLACE mode, so every tick its
-        speed is multiplied by (1 - 0.3/120) whatever area it is in;
+        velocity is multiplied by (1 - 0.3/120) whatever area it is in;
       - area gravity: at most the sum of all gravity areas in the level (hole
         350 px/s^2, plus 250 per push zone in levels 3-4), i.e. g/120 per tick;
-      - a shot: at most shot_power (1578 px/s) x its power. This is added on top
-        of the current speed, because a shot on a moving ball adds to it. The
-        allowance covers the row where the shot appears and the next one.
+      - a shot: the game reports each shot's nominal impulse vector (requested
+        angle and power x shot_power 1578 px/s). It adds to the ball's motion as
+        a vector to the ball's velocity at the moment of the shot, which the game
+        also reports (rows are taken before each physics step, so a bounce can
+        change the direction between the previous row and the shot). The bound is
+        |velocity at shot + impulse|, not speed + impulse size, so a doubled shot
+        at right angles to the motion is caught too; the bounce itself is checked
+        not to add speed. On a moving ball the impulse shows in the shot's own row;
+        on a sleeping ball it shows a row later, so if the row still looks like
+        no shot happened, the expected velocity is checked on the next row.
+        (With the game's reset_velocity_on_shot option the shot replaces the
+        velocity instead, and the bound is |impulse|.)
     Bounces (bounce <= 1) and friction should not add speed, but Godot's contact
     solver sometimes does: in the tick before some wall bounces the whole velocity
     is scaled up by ~2%. Over 142,000 clean ticks (400 random shots, all levels)
@@ -92,7 +101,7 @@ class InvariantMonitor:
         self.episode += 1
         self.episode_shots = 0
         self._prev = None
-        self._shot_credit = [0.0, 0.0]  # allowance for this row and the next
+        self._pending = None  # velocity a shot on a sleeping ball should produce next row
         self._awake_since = None
         self._peak = 0.0
         self._reported: set = set()  # (rule, shot window) already reported
@@ -128,23 +137,51 @@ class InvariantMonitor:
             return
 
         speed = math.hypot(r["vx"], r["vy"])
-        if r["shot_power"] > 0:
-            # A shot's impulse can show up in this row or the next.
-            credit = info["shot_power"] * r["shot_power"]
-            self._shot_credit = [self._shot_credit[0] + credit, credit]
+        shot = r["shot_power"] > 0
+        if shot:
             self._awake_since, self._peak = r["tick"], 0.0
 
         # impossible_speed
         if self._prev is not None and not r["in_hole"] and not self._prev["in_hole"]:
+            k = 1 - info["linear_damp"] / hz
+            g = info["max_area_gravity"] / hz
             prev_speed = self._prev["speed"]
-            allowed = (prev_speed * (1 - info["linear_damp"] / hz) + info["max_area_gravity"] / hz
-                       + self._shot_credit[0] + prev_speed * SPEED_TOL_REL + SPEED_TOL_ABS)
+            v = (r["vx"], r["vy"])
+            pending, self._pending = self._pending, None
+            if shot:
+                ix, iy = r["shot_ix"], r["shot_iy"]
+                if r.get("shot_v0x") is not None:
+                    # The ball's real velocity when the shot fired. The physics step
+                    # since the previous row may have bounced it, but not sped it up.
+                    v0 = (r["shot_v0x"], r["shot_v0y"])
+                    allowed0 = prev_speed * k + g + prev_speed * SPEED_TOL_REL + SPEED_TOL_ABS
+                    if math.hypot(*v0) > allowed0:
+                        self._flag("impossible_speed", r["tick"], snap,
+                                   f"just before a shot the ball was at {math.hypot(*v0):.1f} px/s, up from "
+                                   f"{prev_speed:.1f} px/s a tick earlier; at most {allowed0:.1f} px/s is possible")
+                else:
+                    v0 = (self._prev["vx"] * k, self._prev["vy"] * k)
+                with_shot = (ix, iy) if info.get("reset_velocity_on_shot") else (v0[0] + ix, v0[1] + iy)
+                if math.dist(v, v0) < math.dist(v, with_shot):
+                    # Not visible yet (the ball was asleep): expect it on the next row.
+                    self._pending = with_shot
+                    expected, base = prev_speed * k, prev_speed
+                    why = f"from {prev_speed:.1f} px/s while a shot is still to land"
+                else:
+                    expected = math.hypot(*with_shot)
+                    base = max(prev_speed, expected)
+                    why = (f"after a shot of {math.hypot(ix, iy):.0f} px/s at {math.degrees(math.atan2(iy, ix)):.0f} "
+                           f"deg on a ball moving at {math.hypot(*v0):.1f} px/s")
+            elif pending is not None:
+                expected = base = math.hypot(*pending)
+                why = f"after a shot on a resting ball that should give {expected:.1f} px/s"
+            else:
+                expected, base, why = prev_speed * k, prev_speed, f"from {prev_speed:.1f} px/s with no shot"
+            allowed = expected + g + base * SPEED_TOL_REL + SPEED_TOL_ABS
             if speed > allowed:
                 self._flag("impossible_speed", r["tick"], snap,
-                           f"speed jumped from {prev_speed:.1f} to {speed:.1f} px/s in one tick; damping, "
-                           f"area gravity ({info['max_area_gravity']:.0f} px/s^2) and shots allow at most "
-                           f"{allowed:.1f} px/s")
-        self._shot_credit = [self._shot_credit[1], 0.0]
+                           f"speed reached {speed:.1f} px/s {why}; damping, area gravity "
+                           f"({info['max_area_gravity']:.0f} px/s^2) and the shot allow at most {allowed:.1f} px/s")
 
         # out_of_bounds
         c = info["course"]
@@ -187,7 +224,7 @@ class InvariantMonitor:
                        f"shot_count is {r['shot_count']} but the game fired {r['shots_fired']} shots "
                        f"this level")
 
-        self._prev = {"speed": speed, "in_hole": r["in_hole"]}
+        self._prev = {"speed": speed, "vx": r["vx"], "vy": r["vy"], "in_hole": r["in_hole"]}
 
     # --- Helpers ---
 
@@ -207,6 +244,7 @@ class InvariantMonitor:
             "rule": rule, "tick": tick, "explanation": explanation, "snapshot": snapshot,
             "episode": self.episode, "level": self.info.get("level"),
             "shots_in_episode": self.episode_shots, "shots_total": self.total_shots,
+            "ticks_total": self.ticks_checked,
         })
 
     def summary(self) -> dict:
