@@ -90,10 +90,21 @@ with GolfEnv() as env:                       # GolfEnv(render=True) for screensh
   `harness/out/env_traces/`, or pass `trace_path=` to `reset()`), so any episode can
   be replayed with `run_replays.py`.
 - Headless by default. `render=True` opens a 1280x720 window; results are identical.
+- **Each `reset()` starts a fresh Godot process** (`fresh_process=True`). Godot's
+  physics keeps hidden state across levels within one process: the same level-4
+  episode gives different hashes if levels 1-3 were played first in that process.
+  Fresh processes make every episode match a replay of its trace exactly.
+  `fresh_process=False` is faster; reloading the same level that way has matched so
+  far, but switching levels does not.
+- After a shot on a sleeping ball the env advances 2 ticks instead of 1 (a sleeping
+  body reports its new velocity a tick late), and `wait_until_rest()` never treats
+  the ball as resting straight after a shot.
+- When the ball is holed, `wait_until_rest()` keeps the game running 1 s more
+  (`after_hole_s`) so the scoring animation plays out; some bugs only show there.
 
 `random_agent.py` is an example agent and a determinism check: it plays 8 random
-shots three times (two fresh processes, then a reset of the second) and compares the
-hash after every shot.
+shots three times (two fresh processes, then a same-process reset of the second) and
+compares the hash after every shot. It saves its trace to `harness/out/`.
 
 ## Invariant Monitor (bug detector)
 
@@ -111,17 +122,36 @@ print(monitor.summary(), monitor.violations)
 ```
 
 `python harness/monitored_agent.py --shots 50` plays random shots across all four
-levels under the monitor. `python harness/test_invariant_monitor.py` checks each rule
-on synthetic ticks.
+levels under the monitor. `python harness/monitor_trace.py <trace>` replays a trace
+under the monitor (to reproduce a reported violation).
+`python harness/test_invariant_monitor.py` checks each rule on synthetic ticks.
 
 ### Planted bugs
 
 Start the game with `-- --bug=<name>` (or `GolfEnv(bugs=[...])`,
 `monitored_agent.py --bug <name>`). Off by default; with no flag the game is unchanged.
 
-| Bug | Effect |
-|---|---|
-| `wall_speedup` | Ball speed x1.1 on every wall hit |
+Several can be combined. `bugs.json` is the answer key: trigger, location, code, and
+the rule that should catch each one.
+
+| Bug | Kind | Effect |
+|---|---|---|
+| `wall_speedup` | easy, physics | Ball speed x1.1 on every wall hit |
+| `power_overflow` | easy, physics | Shots above 80% power push 50% harder |
+| `wall_gap` | location | Level 1 bottom wall has no collision for x 1600-1650 |
+| `fast_wall_shot` | condition | Shot fired at >400 px/s within 40 px of a wall pushes twice as hard |
+| `hole_offset` | hole / scoring | A holed ball is animated to a spot 60 px below the hole |
+
+`python harness/bug_baseline.py` measures how often a random agent plus the monitor
+finds each bug (5 runs x 50 shots per bug, plus a clean control).
+
+### Known pre-existing anomalies
+
+`bugs.json` also lists `known_anomalies`: behaviour of the unmodified game that
+makes a rule fire, such as a ball bouncing for ~50 s under a level-4 push zone
+(`never_rests`). They are counted neither as planted bugs nor as false positives;
+deciding whether they are real bugs is left to the Verifier, and each has a
+reproduction trace.
 
 ## Files
 
@@ -130,8 +160,11 @@ Start the game with `-- --bug=<name>` (or `GolfEnv(bugs=[...])`,
 | `replay.gd` | Headless replay of one trace; prints final snapshot, hash, shots, collisions |
 | `run_replays.py` | Runs `replay.gd` N times and compares the results |
 | `golf_env.py` | Live Python interface: `reset` / `step` / `wait_until_rest` / `screenshot` |
+| `monitor_trace.py` | Replay a trace under the monitor |
 | `invariant_monitor.py` | Per-tick rule checks (the bug detector) |
 | `monitored_agent.py` | Random agent across all levels under the monitor, optional `--bug` |
+| `bugs.json` | Answer key for the planted bugs |
+| `bug_baseline.py` | Random-agent detection baseline for each bug |
 | `test_invariant_monitor.py` | Unit tests for each rule |
 | `random_agent.py` | Random agent; checks live runs are identical |
 | `sim_mouse_player.gd` | Simulated human: plays level 1 via mouse events while recording |

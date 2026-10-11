@@ -1,0 +1,122 @@
+{
+  "description": "Answer key for the planted bugs in games/2DGolf. Enable with -- --bug=<flag> (comma-separated or repeated), GolfEnv(bugs=[...]) or monitored_agent.py --bug <flag>. All bugs are off by default; with no flag the game is unchanged.",
+  "bugs": [
+    {
+      "flag": "wall_speedup",
+      "difficulty": "easy",
+      "kind": "physics",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "Any wall or obstacle hit.",
+      "effect": "Ball velocity is multiplied by 1.1 on every hit.",
+      "code": "games/2DGolf/ball.gd, _on_body_entered",
+      "expected_rule": "impossible_speed",
+      "notes": "Caught on the first hit fast enough for 10% to exceed the 3% tolerance plus area gravity: above about 56 px/s on level 1, up to about 116 px/s on level 4.",
+      "random_agent_baseline": "5/5 runs, avg first catch at tick 53 (shot 1). Also fired never_rests 3 times on level 4 near the push zones, where extra speed on every wall hit keeps the ball bouncing."
+    },
+    {
+      "flag": "power_overflow",
+      "difficulty": "easy",
+      "kind": "physics",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "Any shot with power above 0.8.",
+      "effect": "The impulse is 1.5x what the power asks for (the recorded shot power stays the requested one).",
+      "code": "games/2DGolf/ball.gd, shoot()",
+      "expected_rule": "impossible_speed",
+      "notes": "A uniformly random power in 0.15-1.0 is above 0.8 about 24% of the time.",
+      "random_agent_baseline": "5/5 runs, avg first catch at tick 1544 (shot 2)"
+    },
+    {
+      "flag": "wall_gap",
+      "difficulty": "medium",
+      "kind": "location",
+      "levels": [
+        "level_01"
+      ],
+      "trigger": "Ball reaches the bottom border wall of level 1 between x 1600 and 1650 (near the bottom-right corner). Its centre must be within about x 1610-1640 to fit through.",
+      "effect": "That 50 px section of the wall has no collision, so the ball passes through and leaves the course.",
+      "code": "games/2DGolf/level.gd, _cut_wall_gap",
+      "expected_rule": "out_of_bounds",
+      "notes": "Verified: a single full-power shot at 31.9 degrees from the level 1 start goes through at x 1623.",
+      "random_agent_baseline": "0/5 runs: a random agent never hit the 30 px window in its ~13 level-1 shots"
+    },
+    {
+      "flag": "fast_wall_shot",
+      "difficulty": "hard",
+      "kind": "condition",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "A shot fired while the ball moves faster than 400 px/s AND its edge is within 40 px of a border wall face.",
+      "effect": "The shot's impulse is doubled.",
+      "code": "games/2DGolf/ball.gd, shoot() and _near_border_wall",
+      "expected_rule": "impossible_speed",
+      "notes": "Caught whatever the shot direction: impossible_speed adds the shot to the ball's velocity as a vector (an earlier version that ignored direction missed doubled shots at right angles to the motion). Verified: at 1146 px/s, 33 px from the top wall, a doubled shot along the motion (2720 px/s) and one at right angles (1948 px/s, allowed 1434) are both caught.",
+      "random_agent_baseline": "3/5 runs, avg first catch at level tick 5463 (shot 23 overall)"
+    },
+    {
+      "flag": "hole_offset",
+      "difficulty": "hard",
+      "kind": "hole / scoring",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "The ball goes in the hole.",
+      "effect": "The ball is counted as holed, but the scoring animation carries it to a spot 60 px below the hole.",
+      "code": "games/2DGolf/goal.gd, _physics_process",
+      "expected_rule": "hole_mismatch",
+      "notes": "Needs the agent to sink a ball. The wrong position only appears during the ~0.8 s scoring animation; GolfEnv.wait_until_rest() keeps the game running 1 s after a hole, so every agent sees it. Verified: level 3, shot at 0.12 degrees, power 0.64.",
+      "random_agent_baseline": "5/5 runs, avg first catch at level tick 6339 (shot 29 overall)"
+    }
+  ],
+  "baseline": "harness/bug_baseline.py: random agent, 50 shots across all 4 levels, 5 runs per bug (game seeds 12345+i, agent seeds i=1..5), fresh Godot process per episode, Invariant Monitor on every tick. Clean control: 0 violations.",
+  "categories": {
+    "planted": "Deliberately planted bugs in 'bugs'. A run 'catches' one when its expected_rule fires.",
+    "pre-existing anomaly": "Behaviour of the original, unmodified game that makes a rule fire. Not a planted bug and not counted as a false positive: whether it is a real bug or intended behaviour is left for the Verifier to decide. Listed in 'known_anomalies' with a rule to match violations against."
+  },
+  "known_anomalies": [
+    {
+      "id": "level04_zone_bounce",
+      "category": "pre-existing anomaly",
+      "status": "unclassified: test case for the Verifier (real bug or intended level behaviour?)",
+      "rule": "never_rests",
+      "level": "level_04",
+      "where": "Level 4, bottom border wall under the downward push zone (zone covers x 565-960, the whole height). A ball that stops at or inside the zone's left edge is pushed into the bottom wall.",
+      "observed": "A ball that stops at the left edge of the downward push zone is pushed into the bottom wall and, with the ball's bounce of 1.0, keeps bouncing there instead of settling. In the reproduction it comes to rest at (559, 867) about 41 s after the shot; never_rests fires at tick 3377 (28.1 s moving, damping alone would stop it within 17.4 s from its 320 px/s peak). First seen in a random-agent run (seed 12347, agent seed 2) with a 50.8 s bounce at the same spot.",
+      "match": {
+        "level": "level_04.tscn",
+        "rule": "never_rests",
+        "x": [
+          545,
+          965
+        ],
+        "y": [
+          780,
+          880
+        ]
+      },
+      "related": "The same mechanism could occur under level 4's upward zone (x 960-1355, against the top wall) and level 3's leftward zone; not observed yet.",
+      "reproduce": {
+        "trace": "harness/traces/anomaly_level04_zone_bounce.json",
+        "how": "python harness/monitor_trace.py harness/traces/anomaly_level04_zone_bounce.json",
+        "shot": "level 4, seed 12345, one shot at tick 2: angle -45.005 deg, power 0.06",
+        "verified": "never_rests at tick 3377 in fresh processes; the trace replays 10/10 and matches all 81 recorded checkpoints"
+      }
+    }
+  ]
+}
