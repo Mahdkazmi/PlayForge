@@ -61,6 +61,7 @@ def main() -> None:
         seconds = time.perf_counter() - t0
         results.append({
             "agent": agent, "shots": monitor.total_shots, "seconds": round(seconds, 1),
+            "stopped_early": r.get("stopped_early") if agent == "explorer" else None,
             "coverage": {name: round(coverage.percent(name), 1) for name in coverage.levels},
             "coverage_overall": round(coverage.overall(), 1),
             "levels_reached": [name for name, lv in coverage.levels.items() if lv["episodes"]],
@@ -68,6 +69,7 @@ def main() -> None:
             "api_calls": len(api), "api_avg_seconds": round(mean(api), 2) if api else None,
             "coverage_maps": {name: coverage.ascii_map(name) for name in coverage.levels},
         })
+        (OUT / "compare_agents.json").write_text(json.dumps(results, indent=2))  # keep finished agents
 
     print("\n" + "=" * 100)
     names = [i["level"] for i in infos]
@@ -78,6 +80,8 @@ def main() -> None:
               + f" {r['coverage_overall']:>7.1f}% {len(r['levels_reached']):>4}/4 {len(r['violations']):>10} "
               f"{r['seconds']:>8.0f}s {(str(r['api_avg_seconds']) + 's') if r['api_avg_seconds'] else '-':>8}")
     for r in results:
+        if r["stopped_early"]:
+            print(f"  {r['agent']} stopped early after {r['shots']} shots: {r['stopped_early']}")
         for v in r["violations"]:
             print(f"  {r['agent']}: [{v['rule']}] {v['level']} tick {v['tick']}: {v['explanation']}")
     (OUT / "compare_agents.json").write_text(json.dumps(results, indent=2))

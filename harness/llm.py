@@ -9,6 +9,9 @@
 - Each request times out after timeout_s. Rate limits (429), temporary server
   errors (500/503) and timeouts are retried with visible backoff (honouring the
   server's retry delay). The SDK's own silent retries are off, so every retry shows.
+- If the server asks for a wait longer than max_wait_s, a quota is used up (e.g. the
+  free tier's requests per day): QuotaExhausted is raised at once, naming the quota
+  and when it resets, instead of sleeping for hours.
 - The reply must be JSON with a finite angle in -360..360 and power in 0..1; an
   invalid reply is retried once with the problem explained, then ShotError.
 """
@@ -39,6 +42,10 @@ SHOT_SCHEMA = {
 
 class ShotError(RuntimeError):
     """No usable shot: a non-retryable API error, too many retries, or invalid replies."""
+
+
+class QuotaExhausted(ShotError):
+    """The API asked for a wait longer than max_wait_s: a quota is used up."""
 
 
 class InvalidShot(ValueError):
@@ -72,7 +79,7 @@ def parse_shot(text: str) -> dict:
 
 class GeminiShooter:
     def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
-                 max_retries: int = 6, log=print):
+                 max_retries: int = 6, max_wait_s: float = 300.0, log=print):
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
             raise ShotError("GEMINI_API_KEY is not set in this environment.")
@@ -80,6 +87,7 @@ class GeminiShooter:
         self.temperature = temperature
         self.timeout_s = timeout_s
         self.max_retries = max_retries
+        self.max_wait_s = max_wait_s
         self.log = log
         self.call_seconds: list[float] = []  # every request, including failed ones
         self.retry_waits: list[float] = []
@@ -120,11 +128,24 @@ class GeminiShooter:
                     raise ShotError(f"Gemini still failing after {self.max_retries + 1} attempts "
                                     f"({code or f'no reply within {self.timeout_s:.0f} s'})")
                 wait = _retry_delay(e, attempt) if code else min(60.0, 5.0 * 2 ** attempt)
+                if wait > self.max_wait_s:
+                    raise QuotaExhausted(f"{self.model}: quota used up ({_quota_text(e)}); the API says to retry "
+                                         f"in {wait / 3600:.1f} h. Wait for the reset, enable billing, or set "
+                                         f"GEMINI_MODEL to another model (each model has its own quota).")
                 self.retry_waits.append(wait)
                 why = {429: "rate limited", None: f"no reply within {self.timeout_s:.0f} s"}.get(code, "server busy")
                 self.log(f"  API error {code or 'timeout'} ({why}); retrying in {wait:.0f} s")
                 time.sleep(wait)
         raise AssertionError("unreachable")
+
+
+def _quota_text(err: errors.APIError) -> str:
+    """e.g. 'GenerateRequestsPerDayPerProjectPerModel-FreeTier, limit 20'."""
+    for d in ((getattr(err, "details", None) or {}).get("error") or {}).get("details", []):
+        for v in d.get("violations", []):
+            if v.get("quotaId"):
+                return f"{v['quotaId']}, limit {v.get('quotaValue', '?')}"
+    return f"{getattr(err, 'code', '')} {getattr(err, 'status', '')}".strip()
 
 
 def _retry_delay(err: errors.APIError, attempt: int) -> float:

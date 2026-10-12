@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # harness/
 from coverage import Coverage  # noqa: E402
 from golf_env import OUT, GolfEnv  # noqa: E402
 from invariant_monitor import InvariantMonitor  # noqa: E402
-from llm import GeminiShooter  # noqa: E402
+from llm import GeminiShooter, ShotError  # noqa: E402
 
 LEVELS = ["level_01", "level_02", "level_03", "level_04"]
 FINISH_COVERAGE = 50.0  # % of the level after which the agent should go for the hole
@@ -78,6 +78,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     shooter = GeminiShooter(temperature=0.0, timeout_s=60, log=log)
     shots_log, levels_reached = [], []
     shots_left = total_shots
+    stopped = None  # why the run ended early, if it did
     t_start = time.perf_counter()
     log(f"Explorer: model {shooter.model}, {total_shots} shots, seed {seed}")
     with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor, observers=[coverage]) as env:
@@ -106,7 +107,12 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
                     shot_power=info["shot_power"], per_power=info["shot_power"] / info["linear_damp"])
                 cov_before = coverage.percent(name)
                 n_calls = len(shooter.call_seconds)
-                shot = shooter.choose(png, prompt)
+                try:
+                    shot = shooter.choose(png, prompt)
+                except ShotError as e:
+                    stopped = str(e)
+                    log(f"STOPPED on {level} after {len(shots_log)} shots: {stopped}")
+                    break
                 api_s = sum(shooter.call_seconds[n_calls:])
                 env.step({"type": "shoot", "angle": shot["angle_degrees"], "power": shot["power"]})
                 fired = env.last_info["fired"]
@@ -124,8 +130,11 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
                 if obs["in_hole"]:
                     break
             shots_left -= used
+            if stopped:
+                break
     elapsed = time.perf_counter() - t_start
     result = {"agent": "explorer", "model": shooter.model, "seed": seed, "shots": len(shots_log),
+              "planned_shots": total_shots, "stopped_early": stopped,
               "levels_reached": levels_reached, "seconds": round(elapsed, 1),
               "api_calls": len(shooter.call_seconds), "api_seconds": [round(s, 2) for s in shooter.call_seconds],
               "retry_waits": shooter.retry_waits, "shot_log": shots_log}
