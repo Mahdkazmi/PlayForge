@@ -28,6 +28,7 @@ checked automatically; env.level_info has the level facts from the last reset.
 
 Actions passed to step():
     {"type": "shoot", "angle": deg, "power": 0..1}  fire, then advance 1 tick
+        (optional "meta": {...} is stored with the shot in the trace)
     {"type": "wait", "ticks": N}                      advance N ticks
 angle is the direction of travel in degrees (0 = right, 90 = down).
 """
@@ -144,7 +145,10 @@ class GolfEnv:
         """
         kind = action.get("type")
         if kind == "shoot":
-            reply = self._call({"cmd": "shoot", "angle": float(action["angle"]), "power": float(action["power"])})
+            msg = {"cmd": "shoot", "angle": float(action["angle"]), "power": float(action["power"])}
+            if action.get("meta"):
+                msg["meta"] = action["meta"]  # stored with the shot in the trace (e.g. backend, model)
+            reply = self._call(msg)
             for o in self._observers():
                 o.on_shot(reply["fired"], reply["snapshot"])
         elif kind == "wait":

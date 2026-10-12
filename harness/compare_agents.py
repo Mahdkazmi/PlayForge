@@ -4,7 +4,8 @@
 
 Each agent plays --shots shots across the four levels with the Invariant Monitor
 and coverage tracking attached. Overall coverage is over all four levels (a level
-an agent never reaches counts as 0%). The explorer needs GEMINI_API_KEY.
+an agent never reaches counts as 0%). The explorer uses --llm local (Ollama, default)
+or gemini (needs GEMINI_API_KEY).
 Results are printed and saved to harness/out/compare_agents.json.
 """
 
@@ -17,6 +18,7 @@ from agents.explorer import LEVELS, run_explorer
 from coverage import Coverage
 from golf_env import OUT, GolfEnv
 from invariant_monitor import InvariantMonitor
+from llm import DEFAULT_LLM, LLM_CHOICES
 from monitored_agent import play
 
 
@@ -36,6 +38,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--agent-seed", type=int, default=7, help="random agent's seed")
     ap.add_argument("--bug", action="append", default=[])
+    ap.add_argument("--llm", choices=LLM_CHOICES, default=DEFAULT_LLM, help="explorer's model backend")
     ap.add_argument("--godot", default=None)
     args = ap.parse_args()
 
@@ -54,7 +57,7 @@ def main() -> None:
         elif agent == "explorer":
             monitor = InvariantMonitor()
             r = run_explorer(args.shots, args.seed, monitor, coverage, args.bug, args.godot,
-                             log=lambda m: print(m, flush=True))
+                             log=lambda m: print(m, flush=True), llm=args.llm)
             api = r["api_seconds"]
         else:
             raise SystemExit(f"unknown agent {agent}")

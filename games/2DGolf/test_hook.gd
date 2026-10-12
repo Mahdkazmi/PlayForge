@@ -46,6 +46,7 @@ var _inbox: PackedByteArray = []
 var _pending: Dictionary = {} # command waiting for ticks to pass
 var _wait_start_tick: int = 0
 var _last_shot_tick: int = -100 # tick on which the last controller shot was fired
+var _shot_meta: Dictionary = {} # extra fields from the controller to store with the next recorded shot
 # Per-tick rows for the controller (one per physics tick, sent with each reply).
 const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired",
 	"shot_power", "shot_ix", "shot_iy", "shot_v0x", "shot_v0y"]
@@ -111,8 +112,11 @@ func _on_shot_fired(angle_degrees: float, power: float) -> void:
 	if !recording || trace.is_empty(): return
 	# A shot fired outside a physics frame (mouse input) takes effect on the next tick.
 	var in_physics: bool = Engine.is_in_physics_frame()
-	trace.shots.append({"tick": tick if in_physics else tick + 1, "angle_degrees": angle_degrees,
-		"power": power, "phase": "physics" if in_physics else "idle"})
+	var shot: Dictionary = {"tick": tick if in_physics else tick + 1, "angle_degrees": angle_degrees,
+		"power": power, "phase": "physics" if in_physics else "idle"}
+	shot.merge(_shot_meta) # e.g. which agent backend/model chose it; replay ignores extra fields
+	_shot_meta = {}
+	trace.shots.append(shot)
 	_save_trace()
 
 func _save_trace() -> void:
@@ -212,11 +216,13 @@ func _handle(cmd: Dictionary) -> void:
 				_send({"ok": false, "error": "no ball: call reset first"})
 				return
 			var before: int = _shots_fired
+			_shot_meta = cmd.get("meta", {}) if cmd.get("meta") is Dictionary else {}
 			var was_sleeping: bool = _ball.sleeping
 			var v0: Vector2 = PhysicsServer2D.body_get_state(_ball.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
 			_ball.shoot(float(cmd.angle), float(cmd.power))
 			if _shots_fired > before: _shot_v0 = v0
 			cmd["fired"] = _shots_fired > before
+			_shot_meta = {}
 			if cmd.fired: _last_shot_tick = tick
 			# Advance until the shot shows in the ball's state: one tick, or two if the
 			# ball was asleep (a sleeping body only reports its new velocity a tick later).

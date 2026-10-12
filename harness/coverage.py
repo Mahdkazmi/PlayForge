@@ -69,8 +69,13 @@ class Coverage:
         total = sum(len(lv["reachable"]) for lv in self.levels.values())
         return 100.0 * sum(len(lv["visited"]) for lv in self.levels.values()) / total
 
-    def summary(self, level: str) -> str:
-        """Plain-text description of what is still unvisited, for a prompt."""
+    def summary(self, level: str, pt=None, ball: tuple[float, float] | None = None) -> str:
+        """Plain-text description of what is still unvisited, for a prompt.
+
+        pt formats a game-pixel point for the prompt (e.g. a shooter frame's pt; default
+        game pixels). If ball is given, each unvisited area also gets its direction in
+        game degrees and its distance in pixels from the ball."""
+        pt = pt or (lambda x, y: f"({x:.0f}, {y:.0f})")
         lv = self.levels[level]
         g = lv["grid"]
         regions: dict[tuple, list] = {}
@@ -89,7 +94,10 @@ class Coverage:
             if unvisited:
                 cx = sum(p[0] for p in unvisited) / len(unvisited)
                 cy = sum(p[1] for p in unvisited) / len(unvisited)
-                line += f", unvisited part centred near ({cx:.0f}, {cy:.0f})"
+                line += f", unvisited part centred near {pt(cx, cy)}"
+                if ball is not None:
+                    ang = math.degrees(math.atan2(cy - ball[1], cx - ball[0]))
+                    line += f" (direction {ang:.0f} deg, {math.dist(ball, (cx, cy)):.0f} px from the ball)"
             lines.append(line)
         return "\n".join(lines)
 

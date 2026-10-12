@@ -1,32 +1,51 @@
-"""Shared Gemini client for agents that choose golf shots from a screenshot + prompt.
+"""Vision-language model backends for agents that choose golf shots from a screenshot.
 
-    shooter = GeminiShooter(temperature=0.0, timeout_s=60)
-    shot = shooter.choose(png_bytes, prompt)   # {"angle_degrees", "power", "reasoning"}
+    shooter = make_shooter("local")            # or "gemini"
+    shot = shooter.choose(png_bytes, prompt)   # {"angle_degrees", "power", "reasoning", ...}
 
-- Model: the `model` argument, else $GEMINI_MODEL, else DEFAULT_MODEL. Gemini model
-  names change often, so override rather than edit.
-- Key: only read from $GEMINI_API_KEY, never written anywhere.
-- Each request times out after timeout_s. Rate limits (429), temporary server
-  errors (500/503) and timeouts are retried with visible backoff (honouring the
-  server's retry delay). The SDK's own silent retries are off, so every retry shows.
-- If the server asks for a wait longer than max_wait_s, a quota is used up (e.g. the
-  free tier's requests per day): QuotaExhausted is raised at once, naming the quota
-  and when it resets, instead of sleeping for hours.
-- The reply must be JSON with a finite angle in -360..360 and power in 0..1; an
-  invalid reply is retried once with the problem explained, then ShotError.
+Backends (no automatic switching; pick one with --llm):
+- local (default): Ollama at $OLLAMA_URL (default http://localhost:11434), model
+  $OLLAMA_MODEL (default qwen3-vl:4b). JSON mode with thinking off; Ollama 0.32 then
+  returns the answer in message.thinking instead of message.content, so whichever
+  holds it is read. The model is loaded once at start and kept loaded (keep_alive),
+  because the first call after loading takes ~90 s. After that, a call with a new
+  screenshot takes ~14 s on a GTX 1660 SUPER (~12.7 s encoding the image, ~1.5 s
+  answering); Ollama caches image encodings, so resending the same image takes ~2 s.
+- gemini: Google Gemini, model $GEMINI_MODEL (default gemini-3.8-flash), key only
+  from $GEMINI_API_KEY (never written anywhere). Visible retries for 429/500/503 and
+  timeouts; a used-up quota (server asks to wait > max_wait_s) raises QuotaExhausted.
+
+Coordinates: each shooter has a `frame`. Qwen-VL works on a 0-1000 grid over the
+image whatever the image size, so the local backend's frame is that grid: every
+position put in a prompt is converted to it with frame.pt(), and any position the
+model returns is converted back with frame.to_game(). Gemini's frame is plain game
+pixels. Angles (game degrees: 0 = right, 90 = down) and power are the same for both.
+The grid is stretched (1 unit = 1.92 px across, 1.08 px down), so prompts also give
+directions in game degrees rather than letting the model work them out from grid
+numbers (see direction()).
+
+The reply must be JSON with a finite angle in -360..360 and power in 0..1 (optional
+target_xy: where the model is aiming, in its frame); an invalid reply is retried
+once with the problem explained, then ShotError.
 """
 
+import base64
 import json
 import math
 import os
 import re
+import socket
 import time
+import urllib.error
+import urllib.request
 
-import httpx
-from google import genai
-from google.genai import errors, types
-
-DEFAULT_MODEL = "gemini-3.8-flash"  # gemini-2.5-flash is closed to new API users
+GAME_W, GAME_H = 1920, 1080  # the screenshot shows the whole 1920x1080 game view
+LLM_CHOICES = ("local", "gemini")
+DEFAULT_LLM = "local"
+DEFAULT_MODEL = "gemini-3.8-flash"  # Gemini; gemini-2.5-flash is closed to new API users
+DEFAULT_OLLAMA_MODEL = "qwen3-vl:4b"
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
+OLLAMA_KEEP_ALIVE = "30m"
 TRANSIENT = {429, 500, 503}
 
 SHOT_SCHEMA = {
@@ -35,6 +54,7 @@ SHOT_SCHEMA = {
         "angle_degrees": {"type": "number"},
         "power": {"type": "number"},
         "reasoning": {"type": "string"},
+        "target_xy": {"type": "array", "items": {"type": "number"}},
     },
     "required": ["angle_degrees", "power", "reasoning"],
 }
@@ -52,9 +72,46 @@ class InvalidShot(ValueError):
     pass
 
 
-def resolve_model(model: str | None = None) -> str:
-    return model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
+# --- Coordinate frames ---
 
+class PixelFrame:
+    """Game pixels, 1920x1080, x right, y down."""
+    name = "game pixels"
+
+    def pt(self, x: float, y: float) -> str:
+        return f"({x:.0f}, {y:.0f})"
+
+    def to_game(self, x: float, y: float) -> tuple[float, float]:
+        return x, y
+
+    def describe(self) -> str:
+        return (f"Positions are game pixels: the view is {GAME_W}x{GAME_H}, x grows to the right, y grows "
+                f"DOWNWARD. The screenshot shows the whole view, possibly scaled.")
+
+
+class GridFrame:
+    """Qwen-VL's 0-1000 grid over the image: (0, 0) top-left, (1000, 1000) bottom-right."""
+    name = "0-1000 image grid"
+
+    def pt(self, x: float, y: float) -> str:
+        return f"({x / GAME_W * 1000:.0f}, {y / GAME_H * 1000:.0f})"
+
+    def to_game(self, x: float, y: float) -> tuple[float, float]:
+        return x / 1000 * GAME_W, y / 1000 * GAME_H
+
+    def describe(self) -> str:
+        return ("Positions are on a 0-1000 grid over the screenshot: (0, 0) is the top-left corner, "
+                "(1000, 1000) the bottom-right; x grows to the right, y grows DOWNWARD. The image is wider "
+                "than it is tall, so the grid is stretched: do NOT work out angles from grid numbers, use "
+                "the directions in degrees given below.")
+
+
+def direction(frm: tuple[float, float], to: tuple[float, float]) -> tuple[float, float]:
+    """(angle in game degrees, distance in game pixels) from one game-pixel point to another."""
+    return math.degrees(math.atan2(to[1] - frm[1], to[0] - frm[0])), math.dist(frm, to)
+
+
+# --- Reply parsing ---
 
 def parse_shot(text: str) -> dict:
     try:
@@ -74,72 +131,178 @@ def parse_shot(text: str) -> dict:
         raise InvalidShot(f"angle_degrees {angle} is outside -360..360")
     if not (math.isfinite(power) and 0.0 <= power <= 1.0):
         raise InvalidShot(f"power {power} is outside 0..1")
-    return {"angle_degrees": angle, "power": power, "reasoning": str(d["reasoning"])}
+    shot = {"angle_degrees": angle, "power": power, "reasoning": str(d["reasoning"])}
+    t = d.get("target_xy")
+    if isinstance(t, (list, tuple)) and len(t) == 2:
+        try:
+            tx, ty = float(t[0]), float(t[1])
+            if math.isfinite(tx) and math.isfinite(ty):
+                shot["target_xy"] = [tx, ty]
+        except (TypeError, ValueError):
+            pass  # optional field: ignore if unusable
+    return shot
 
 
-class GeminiShooter:
-    def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
-                 max_retries: int = 6, max_wait_s: float = 300.0, log=print):
-        key = os.environ.get("GEMINI_API_KEY")
-        if not key:
-            raise ShotError("GEMINI_API_KEY is not set in this environment.")
-        self.model = resolve_model(model)
+# --- Backends ---
+
+class Shooter:
+    backend = "?"
+    frame = PixelFrame()
+
+    def __init__(self, model: str, temperature: float, timeout_s: float, max_retries: int, log):
+        self.model = model
         self.temperature = temperature
         self.timeout_s = timeout_s
         self.max_retries = max_retries
-        self.max_wait_s = max_wait_s
         self.log = log
         self.call_seconds: list[float] = []  # every request, including failed ones
         self.retry_waits: list[float] = []
-        self._client = genai.Client(api_key=key, http_options=types.HttpOptions(
-            timeout=int(timeout_s * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
-        self._config = types.GenerateContentConfig(
-            response_mime_type="application/json", response_json_schema=SHOT_SCHEMA, temperature=temperature)
 
     def choose(self, png: bytes, prompt: str) -> dict:
-        """Ask for one shot; returns {"angle_degrees", "power", "reasoning"}."""
+        """Ask for one shot. Returns {"angle_degrees", "power", "reasoning"} plus, if the model
+        gave a usable target_xy, "target_xy" (its frame) and "target_game_xy" (game pixels)."""
         problem = None
         for attempt in (1, 2):
             text = self._generate(png, prompt if attempt == 1 else
                                   prompt + f"\n\nYour previous reply was rejected: {problem}. "
                                            f"Reply again with valid JSON only.")
             try:
-                return parse_shot(text)
+                shot = parse_shot(text)
             except InvalidShot as e:
                 problem = str(e)
                 self.log(f"  invalid reply (attempt {attempt}): {problem}")
+                continue
+            if "target_xy" in shot:
+                shot["target_game_xy"] = [round(v, 1) for v in self.frame.to_game(*shot["target_xy"])]
+            return shot
         raise ShotError(f"no valid shot after 2 attempts; last problem: {problem}")
 
     def _generate(self, png: bytes, prompt: str) -> str:
-        contents = [types.Part.from_bytes(data=png, mime_type="image/png"), prompt]
+        raise NotImplementedError
+
+    def _backoff(self, attempt: int, why: str, wait: float | None = None) -> None:
+        if attempt == self.max_retries:
+            raise ShotError(f"{self.backend} ({self.model}) still failing after {self.max_retries + 1} attempts: {why}")
+        wait = wait if wait is not None else min(60.0, 5.0 * 2 ** attempt)
+        self.retry_waits.append(wait)
+        self.log(f"  {why}; retrying in {wait:.0f} s")
+        time.sleep(wait)
+
+
+class OllamaShooter(Shooter):
+    backend = "local"
+    frame = GridFrame()
+
+    def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
+                 max_retries: int = 3, url: str | None = None, load_timeout_s: float = 600.0, log=print):
+        super().__init__(model or os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
+                         temperature, timeout_s, max_retries, log)
+        self.url = (url or os.environ.get("OLLAMA_URL") or DEFAULT_OLLAMA_URL).rstrip("/")
+        # Load the model now and keep it loaded, so the slow first load is not a shot's call.
+        t0 = time.perf_counter()
+        try:
+            self._post("/api/generate", {"model": self.model, "keep_alive": OLLAMA_KEEP_ALIVE}, load_timeout_s)
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:200]
+            hint = f" (try: ollama pull {self.model})" if e.code == 404 else ""
+            raise ShotError(f"Ollama could not load {self.model}: HTTP {e.code} {detail}{hint}")
+        except (urllib.error.URLError, OSError) as e:
+            raise ShotError(f"cannot reach Ollama at {self.url}: {e}. Is it running?")
+        self.load_seconds = time.perf_counter() - t0
+        log(f"Ollama: {self.model} loaded in {self.load_seconds:.1f} s (kept loaded for {OLLAMA_KEEP_ALIVE})")
+
+    def _post(self, path: str, body: dict, timeout: float) -> dict:
+        req = urllib.request.Request(self.url + path, data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+
+    def _generate(self, png: bytes, prompt: str) -> str:
+        body = {"model": self.model, "stream": False, "format": "json", "think": False,
+                "keep_alive": OLLAMA_KEEP_ALIVE, "options": {"temperature": self.temperature},
+                "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(png).decode()]}]}
+        for attempt in range(self.max_retries + 1):
+            t0 = time.perf_counter()
+            try:
+                resp = self._post("/api/chat", body, self.timeout_s)
+                self.call_seconds.append(time.perf_counter() - t0)
+                msg = resp.get("message") or {}
+                text = msg.get("content") or msg.get("thinking") or ""
+                return re.sub(r"</?think>", "", text).strip()
+            except urllib.error.HTTPError as e:
+                self.call_seconds.append(time.perf_counter() - t0)
+                detail = e.read().decode(errors="replace")[:200]
+                if e.code < 500:
+                    raise ShotError(f"Ollama error {e.code}: {detail}")
+                self._backoff(attempt, f"Ollama error {e.code}")
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                self.call_seconds.append(time.perf_counter() - t0)
+                timed_out = isinstance(e, (socket.timeout, TimeoutError)) or "timed out" in str(e)
+                self._backoff(attempt, f"no reply within {self.timeout_s:.0f} s" if timed_out
+                              else f"cannot reach Ollama ({e})")
+        raise AssertionError("unreachable")
+
+
+class GeminiShooter(Shooter):
+    backend = "gemini"
+    frame = PixelFrame()
+
+    def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
+                 max_retries: int = 6, max_wait_s: float = 300.0, log=print):
+        import httpx  # imported here so the local backend works without the Gemini packages
+        from google import genai
+        from google.genai import errors, types
+        self._httpx, self._errors = httpx, errors
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise ShotError("GEMINI_API_KEY is not set in this environment.")
+        super().__init__(resolve_model(model), temperature, timeout_s, max_retries, log)
+        self.max_wait_s = max_wait_s
+        self._types = types
+        self._client = genai.Client(api_key=key, http_options=types.HttpOptions(
+            timeout=int(timeout_s * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
+        self._config = types.GenerateContentConfig(
+            response_mime_type="application/json", response_json_schema=SHOT_SCHEMA, temperature=temperature)
+
+    def _generate(self, png: bytes, prompt: str) -> str:
+        contents = [self._types.Part.from_bytes(data=png, mime_type="image/png"), prompt]
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
             try:
                 resp = self._client.models.generate_content(model=self.model, contents=contents, config=self._config)
                 self.call_seconds.append(time.perf_counter() - t0)
                 return resp.text or ""
-            except (errors.APIError, httpx.TimeoutException) as e:
+            except (self._errors.APIError, self._httpx.TimeoutException) as e:
                 self.call_seconds.append(time.perf_counter() - t0)
                 code = getattr(e, "code", None)
-                retryable = code in TRANSIENT or isinstance(e, httpx.TimeoutException)
-                if not retryable:
+                if code is not None and code not in TRANSIENT:
                     raise ShotError(f"Gemini API error {code} {getattr(e, 'status', '')}: {getattr(e, 'message', e)}")
-                if attempt == self.max_retries:
-                    raise ShotError(f"Gemini still failing after {self.max_retries + 1} attempts "
-                                    f"({code or f'no reply within {self.timeout_s:.0f} s'})")
-                wait = _retry_delay(e, attempt) if code else min(60.0, 5.0 * 2 ** attempt)
-                if wait > self.max_wait_s:
+                wait = _retry_delay(e, attempt) if code else None
+                if wait is not None and wait > self.max_wait_s:
                     raise QuotaExhausted(f"{self.model}: quota used up ({_quota_text(e)}); the API says to retry "
                                          f"in {wait / 3600:.1f} h. Wait for the reset, enable billing, or set "
                                          f"GEMINI_MODEL to another model (each model has its own quota).")
-                self.retry_waits.append(wait)
                 why = {429: "rate limited", None: f"no reply within {self.timeout_s:.0f} s"}.get(code, "server busy")
-                self.log(f"  API error {code or 'timeout'} ({why}); retrying in {wait:.0f} s")
-                time.sleep(wait)
+                self._backoff(attempt, f"API error {code or 'timeout'} ({why})", wait)
         raise AssertionError("unreachable")
 
 
-def _quota_text(err: errors.APIError) -> str:
+def make_shooter(llm: str = DEFAULT_LLM, model: str | None = None, temperature: float = 0.0,
+                 timeout_s: float = 60.0, log=print) -> Shooter:
+    """Build the chosen backend. No automatic fallback to the other one."""
+    if llm == "local":
+        return OllamaShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log)
+    if llm == "gemini":
+        return GeminiShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log)
+    raise ShotError(f"unknown --llm {llm!r}; choose one of {', '.join(LLM_CHOICES)}")
+
+
+def resolve_model(model: str | None = None) -> str:
+    """Gemini model name: argument, else $GEMINI_MODEL, else DEFAULT_MODEL."""
+    return model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
+
+
+def _quota_text(err) -> str:
     """e.g. 'GenerateRequestsPerDayPerProjectPerModel-FreeTier, limit 20'."""
     for d in ((getattr(err, "details", None) or {}).get("error") or {}).get("details", []):
         for v in d.get("violations", []):
@@ -148,7 +311,7 @@ def _quota_text(err: errors.APIError) -> str:
     return f"{getattr(err, 'code', '')} {getattr(err, 'status', '')}".strip()
 
 
-def _retry_delay(err: errors.APIError, attempt: int) -> float:
+def _retry_delay(err, attempt: int) -> float:
     """Server-suggested delay (RetryInfo, e.g. "17s") if present, else exponential backoff."""
     text = json.dumps(getattr(err, "details", None) or {})
     m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', text)

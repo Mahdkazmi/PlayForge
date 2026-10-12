@@ -153,7 +153,24 @@ makes a rule fire, such as a ball bouncing for ~50 s under a level-4 push zone
 deciding whether they are real bugs is left to the Verifier, and each has a
 reproduction trace.
 
-## Vision-language model (Gemini)
+## Vision-language models (local Ollama or Gemini)
+
+Agents pick a backend with `--llm local|gemini` (default `local`; no automatic
+switching):
+
+- **local**: Ollama at `$OLLAMA_URL` (default `http://localhost:11434`), model
+  `$OLLAMA_MODEL` (default `qwen3-vl:4b`). JSON mode with thinking off; the model is
+  loaded once and kept loaded (the first call after loading takes ~90 s). Each call
+  with a new screenshot then takes ~14 s on a GTX 1660 SUPER, almost all of it
+  encoding the image; shrinking to 960x540 saves only ~6%, so screenshots are sent
+  at full size. Qwen-VL works on a 0-1000 grid over the image, so positions in prompts are
+  given on that grid and positions it returns are converted back to game pixels.
+  The grid is stretched, so prompts also give directions in game degrees.
+- **gemini**: see below.
+
+The backend and model are logged for every shot and stored with it in the trace.
+`local_vlm_check.py` is the check that measured the local model (accuracy, speed,
+GPU use).
 
 `vlm_smoke_test.py` lets Gemini take one shot on level 1: it sends the screenshot and
 game state, asks for `{"angle_degrees", "power", "reasoning"}` as JSON, validates it
