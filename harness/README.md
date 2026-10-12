@@ -170,6 +170,28 @@ The model comes from `--model`, else the `GEMINI_MODEL` environment variable, el
 `gemini-3.8-flash`. Model names change often (gemini-2.5-flash is already closed to
 new users), so override the name rather than editing the code.
 
+`llm.py` holds the shared Gemini code (`GeminiShooter`): per-request timeout,
+visible retries for 429 / 500 / 503 / timeouts (the SDK's own silent retries are off),
+and JSON validation with one retry.
+
+## Coverage and the Explorer agent
+
+`coverage.py` splits each level's course into 40x40 px cells (the game reports
+which cells are inside obstacles) and marks every cell the ball passes through, from
+the per-tick rows. Attach it like the monitor: `GolfEnv(observers=[coverage])`.
+`coverage.percent(level)`, `coverage.overall()`, `coverage.summary(level)` (text for
+a prompt) and `coverage.ascii_map(level)`.
+
+`agents/explorer.py` is a Gemini agent that explores: before each shot it sends the
+screenshot, the game state and the coverage summary, and is told to visit
+unexplored areas but finish the hole once the level is 50% covered or it has 3 shots
+left, so later levels get tested too. The shot budget is shared across levels.
+Every shot's reasoning is logged to the console and `harness/out/explorer_<time>.json`.
+
+`compare_agents.py` runs agents (random, explorer) with the monitor and coverage
+attached and reports coverage per level and overall, levels reached, violations,
+run time and average API time.
+
 ## Files
 
 | File | Purpose |
@@ -181,6 +203,10 @@ new users), so override the name rather than editing the code.
 | `invariant_monitor.py` | Per-tick rule checks (the bug detector) |
 | `monitored_agent.py` | Random agent across all levels under the monitor, optional `--bug` |
 | `vlm_smoke_test.py` | Gemini takes one shot from a screenshot (needs `GEMINI_API_KEY`) |
+| `llm.py` | Shared Gemini client (timeouts, retries, JSON validation) |
+| `coverage.py` | Coverage grid per level |
+| `agents/explorer.py` | Gemini Explorer agent |
+| `compare_agents.py` | Compare agents on coverage, violations, time |
 | `requirements.txt` | Python packages for the harness |
 | `bugs.json` | Answer key for the planted bugs |
 | `bug_baseline.py` | Random-agent detection baseline for each bug |
