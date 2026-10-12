@@ -153,6 +153,23 @@ makes a rule fire, such as a ball bouncing for ~50 s under a level-4 push zone
 deciding whether they are real bugs is left to the Verifier, and each has a
 reproduction trace.
 
+## Vision-language model (Gemini)
+
+`vlm_smoke_test.py` lets Gemini take one shot on level 1: it sends the screenshot and
+game state, asks for `{"angle_degrees", "power", "reasoning"}` as JSON, validates it
+(one retry), fires it and reports the result. Rate limits (429) and temporary
+server errors are retried with backoff.
+
+```
+pip install -r harness/requirements.txt
+set GEMINI_API_KEY=...          (never commit the key)
+python harness/vlm_smoke_test.py [--model NAME]
+```
+
+The model comes from `--model`, else the `GEMINI_MODEL` environment variable, else
+`gemini-3.8-flash`. Model names change often (gemini-2.5-flash is already closed to
+new users), so override the name rather than editing the code.
+
 ## Files
 
 | File | Purpose |
@@ -163,6 +180,8 @@ reproduction trace.
 | `monitor_trace.py` | Replay a trace under the monitor |
 | `invariant_monitor.py` | Per-tick rule checks (the bug detector) |
 | `monitored_agent.py` | Random agent across all levels under the monitor, optional `--bug` |
+| `vlm_smoke_test.py` | Gemini takes one shot from a screenshot (needs `GEMINI_API_KEY`) |
+| `requirements.txt` | Python packages for the harness |
 | `bugs.json` | Answer key for the planted bugs |
 | `bug_baseline.py` | Random-agent detection baseline for each bug |
 | `test_invariant_monitor.py` | Unit tests for each rule |
