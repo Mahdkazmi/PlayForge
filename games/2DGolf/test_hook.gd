@@ -180,7 +180,7 @@ func _control() -> void:
 		_pending = {}
 		var reply: Dictionary = {"ok": true}
 		if cmd.cmd == "wait_until_rest": reply["ticks"] = tick - _wait_start_tick
-		if cmd.cmd == "reset": reply["level_info"] = _level_info()
+		if cmd.cmd == "reset": reply["level_info"] = _level_info(int(cmd.get("coverage_cell", 40)))
 		if cmd.has("fired"): reply["fired"] = cmd.fired
 		_reply_state(reply)
 	while _pending.is_empty():
@@ -286,7 +286,7 @@ func _sample() -> Array:
 	return row
 
 # Facts about the loaded level that invariant checks need, read from the game itself.
-func _level_info() -> Dictionary:
+func _level_info(cell: int = 40) -> Dictionary:
 	var scene := get_tree().current_scene
 	var goal: Node2D = scene.get_node_or_null("Goal")
 	var radius: float = (_ball.get_node("CollisionShape2D").shape as CircleShape2D).radius
@@ -320,7 +320,25 @@ func _level_info() -> Dictionary:
 		"max_distance_to_score": Game.max_distance_to_score,
 		"reset_velocity_on_shot": Game.reset_velocity_on_shot,
 		"bugs": Array(Game.bugs),
+		"coverage_grid": _coverage_grid(bounds, cell),
 	}
+
+# A grid of cell x cell squares over the course, for coverage tracking. A cell is
+# blocked if its centre is inside a static obstacle (the ball can never be there).
+func _coverage_grid(bounds: Dictionary, cell: int) -> Dictionary:
+	var cols: int = ceili((bounds.right - bounds.left) / cell)
+	var rows: int = ceili((bounds.bottom - bounds.top) / cell)
+	var query := PhysicsPointQueryParameters2D.new()
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	query.exclude = [_ball.get_rid()]
+	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
+	var blocked: Array = []
+	for j in rows:
+		for i in cols:
+			query.position = Vector2(bounds.left + (i + .5) * cell, bounds.top + (j + .5) * cell)
+			if !space.intersect_point(query, 1).is_empty(): blocked.append([i, j])
+	return {"cell": cell, "origin": [bounds.left, bounds.top], "cols": cols, "rows": rows, "blocked": blocked}
 
 # JSON has no NaN or infinity: send them as strings.
 func _num(v: float) -> Variant:

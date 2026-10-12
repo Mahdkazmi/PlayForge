@@ -51,7 +51,8 @@ class GolfEnvError(RuntimeError):
 
 class GolfEnv:
     def __init__(self, godot: str | None = None, render: bool = False, timeout: float = 60.0,
-                 bugs: list[str] | tuple = (), monitor=None, fresh_process: bool = True):
+                 bugs: list[str] | tuple = (), monitor=None, fresh_process: bool = True,
+                 observers: list | tuple = ()):
         """Start a Godot instance and connect to it.
 
         godot: path to the Godot 4.7.2 executable (default: $GODOT, else `godot`).
@@ -61,10 +62,13 @@ class GolfEnv:
             on_shot(fired, snapshot); called on every reset / reply / shot.
         fresh_process: restart Godot on every reset after the first, so each
             episode is exactly reproducible (see module docstring).
+        observers: more objects with the same interface as monitor (e.g.
+            coverage.Coverage); all of them get every reset, tick and shot.
         """
         self.godot = godot or os.environ.get("GODOT", "godot")
         self.render = render
         self.monitor = monitor
+        self.observers = list(observers)
         self.fresh_process = fresh_process
         self.trace_path: Path | None = None
         self.level_info: dict = {}
@@ -127,9 +131,9 @@ class GolfEnv:
                            feed=False)
         self.level_info = reply["level_info"]
         self._hole_settled = False
-        if self.monitor:
-            self.monitor.start_episode(self.level_info)
-            self.monitor.feed(self.last_ticks)
+        for o in self._observers():
+            o.start_episode(self.level_info)
+            o.feed(self.last_ticks)
         return reply["snapshot"]
 
     def step(self, action: dict) -> tuple[dict, str]:
@@ -141,8 +145,8 @@ class GolfEnv:
         kind = action.get("type")
         if kind == "shoot":
             reply = self._call({"cmd": "shoot", "angle": float(action["angle"]), "power": float(action["power"])})
-            if self.monitor:
-                self.monitor.on_shot(reply["fired"], reply["snapshot"])
+            for o in self._observers():
+                o.on_shot(reply["fired"], reply["snapshot"])
         elif kind == "wait":
             reply = self._call({"cmd": "wait", "ticks": int(action.get("ticks", 1))})
         else:
@@ -205,6 +209,9 @@ class GolfEnv:
 
     # --- Wire protocol: one JSON object per line ---
 
+    def _observers(self) -> list:
+        return ([self.monitor] if self.monitor else []) + self.observers
+
     def _send(self, msg: dict) -> None:
         self._sock.sendall((json.dumps(msg) + "\n").encode("utf-8"))
 
@@ -222,8 +229,9 @@ class GolfEnv:
         rows = reply.pop("samples", None)
         if rows is not None:
             self.last_ticks = [dict(zip(cols, _floats(r))) for r in rows]
-            if feed and self.monitor:
-                self.monitor.feed(self.last_ticks)
+            if feed:
+                for o in self._observers():
+                    o.feed(self.last_ticks)
         self.last_info = {k: v for k, v in reply.items() if k not in ("ok", "snapshot", "hash", "png_base64")}
         return reply
 

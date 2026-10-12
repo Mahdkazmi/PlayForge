@@ -21,12 +21,13 @@ LEVELS = ["level_01", "level_02", "level_03", "level_04"]
 
 
 def play(shots: int, bugs: list[str], seed: int, agent_seed: int, godot: str | None = None,
-         tag: str = "run") -> InvariantMonitor:
-    """Play `shots` random shots across all levels under a fresh monitor; return it."""
+         tag: str = "run", observers=()) -> InvariantMonitor:
+    """Play `shots` random shots across all levels under a fresh monitor; return it.
+    observers (e.g. a coverage.Coverage) also get every tick."""
     rng = random.Random(agent_seed)
     monitor = InvariantMonitor()
     shares = [shots // len(LEVELS) + (i < shots % len(LEVELS)) for i in range(len(LEVELS))]
-    with GolfEnv(godot=godot, bugs=bugs, monitor=monitor) as env:
+    with GolfEnv(godot=godot, bugs=bugs, monitor=monitor, observers=observers) as env:
         for level, share in zip(LEVELS, shares):
             taken = 0
             while taken < share:
