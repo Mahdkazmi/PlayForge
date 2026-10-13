@@ -164,8 +164,9 @@ switching):
   with a new screenshot then takes ~14 s on a GTX 1660 SUPER, almost all of it
   encoding the image; shrinking to 960x540 saves only ~6%, so screenshots are sent
   at full size. Qwen-VL works on a 0-1000 grid over the image, so positions in prompts are
-  given on that grid and positions it returns are converted back to game pixels.
-  The grid is stretched, so prompts also give directions in game degrees.
+  given on that grid and the target it returns is converted back to game pixels.
+  Angles are computed by the code in game pixels, so the grid's stretching (1.92 px
+  across, 1.08 px down per unit) does not matter.
 - **gemini**: see below.
 
 The backend and model are logged for every shot and stored with it in the trace.
@@ -199,11 +200,19 @@ the per-tick rows. Attach it like the monitor: `GolfEnv(observers=[coverage])`.
 `coverage.percent(level)`, `coverage.overall()`, `coverage.summary(level)` (text for
 a prompt) and `coverage.ascii_map(level)`.
 
-`agents/explorer.py` is a Gemini agent that explores: before each shot it sends the
-screenshot, the game state and the coverage summary, and is told to visit
-unexplored areas but finish the hole once the level is 50% covered or it has 3 shots
-left, so later levels get tested too. The shot budget is shared across levels.
-Every shot's reasoning is logged to the console and `harness/out/explorer_<time>.json`.
+`agents/explorer.py` is a vision-language-model agent that explores: before each
+shot it sends the screenshot, the game state, the coverage summary and its last 3
+shots on the level (target, power, where the ball stopped, coverage gained, with a
+request not to repeat low-gain shots). It is told to visit unexplored areas but
+finish the hole once the level is 50% covered or it has 3 shots left, so later
+levels get tested too. The shot budget is shared across levels.
+
+Agents **aim by target**: the model returns `{"target": [x, y], "power", "reasoning"}`
+and the code shoots from the ball toward the target (`llm.aim_angle`). The target can
+be a point on a wall, for a bank shot. Small models locate things well but turn
+positions into angles badly, so the angle is left to the code. For every shot the
+target, computed angle, power, coverage gained, regions that gained new cells and the
+reasoning are logged to the console and `harness/out/explorer_<time>.json`.
 
 `compare_agents.py` runs agents (random, explorer) with the monitor and coverage
 attached and reports coverage per level and overall, levels reached, violations,

@@ -69,12 +69,13 @@ class Coverage:
         total = sum(len(lv["reachable"]) for lv in self.levels.values())
         return 100.0 * sum(len(lv["visited"]) for lv in self.levels.values()) / total
 
-    def summary(self, level: str, pt=None, ball: tuple[float, float] | None = None) -> str:
+    def summary(self, level: str, pt=None, ball: tuple[float, float] | None = None,
+                directions: bool = True) -> str:
         """Plain-text description of what is still unvisited, for a prompt.
 
         pt formats a game-pixel point for the prompt (e.g. a shooter frame's pt; default
-        game pixels). If ball is given, each unvisited area also gets its direction in
-        game degrees and its distance in pixels from the ball."""
+        game pixels). If ball is given, each unvisited area also gets its distance in
+        pixels from the ball, and (if directions) its direction in game degrees."""
         pt = pt or (lambda x, y: f"({x:.0f}, {y:.0f})")
         lv = self.levels[level]
         g = lv["grid"]
@@ -95,11 +96,22 @@ class Coverage:
                 cx = sum(p[0] for p in unvisited) / len(unvisited)
                 cy = sum(p[1] for p in unvisited) / len(unvisited)
                 line += f", unvisited part centred near {pt(cx, cy)}"
-                if ball is not None:
+                if ball is not None and directions:
                     ang = math.degrees(math.atan2(cy - ball[1], cx - ball[0]))
                     line += f" (direction {ang:.0f} deg, {math.dist(ball, (cx, cy)):.0f} px from the ball)"
+                elif ball is not None:
+                    line += f" ({math.dist(ball, (cx, cy)):.0f} px from the ball)"
             lines.append(line)
         return "\n".join(lines)
+
+    def region_counts(self, level: str) -> dict[str, int]:
+        """Visited cells per region (3x3: top-left ... bottom-right), e.g. to see where a shot went."""
+        lv = self.levels[level]
+        g = lv["grid"]
+        counts = {name: 0 for row in REGION_NAMES for name in row}
+        for (i, j) in lv["visited"]:
+            counts[REGION_NAMES[min(2, j * 3 // g["rows"])][min(2, i * 3 // g["cols"])]] += 1
+        return counts
 
     def ascii_map(self, level: str) -> str:
         """# = obstacle, o = visited, . = not visited yet."""

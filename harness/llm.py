@@ -1,7 +1,8 @@
 """Vision-language model backends for agents that choose golf shots from a screenshot.
 
     shooter = make_shooter("local")            # or "gemini"
-    shot = shooter.choose(png_bytes, prompt)   # {"angle_degrees", "power", "reasoning", ...}
+    shot = shooter.choose(png_bytes, prompt)   # {"target", "target_game_xy", "power", "reasoning"}
+    angle = aim_angle(ball_game_xy, shot["target_game_xy"])
 
 Backends (no automatic switching; pick one with --llm):
 - local (default): Ollama at $OLLAMA_URL (default http://localhost:11434), model
@@ -15,18 +16,23 @@ Backends (no automatic switching; pick one with --llm):
   from $GEMINI_API_KEY (never written anywhere). Visible retries for 429/500/503 and
   timeouts; a used-up quota (server asks to wait > max_wait_s) raises QuotaExhausted.
 
+Aiming by target: the model does not give an angle. It replies
+{"target": [x, y], "power": 0..1, "reasoning": "..."}: the ball is shot in a straight
+line from where it is toward the target (which may be a point on a wall, to set up
+a bank shot), and the code computes the angle from the ball to the target in game
+pixels (aim_angle). Small models are good at locating things in the image but bad
+at turning positions into angles, which is why the angle is left to the code.
+
 Coordinates: each shooter has a `frame`. Qwen-VL works on a 0-1000 grid over the
 image whatever the image size, so the local backend's frame is that grid: every
-position put in a prompt is converted to it with frame.pt(), and any position the
+position put in a prompt is converted to it with frame.pt(), and the target the
 model returns is converted back with frame.to_game(). Gemini's frame is plain game
-pixels. Angles (game degrees: 0 = right, 90 = down) and power are the same for both.
-The grid is stretched (1 unit = 1.92 px across, 1.08 px down), so prompts also give
-directions in game degrees rather than letting the model work them out from grid
-numbers (see direction()).
+pixels. The grid is stretched (1 unit = 1.92 px across, 1.08 px down), which does
+not matter for targets because the angle is computed in game pixels.
 
-The reply must be JSON with a finite angle in -360..360 and power in 0..1 (optional
-target_xy: where the model is aiming, in its frame); an invalid reply is retried
-once with the problem explained, then ShotError.
+The target must be two finite numbers inside the image and not on the ball; power
+must be in 0..1. An invalid reply is retried once with the problem explained, then
+ShotError.
 """
 
 import base64
@@ -51,12 +57,11 @@ TRANSIENT = {429, 500, 503}
 SHOT_SCHEMA = {
     "type": "object",
     "properties": {
-        "angle_degrees": {"type": "number"},
+        "target": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
         "power": {"type": "number"},
         "reasoning": {"type": "string"},
-        "target_xy": {"type": "array", "items": {"type": "number"}},
     },
-    "required": ["angle_degrees", "power", "reasoning"],
+    "required": ["target", "power", "reasoning"],
 }
 
 
@@ -77,6 +82,7 @@ class InvalidShot(ValueError):
 class PixelFrame:
     """Game pixels, 1920x1080, x right, y down."""
     name = "game pixels"
+    limits = (GAME_W, GAME_H)
 
     def pt(self, x: float, y: float) -> str:
         return f"({x:.0f}, {y:.0f})"
@@ -92,6 +98,7 @@ class PixelFrame:
 class GridFrame:
     """Qwen-VL's 0-1000 grid over the image: (0, 0) top-left, (1000, 1000) bottom-right."""
     name = "0-1000 image grid"
+    limits = (1000, 1000)
 
     def pt(self, x: float, y: float) -> str:
         return f"({x / GAME_W * 1000:.0f}, {y / GAME_H * 1000:.0f})"
@@ -101,9 +108,8 @@ class GridFrame:
 
     def describe(self) -> str:
         return ("Positions are on a 0-1000 grid over the screenshot: (0, 0) is the top-left corner, "
-                "(1000, 1000) the bottom-right; x grows to the right, y grows DOWNWARD. The image is wider "
-                "than it is tall, so the grid is stretched: do NOT work out angles from grid numbers, use "
-                "the directions in degrees given below.")
+                "(1000, 1000) the bottom-right; x grows to the right, y grows DOWNWARD. Give your target "
+                "on the same grid.")
 
 
 def direction(frm: tuple[float, float], to: tuple[float, float]) -> tuple[float, float]:
@@ -111,36 +117,38 @@ def direction(frm: tuple[float, float], to: tuple[float, float]) -> tuple[float,
     return math.degrees(math.atan2(to[1] - frm[1], to[0] - frm[0])), math.dist(frm, to)
 
 
+def aim_angle(ball: tuple[float, float], target_game: tuple[float, float]) -> float:
+    """Shot angle in game degrees (0 = right, 90 = down) from the ball toward a target."""
+    return direction(ball, target_game)[0]
+
+
 # --- Reply parsing ---
 
-def parse_shot(text: str) -> dict:
+def parse_shot(text: str, frame) -> dict:
+    """{"target": [x, y] in the frame, "power", "reasoning"}; raises InvalidShot."""
     try:
         d = json.loads(text)
     except json.JSONDecodeError as e:
         raise InvalidShot(f"reply is not JSON ({e}): {text[:200]!r}")
     if not isinstance(d, dict):
         raise InvalidShot(f"reply is not a JSON object: {text[:200]!r}")
-    missing = [k for k in ("angle_degrees", "power", "reasoning") if k not in d]
+    missing = [k for k in ("target", "power", "reasoning") if k not in d]
     if missing:
         raise InvalidShot(f"missing keys {missing}: {text[:200]!r}")
+    t = d["target"]
+    if isinstance(t, dict):
+        t = [t.get("x"), t.get("y")]
     try:
-        angle, power = float(d["angle_degrees"]), float(d["power"])
-    except (TypeError, ValueError):
-        raise InvalidShot(f"angle/power are not numbers: {text[:200]!r}")
-    if not (math.isfinite(angle) and -360.0 <= angle <= 360.0):
-        raise InvalidShot(f"angle_degrees {angle} is outside -360..360")
+        tx, ty = float(t[0]), float(t[1])
+        power = float(d["power"])
+    except (TypeError, ValueError, IndexError, KeyError):
+        raise InvalidShot(f"target must be [x, y] and power a number: {text[:200]!r}")
+    w, h = frame.limits
+    if not (math.isfinite(tx) and math.isfinite(ty) and -0.02 * w <= tx <= 1.02 * w and -0.02 * h <= ty <= 1.02 * h):
+        raise InvalidShot(f"target {[tx, ty]} is outside the image (x 0-{w}, y 0-{h})")
     if not (math.isfinite(power) and 0.0 <= power <= 1.0):
         raise InvalidShot(f"power {power} is outside 0..1")
-    shot = {"angle_degrees": angle, "power": power, "reasoning": str(d["reasoning"])}
-    t = d.get("target_xy")
-    if isinstance(t, (list, tuple)) and len(t) == 2:
-        try:
-            tx, ty = float(t[0]), float(t[1])
-            if math.isfinite(tx) and math.isfinite(ty):
-                shot["target_xy"] = [tx, ty]
-        except (TypeError, ValueError):
-            pass  # optional field: ignore if unusable
-    return shot
+    return {"target": [tx, ty], "power": power, "reasoning": str(d["reasoning"])}
 
 
 # --- Backends ---
@@ -158,22 +166,23 @@ class Shooter:
         self.call_seconds: list[float] = []  # every request, including failed ones
         self.retry_waits: list[float] = []
 
-    def choose(self, png: bytes, prompt: str) -> dict:
-        """Ask for one shot. Returns {"angle_degrees", "power", "reasoning"} plus, if the model
-        gave a usable target_xy, "target_xy" (its frame) and "target_game_xy" (game pixels)."""
+    def choose(self, png: bytes, prompt: str, ball: tuple[float, float] | None = None) -> dict:
+        """Ask for one shot. Returns {"target" (model's frame), "target_game_xy" (game pixels),
+        "power", "reasoning"}. If ball (game pixels) is given, a target on the ball is rejected."""
         problem = None
         for attempt in (1, 2):
             text = self._generate(png, prompt if attempt == 1 else
                                   prompt + f"\n\nYour previous reply was rejected: {problem}. "
                                            f"Reply again with valid JSON only.")
             try:
-                shot = parse_shot(text)
+                shot = parse_shot(text, self.frame)
+                shot["target_game_xy"] = [round(v, 1) for v in self.frame.to_game(*shot["target"])]
+                if ball is not None and math.dist(ball, shot["target_game_xy"]) < 5:
+                    raise InvalidShot("the target is on the ball itself, so it gives no direction")
             except InvalidShot as e:
                 problem = str(e)
                 self.log(f"  invalid reply (attempt {attempt}): {problem}")
                 continue
-            if "target_xy" in shot:
-                shot["target_game_xy"] = [round(v, 1) for v in self.frame.to_game(*shot["target_xy"])]
             return shot
         raise ShotError(f"no valid shot after 2 attempts; last problem: {problem}")
 
