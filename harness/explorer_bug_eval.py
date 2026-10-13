@@ -10,8 +10,10 @@ Invariant Monitor, with coverage tracked over all four levels. A run catches the
 when its expected rule (bugs.json) fires; shots-to-first-catch counts shots from the
 start of the run.
 
-Results are saved after every run to harness/out/explorer_bug_eval.json and runs
-already there are skipped, so the evaluation can be stopped and resumed. Each run's
+Results are saved after every run to harness/out/explorer_bug_eval.json, crash-safely
+(safe_io.save_json: a power cut never leaves a half-written file, and the previous
+version is kept as .bak), and runs already there are skipped, so the evaluation can be
+stopped and resumed. Each run's
 full console log goes to harness/out/explorer_bug_eval_<bug>_<run>.log. --report only
 prints the table, next to the random agent's numbers for the same seeds from
 harness/out/bug_baseline.json.
@@ -29,12 +31,13 @@ from coverage import Coverage
 from golf_env import HARNESS, OUT
 from invariant_monitor import InvariantMonitor
 from llm import DEFAULT_LLM, LLM_CHOICES, ShotError
+from safe_io import load_json, save_json
 
 RESULTS = OUT / "explorer_bug_eval.json"
 
 
 def load() -> list[dict]:
-    return json.loads(RESULTS.read_text()) if RESULTS.exists() else []
+    return load_json(RESULTS, [])
 
 
 def one_run(bug: str, i: int, shots: int, llm: str, expected: str, anomalies: list, infos: list, godot) -> dict:
@@ -125,7 +128,7 @@ def main() -> None:
                 print(f"{time.strftime('%H:%M:%S')} {bug} run {i} (seed {12345 + i}) ...", flush=True)
                 r = one_run(bug, i, args.shots, args.llm, expected[bug], anomalies, infos, args.godot)
                 results = [x for x in load() if not (x["bug"] == bug and x["run"] == i)] + [r]
-                RESULTS.write_text(json.dumps(results, indent=2))
+                save_json(RESULTS, results)  # crash-safe: temp file + fsync + rename, previous kept as .bak
                 print(f"{time.strftime('%H:%M:%S')} {bug} run {i}: {'CAUGHT at shot ' + str(r['first_caught']['shots_into_run']) if r['caught'] else 'not caught'}, "
                       f"{r['shots']} shots, coverage {r['coverage_overall']}%, {r['seconds'] / 60:.0f} min"
                       + (f", ERROR: {r['error']}" if r.get("error") else ""), flush=True)
