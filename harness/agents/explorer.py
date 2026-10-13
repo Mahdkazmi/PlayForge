@@ -3,25 +3,26 @@ level as it can, then finishes the hole so later levels get tested too.
 
     python harness/agents/explorer.py [--llm local|gemini] [--shots 50] [--seed 12345] [--bug NAME]
 
-Before each shot it sends the model the screenshot, the game state, a text summary of
-which parts of the level are still unvisited (from coverage.Coverage) and its last 3
-shots on the level with how much new coverage each gained. The shot budget is shared
-across the four levels: each level gets the remaining shots divided by the levels
-still to play, so shots saved by holing early go to later levels. A level ends when
-the ball is holed or its budget is used up.
+The model does not control angle or power. Before each shot the code builds up to 8
+candidate destinations (shot_planner.candidates): unvisited spots the ball can reach
+in a straight line without touching a wall or obstacle, spread over the least-covered
+regions, plus "go for the hole" when the hole is in a clear line. The model gets the
+screenshot, the numbered candidates, the coverage summary and its last 3 shots, and
+replies {"choice": n, "reasoning": "..."}. The code then shoots at the chosen spot
+with the power that makes the ball stop there (shot_planner.power_for_distance).
 
-The model aims by target: it returns {"target": [x, y], "power", "reasoning"} and the
-code shoots from the ball toward the target (llm.aim_angle), so the model never has
-to turn positions into angles. A target may be a point on a wall, for a bank shot.
+The shot budget is shared across the four levels: each level gets the remaining shots
+divided by the levels still to play, so shots saved by holing early go to later
+levels. A level ends when the ball is holed or its budget is used up. Once a level is
+50% covered or 3 shots are left on it, the model is told to finish (pick the hole).
 
 --llm local (default): Ollama, $OLLAMA_MODEL (default qwen3-vl:4b); --llm gemini:
 $GEMINI_MODEL (default gemini-3.8-flash), needs GEMINI_API_KEY. Temperature 0, 60 s
-timeout per call with retries (see llm.py). Positions in the prompt use the
-backend's coordinate frame (0-1000 image grid for Qwen). For every shot the target,
-the computed angle, the power, the coverage gained, the regions that gained new cells,
-the reasoning, backend and model are printed and saved to
-harness/out/explorer_<time>.json; backend/model are also stored with each shot in the
-episode's trace.
+timeout per call with retries (see llm.py). Positions in the prompt use the backend's
+coordinate frame (0-1000 image grid for Qwen). Every run logs the backend, model and
+server version (Ollama version); every shot logs the candidates, the choice, angle,
+power, where the ball stopped and how far from the chosen spot, coverage gained and
+the reasoning, to the console and harness/out/explorer_<time>.json.
 """
 
 import argparse
@@ -33,52 +34,55 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # harness/
 
+import shot_planner  # noqa: E402
 from coverage import Coverage  # noqa: E402
 from golf_env import OUT, GolfEnv  # noqa: E402
 from invariant_monitor import InvariantMonitor  # noqa: E402
-from llm import DEFAULT_LLM, LLM_CHOICES, ShotError, aim_angle, make_shooter  # noqa: E402
+from llm import DEFAULT_LLM, LLM_CHOICES, ShotError, make_shooter  # noqa: E402
 
 LEVELS = ["level_01", "level_02", "level_03", "level_04"]
 FINISH_COVERAGE = 50.0  # % of the level after which the agent should go for the hole
 FINISH_SHOTS_LEFT = 3   # ... or when this few shots are left for the level
 HISTORY = 3             # recent shots on this level shown in the prompt
 LOW_GAIN = 3.0          # coverage gain (percentage points) below which a shot counts as wasted
+NEAR_PX = 60.0          # "stopped near the chosen spot"
 
-PROMPT = """You are a game tester playing a 2D mini-golf game, viewed from above. Choose ONE shot.
+PROMPT = """You are a game tester playing a 2D mini-golf game, viewed from above.
 
 {frame}
 
-- Level {level_no} of 4. Ball (small white circle): {ball}, {motion}.
+- Level {level_no} of 4. Ball (small white circle): {ball}.
 - Hole (dark circle): {hole}, {hole_dist:.0f} px from the ball.
-- Course: the ball stays inside walls from {top_left} (top-left) to {bottom_right} (bottom-right).
-  Shapes inside the course (see the screenshot) are solid obstacles; the ball bounces off
-  walls and obstacles almost without losing speed. Some levels have zones that push the
-  ball (marked with arrows).
 
 What the ball has explored so far on this level:
 {coverage}
 
 {history}
 
-Your goal: EXPLORE. Send the ball through parts of the course it has not visited yet:
-unvisited regions, corners, along walls, around obstacles, through push zones. Bugs hide
-in places normal players rarely go. Long bouncing shots cover a lot of ground.
+Possible shots. Each one rolls the ball in a straight line, with nothing in the way, and
+stops it at the given spot:
+{candidates}
+
+Your goal: EXPLORE. Pick the shot that best opens up parts of the course that have not been
+visited yet: unvisited regions, corners, along walls, around obstacles, push zones. Bugs hide
+in places normal players rarely go.
 Budget: {level_shots_left} of {budget} shots left on this level, {total_left} shots left in the whole
-run, {levels_after} more level(s) after this one. When this level's coverage is above
-{finish_cov:.0f}% or you have {finish_shots} or fewer shots left here, switch to FINISHING:
-aim to sink the ball, because holing it ends this level and lets the next levels be tested.
+run, {levels_after} more level(s) after this one. {finish_rule}
 
-How to shoot: pick a TARGET point. The ball is hit in a straight line from where it is
-toward the target. The target does not have to be where the ball stops: it can be a point
-on a wall or an obstacle, to bounce the ball off it (a bank shot) into an area behind it.
-- target: [x, y] in the same coordinates as above, anywhere in the image except on the ball.
-- power: 0.0 to 1.0. Power 1.0 launches the ball at {shot_power:.0f} px/s; it slows by
-  friction and travels roughly {per_power:.0f} x power pixels in total (bounces included).
-  Near the hole it is pulled in if it is slow enough.
+Reply with JSON only: {{"choice": number, "reasoning": string}}
+In reasoning (one or two sentences) say whether you are exploring or finishing, and why this option."""
 
-Reply with JSON only: {{"target": [x, y], "power": float, "reasoning": string}}
-In reasoning (one or two sentences) say whether you are exploring or finishing, which area
-you are trying to reach, and why."""
+
+def candidate_lines(cands: list[dict], frame) -> str:
+    lines = []
+    for c in cands:
+        if c["kind"] == "hole":
+            lines.append(f"{c['id']}. GO FOR THE HOLE: roll {c['distance']} px straight at the hole {frame.pt(*c['point'])}")
+        else:
+            where = "unvisited spot" if c["kind"] == "unvisited" else "already visited spot (no unvisited spot is in a clear line)"
+            lines.append(f"{c['id']}. {where} in the {c['region']} region at {frame.pt(*c['point'])}: "
+                         f"rolls {c['distance']} px, stops {c['to_hole']} px from the hole")
+    return "\n".join(lines)
 
 
 def history_text(shots: list[dict], frame) -> str:
@@ -86,11 +90,23 @@ def history_text(shots: list[dict], frame) -> str:
         return "Your shots on this level so far: none."
     lines = [f"Your last {len(shots)} shot(s) on this level (oldest first):"]
     for s in shots:
-        lines.append(f"- target {frame.pt(*s['target_game_xy'])}, power {s['power']:.2f} -> ball stopped at "
-                     f"{frame.pt(*s['ball_after'])}, new coverage {s['coverage_gain']:+.1f}%")
-    lines.append(f"Do not repeat a shot that gained little new coverage (under {LOW_GAIN:.0f}%): choose a "
-                 f"clearly different target or power.")
+        lines.append(f"- chose {s['chosen']['kind']} spot in the {s['chosen']['region']} region "
+                     f"{frame.pt(*s['chosen']['point'])}: ball stopped at {frame.pt(*s['ball_after'])}, "
+                     f"new coverage {s['coverage_gain']:+.1f}%")
+    lines.append(f"Avoid choices like ones that gained little new coverage (under {LOW_GAIN:.0f}%).")
     return "\n".join(lines)
+
+
+def finish_rule(cov: float, left: int, has_hole: bool) -> str:
+    finishing = cov > FINISH_COVERAGE or left <= FINISH_SHOTS_LEFT
+    rule = (f"When this level's coverage is above {FINISH_COVERAGE:.0f}% or you have {FINISH_SHOTS_LEFT} or "
+            f"fewer shots left here, switch to FINISHING: holing the ball ends this level so the next ones "
+            f"can be tested.")
+    if finishing:
+        rule += (" You are FINISHING now: choose GO FOR THE HOLE." if has_hole else
+                 " You are FINISHING now, but the hole is not in a clear line: choose the spot that "
+                 "stops closest to the hole.")
+    return rule
 
 
 def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage | None = None,
@@ -103,7 +119,8 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     shots_left = total_shots
     stopped = None  # why the run ended early, if it did
     t_start = time.perf_counter()
-    log(f"Explorer: backend {shooter.backend}, model {shooter.model}, {total_shots} shots, seed {seed}")
+    log(f"Explorer: backend {shooter.backend}, model {shooter.model}, server {shooter.server_version}, "
+        f"{total_shots} shots, seed {seed}")
     with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor, observers=[coverage]) as env:
         for li, level in enumerate(LEVELS):
             if shots_left <= 0:
@@ -112,76 +129,72 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
             obs = env.reset(seed=seed, level=level, trace_path=OUT / "env_traces" / f"explorer_{level}.json")
             levels_reached.append(level)
             name, info = env.level_info["level"], env.level_info
-            hole, c = tuple(info["hole"]), info["course"]
+            hole = tuple(info["hole"])
             level_shots: list[dict] = []
             used = 0
             while used < budget:
-                png = env.screenshot()
                 ball = tuple(obs["ball_position"])
-                speed = math.hypot(*obs["ball_velocity"])
-                prompt = PROMPT.format(
-                    frame=frame.describe(), level_no=li + 1, ball=frame.pt(*ball),
-                    motion="at rest" if speed < 5 else f"still moving at {speed:.0f} px/s",
-                    hole=frame.pt(*hole), hole_dist=math.dist(ball, hole),
-                    top_left=frame.pt(c["left"], c["top"]), bottom_right=frame.pt(c["right"], c["bottom"]),
-                    coverage=coverage.summary(name, pt=frame.pt, ball=ball, directions=False),
-                    history=history_text(level_shots[-HISTORY:], frame),
-                    level_shots_left=budget - used, budget=budget,
-                    total_left=shots_left - used, levels_after=len(LEVELS) - li - 1,
-                    finish_cov=FINISH_COVERAGE, finish_shots=FINISH_SHOTS_LEFT,
-                    shot_power=info["shot_power"], per_power=info["shot_power"] / info["linear_damp"])
+                cands = shot_planner.candidates(env, coverage, ball)
+                if not cands:
+                    stopped = f"no clear straight shot from {ball} on {level}"
+                    log(f"STOPPED: {stopped}")
+                    break
                 cov_before = coverage.percent(name)
-                regions_before = coverage.region_counts(name)
+                prompt = PROMPT.format(
+                    frame=frame.describe(), level_no=li + 1, ball=frame.pt(*ball), hole=frame.pt(*hole),
+                    hole_dist=math.dist(ball, hole), coverage=coverage.summary(name, pt=frame.pt),
+                    history=history_text(level_shots[-HISTORY:], frame), candidates=candidate_lines(cands, frame),
+                    level_shots_left=budget - used, budget=budget, total_left=shots_left - used,
+                    levels_after=len(LEVELS) - li - 1,
+                    finish_rule=finish_rule(cov_before, budget - used, any(c["kind"] == "hole" for c in cands)))
+                png = env.screenshot()
                 n_calls = len(shooter.call_seconds)
                 try:
-                    shot = shooter.choose(png, prompt, ball=ball)
+                    pick = shooter.pick(png, prompt, len(cands))
                 except ShotError as e:
                     stopped = str(e)
                     log(f"STOPPED on {level} after {len(shots_log)} shots: {stopped}")
                     break
                 api_s = sum(shooter.call_seconds[n_calls:])
-                angle = aim_angle(ball, shot["target_game_xy"])
-                env.step({"type": "shoot", "angle": angle, "power": shot["power"],
+                c = cands[pick["choice"] - 1]
+                env.step({"type": "shoot", "angle": c["angle"], "power": c["power"],
                           "meta": {"backend": shooter.backend, "model": shooter.model,
-                                   "target_game_xy": shot["target_game_xy"]}})
+                                   "server_version": shooter.server_version, "chosen_point": c["point"]}})
                 fired = env.last_info["fired"]
                 obs, _ = env.wait_until_rest()
                 used += 1
+                end = obs["ball_position"]
+                miss = math.dist(end, c["point"])
                 cov_after = coverage.percent(name)
-                regions_after = coverage.region_counts(name)
-                new_cells = {r: regions_after[r] - regions_before[r]
-                             for r in regions_after if regions_after[r] > regions_before[r]}
                 entry = {"level": level, "shot": used, "budget": budget, "backend": shooter.backend,
-                         "model": shooter.model, "ball_before": [round(v, 1) for v in ball],
-                         "target": [round(v, 1) for v in shot["target"]], "target_game_xy": shot["target_game_xy"],
-                         "angle_degrees": round(angle, 2), "power": shot["power"], "reasoning": shot["reasoning"],
-                         "fired": fired, "api_seconds": round(api_s, 2), "coverage_before": round(cov_before, 1),
-                         "coverage_after": round(cov_after, 1), "coverage_gain": round(cov_after - cov_before, 1),
-                         "new_cells_by_region": new_cells,
-                         "ball_after": [round(v, 1) for v in obs["ball_position"]], "in_hole": obs["in_hole"]}
+                         "model": shooter.model, "server_version": shooter.server_version,
+                         "ball_before": [round(v, 1) for v in ball], "candidates": cands, "choice": pick["choice"],
+                         "chosen": c, "angle_degrees": round(c["angle"], 2), "power": round(c["power"], 4),
+                         "reasoning": pick["reasoning"], "fired": fired, "api_seconds": round(api_s, 2),
+                         "ball_after": [round(v, 1) for v in end], "miss_px": round(miss, 1),
+                         "coverage_before": round(cov_before, 1), "coverage_after": round(cov_after, 1),
+                         "coverage_gain": round(cov_after - cov_before, 1), "in_hole": obs["in_hole"]}
                 shots_log.append(entry)
                 level_shots.append(entry)
-                regions = ", ".join(f"{r} +{n}" for r, n in sorted(new_cells.items(), key=lambda kv: -kv[1])) or "none"
-                log(f"[{level} shot {used}/{budget}] {shooter.backend}/{shooter.model} | target "
-                    f"{frame.pt(*shot['target_game_xy'])} = game ({shot['target_game_xy'][0]:.0f}, "
-                    f"{shot['target_game_xy'][1]:.0f}) -> angle {angle:.1f}, power {shot['power']:.2f}"
-                    f"{'' if fired else ' (REFUSED)'} | API {api_s:.1f} s | coverage {cov_before:.0f}% -> "
-                    f"{cov_after:.0f}% ({cov_after - cov_before:+.1f}) | ball ends "
-                    f"({obs['ball_position'][0]:.0f}, {obs['ball_position'][1]:.0f}){' | HOLED' if obs['in_hole'] else ''}\n"
-                    f"    new cells in: {regions}\n"
-                    f"    reasoning: {shot['reasoning']}")
+                log(f"[{level} shot {used}/{budget}] picked {pick['choice']}/{len(cands)}: {c['kind']} "
+                    f"{c['region']} {frame.pt(*c['point'])} | angle {c['angle']:.1f}, power {c['power']:.3f} | "
+                    f"stopped {miss:.0f} px from it | API {api_s:.1f} s | coverage {cov_before:.0f}% -> {cov_after:.0f}% "
+                    f"({cov_after - cov_before:+.1f}){' | HOLED' if obs['in_hole'] else ''}\n"
+                    f"    reasoning: {pick['reasoning']}")
                 if obs["in_hole"]:
                     break
             shots_left -= used
             if stopped:
                 break
     elapsed = time.perf_counter() - t_start
+    near = sum(s["miss_px"] <= NEAR_PX for s in shots_log)
     result = {"agent": "explorer", "backend": shooter.backend, "model": shooter.model,
-              "coordinate_frame": frame.name, "aiming": "target", "seed": seed, "shots": len(shots_log),
-              "planned_shots": total_shots, "stopped_early": stopped,
-              "levels_reached": levels_reached, "seconds": round(elapsed, 1),
-              "api_calls": len(shooter.call_seconds), "api_seconds": [round(s, 2) for s in shooter.call_seconds],
-              "retry_waits": shooter.retry_waits,
+              "server_version": shooter.server_version, "coordinate_frame": frame.name,
+              "aiming": "pick a candidate; code computes angle and power", "seed": seed, "shots": len(shots_log),
+              "planned_shots": total_shots, "stopped_early": stopped, "levels_reached": levels_reached,
+              "seconds": round(elapsed, 1), "api_calls": len(shooter.call_seconds),
+              "api_seconds": [round(s, 2) for s in shooter.call_seconds], "retry_waits": shooter.retry_waits,
+              "stopped_within_60px": near,
               "coverage": {n: round(coverage.percent(n), 1) for n in coverage.levels}, "shot_log": shots_log}
     OUT.mkdir(exist_ok=True)
     path = OUT / f"explorer_{time.strftime('%Y%m%d_%H%M%S')}.json"
@@ -204,10 +217,12 @@ def main() -> None:
         r = run_explorer(args.shots, args.seed, monitor, coverage, args.bug, args.godot, llm=args.llm)
     except ShotError as e:
         sys.exit(f"FAILED: {e}")
-    print(f"\nshots {r['shots']}, levels reached {len(r['levels_reached'])}, run time {r['seconds']:.0f} s")
+    print(f"\nshots {r['shots']}, levels reached {len(r['levels_reached'])}, run time {r['seconds']:.0f} s, "
+          f"{r['server_version']}")
     for name in coverage.levels:
         print(f"  {name}: coverage {coverage.percent(name):.1f}%")
     print(f"  overall (levels played): {coverage.overall():.1f}%")
+    print(f"stopped within {NEAR_PX:.0f} px of the chosen spot: {r['stopped_within_60px']}/{r['shots']}")
     s = monitor.summary()
     print(f"violations: {s['violations']} {s['by_rule'] or ''}")
 

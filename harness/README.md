@@ -200,19 +200,34 @@ the per-tick rows. Attach it like the monitor: `GolfEnv(observers=[coverage])`.
 `coverage.percent(level)`, `coverage.overall()`, `coverage.summary(level)` (text for
 a prompt) and `coverage.ascii_map(level)`.
 
-`agents/explorer.py` is a vision-language-model agent that explores: before each
-shot it sends the screenshot, the game state, the coverage summary and its last 3
-shots on the level (target, power, where the ball stopped, coverage gained, with a
-request not to repeat low-gain shots). It is told to visit unexplored areas but
-finish the hole once the level is 50% covered or it has 3 shots left, so later
-levels get tested too. The shot budget is shared across levels.
+`agents/explorer.py` is a vision-language-model agent that explores. **The model does
+not aim**: before each shot `shot_planner.py` builds up to 8 candidate destinations
+(unvisited cells the ball can reach in a straight line without touching a wall or
+obstacle, spread over the least-covered regions, plus "go for the hole" when the hole
+is in a clear line). The model gets the screenshot, the numbered candidates, the
+coverage summary and its last 3 shots, and replies `{"choice": n, "reasoning"}`; the
+code shoots with the angle and power that stop the ball on the chosen spot. Budget and
+finishing rule: the shot budget is shared across levels; once a level is 50% covered
+or 3 shots are left, the model is told to go for the hole. Every run logs the backend,
+model and Ollama version; every shot logs the candidates, choice, angle, power, where
+the ball stopped (and how far from the chosen spot), coverage gained and reasoning,
+to the console and `harness/out/explorer_<time>.json`.
 
-Agents **aim by target**: the model returns `{"target": [x, y], "power", "reasoning"}`
-and the code shoots from the ball toward the target (`llm.aim_angle`). The target can
-be a point on a wall, for a bank shot. Small models locate things well but turn
-positions into angles badly, so the angle is left to the code. For every shot the
-target, computed angle, power, coverage gained, regions that gained new cells and the
-reasoning are logged to the console and `harness/out/explorer_<time>.json`.
+`shot_planner.py` holds the distance-to-power formula, derived from the game's code:
+damping multiplies the velocity by (1 - c/120) each tick (c = 0.4: the ball's 0.3
+plus the project default 0.1, because the ball's damping mode is COMBINE at runtime)
+and `Ball._integrate_forces` brakes by about a = 1 px/s^2 more, so from launch speed
+v0 = 1578 x power the ball rolls
+
+    d = v0 (1/c - 1/120) - (a / c^2) ln(1 + c v0 / a)
+
+`power_for_distance` inverts it by bisection. Checked on open ground: shots aimed at
+297, 474 and 917 px stopped 0.0, 0.3 and 1.0 px from the target. `GolfEnv.clear_paths`
+answers whether the ball can roll straight to a point without touching anything, using
+the level's real collision shapes.
+
+The smoke test (`vlm_smoke_test.py`) still lets the model aim by target:
+`{"target": [x, y], "power", "reasoning"}`, with the angle computed by the code.
 
 `compare_agents.py` runs agents (random, explorer) with the monitor and coverage
 attached and reports coverage per level and overall, levels reached, violations,
@@ -231,6 +246,7 @@ run time and average API time.
 | `vlm_smoke_test.py` | Gemini takes one shot from a screenshot (needs `GEMINI_API_KEY`) |
 | `llm.py` | Shared Gemini client (timeouts, retries, JSON validation) |
 | `coverage.py` | Coverage grid per level |
+| `shot_planner.py` | Candidate destinations and distance-to-power formula |
 | `agents/explorer.py` | Gemini Explorer agent |
 | `compare_agents.py` | Compare agents on coverage, violations, time |
 | `requirements.txt` | Python packages for the harness |

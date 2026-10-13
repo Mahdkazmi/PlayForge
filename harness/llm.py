@@ -3,6 +3,7 @@
     shooter = make_shooter("local")            # or "gemini"
     shot = shooter.choose(png_bytes, prompt)   # {"target", "target_game_xy", "power", "reasoning"}
     angle = aim_angle(ball_game_xy, shot["target_game_xy"])
+    pick = shooter.pick(png_bytes, prompt, n)  # {"choice": 1..n, "reasoning"}: choose from a numbered list
 
 Backends (no automatic switching; pick one with --llm):
 - local (default): Ollama at $OLLAMA_URL (default http://localhost:11434), model
@@ -71,6 +72,12 @@ SHOT_SCHEMA = {
     "required": ["target", "power", "reasoning"],
 }
 
+CHOICE_SCHEMA = {
+    "type": "object",
+    "properties": {"choice": {"type": "integer"}, "reasoning": {"type": "string"}},
+    "required": ["choice", "reasoning"],
+}
+
 
 class ShotError(RuntimeError):
     """No usable shot: a non-retryable API error, too many retries, or invalid replies."""
@@ -131,6 +138,30 @@ def aim_angle(ball: tuple[float, float], target_game: tuple[float, float]) -> fl
 
 # --- Reply parsing ---
 
+def _json_object(text: str) -> dict:
+    try:
+        d = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise InvalidShot(f"reply is not JSON ({e}): {text[:200]!r}")
+    if not isinstance(d, dict):
+        raise InvalidShot(f"reply is not a JSON object: {text[:200]!r}")
+    return d
+
+
+def parse_choice(text: str, n: int) -> dict:
+    """{"choice": 1..n, "reasoning"}; raises InvalidShot."""
+    d = _json_object(text)
+    if "choice" not in d or "reasoning" not in d:
+        raise InvalidShot(f"reply needs 'choice' and 'reasoning': {text[:200]!r}")
+    try:
+        choice = int(str(d["choice"]).strip().lstrip("#"))
+    except ValueError:
+        raise InvalidShot(f"choice must be a number: {text[:200]!r}")
+    if not 1 <= choice <= n:
+        raise InvalidShot(f"choice {choice} is not one of the options 1-{n}")
+    return {"choice": choice, "reasoning": str(d["reasoning"])}
+
+
 def parse_shot(text: str, frame) -> dict:
     """{"target": [x, y] in the frame, "power", "reasoning"}; raises InvalidShot."""
     try:
@@ -163,6 +194,7 @@ def parse_shot(text: str, frame) -> dict:
 class Shooter:
     backend = "?"
     frame = PixelFrame()
+    server_version: str | None = None  # e.g. the Ollama version, logged with each run
 
     def __init__(self, model: str, temperature: float, timeout_s: float, max_retries: int, log):
         self.model = model
@@ -173,27 +205,37 @@ class Shooter:
         self.call_seconds: list[float] = []  # every request, including failed ones
         self.retry_waits: list[float] = []
 
-    def choose(self, png: bytes, prompt: str, ball: tuple[float, float] | None = None) -> dict:
-        """Ask for one shot. Returns {"target" (model's frame), "target_game_xy" (game pixels),
-        "power", "reasoning"}. If ball (game pixels) is given, a target on the ball is rejected."""
+    def ask(self, png: bytes, prompt: str, parse, schema: dict) -> dict:
+        """Send screenshot + prompt; parse(text) validates the JSON reply (raising InvalidShot).
+        An invalid reply is retried once with the problem explained, then ShotError."""
         problem = None
         for attempt in (1, 2):
             text = self._generate(png, prompt if attempt == 1 else
                                   prompt + f"\n\nYour previous reply was rejected: {problem}. "
-                                           f"Reply again with valid JSON only.")
+                                           f"Reply again with valid JSON only.", schema)
             try:
-                shot = parse_shot(text, self.frame)
-                shot["target_game_xy"] = [round(v, 1) for v in self.frame.to_game(*shot["target"])]
-                if ball is not None and math.dist(ball, shot["target_game_xy"]) < 5:
-                    raise InvalidShot("the target is on the ball itself, so it gives no direction")
+                return parse(text)
             except InvalidShot as e:
                 problem = str(e)
                 self.log(f"  invalid reply (attempt {attempt}): {problem}")
-                continue
-            return shot
-        raise ShotError(f"no valid shot after 2 attempts; last problem: {problem}")
+        raise ShotError(f"no valid reply after 2 attempts; last problem: {problem}")
 
-    def _generate(self, png: bytes, prompt: str) -> str:
+    def choose(self, png: bytes, prompt: str, ball: tuple[float, float] | None = None) -> dict:
+        """Ask for one shot. Returns {"target" (model's frame), "target_game_xy" (game pixels),
+        "power", "reasoning"}. If ball (game pixels) is given, a target on the ball is rejected."""
+        def parse(text):
+            shot = parse_shot(text, self.frame)
+            shot["target_game_xy"] = [round(v, 1) for v in self.frame.to_game(*shot["target"])]
+            if ball is not None and math.dist(ball, shot["target_game_xy"]) < 5:
+                raise InvalidShot("the target is on the ball itself, so it gives no direction")
+            return shot
+        return self.ask(png, prompt, parse, SHOT_SCHEMA)
+
+    def pick(self, png: bytes, prompt: str, n: int) -> dict:
+        """Ask the model to choose one of n numbered options: {"choice": 1..n, "reasoning"}."""
+        return self.ask(png, prompt, lambda text: parse_choice(text, n), CHOICE_SCHEMA)
+
+    def _generate(self, png: bytes, prompt: str, schema: dict) -> str:
         raise NotImplementedError
 
     def _backoff(self, attempt: int, why: str, wait: float | None = None) -> None:
@@ -225,7 +267,13 @@ class OllamaShooter(Shooter):
         except (urllib.error.URLError, OSError) as e:
             raise ShotError(f"cannot reach Ollama at {self.url}: {e}. Is it running?")
         self.load_seconds = time.perf_counter() - t0
-        log(f"Ollama: {self.model} loaded in {self.load_seconds:.1f} s (kept loaded for {OLLAMA_KEEP_ALIVE})")
+        try:
+            with urllib.request.urlopen(self.url + "/api/version", timeout=10) as r:
+                self.server_version = json.loads(r.read()).get("version")
+        except (urllib.error.URLError, OSError, ValueError):
+            self.server_version = "unknown"
+        log(f"Ollama {self.server_version}: {self.model} loaded in {self.load_seconds:.1f} s "
+            f"(kept loaded for {OLLAMA_KEEP_ALIVE})")
 
     def _post(self, path: str, body: dict, timeout: float) -> dict:
         req = urllib.request.Request(self.url + path, data=json.dumps(body).encode(),
@@ -233,7 +281,7 @@ class OllamaShooter(Shooter):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
 
-    def _generate(self, png: bytes, prompt: str) -> str:
+    def _generate(self, png: bytes, prompt: str, schema: dict) -> str:
         body = {"model": self.model, "stream": False, "format": "json", "think": False,
                 "keep_alive": OLLAMA_KEEP_ALIVE, "options": {"temperature": self.temperature},
                 "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(png).decode()]},
@@ -276,17 +324,18 @@ class GeminiShooter(Shooter):
         super().__init__(resolve_model(model), temperature, timeout_s, max_retries, log)
         self.max_wait_s = max_wait_s
         self._types = types
+        self.server_version = f"google-genai {getattr(__import__('google.genai', fromlist=['x']), '__version__', '?')}"
         self._client = genai.Client(api_key=key, http_options=types.HttpOptions(
             timeout=int(timeout_s * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
-        self._config = types.GenerateContentConfig(
-            response_mime_type="application/json", response_json_schema=SHOT_SCHEMA, temperature=temperature)
 
-    def _generate(self, png: bytes, prompt: str) -> str:
+    def _generate(self, png: bytes, prompt: str, schema: dict) -> str:
+        config = self._types.GenerateContentConfig(
+            response_mime_type="application/json", response_json_schema=schema, temperature=self.temperature)
         contents = [self._types.Part.from_bytes(data=png, mime_type="image/png"), prompt]
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
             try:
-                resp = self._client.models.generate_content(model=self.model, contents=contents, config=self._config)
+                resp = self._client.models.generate_content(model=self.model, contents=contents, config=config)
                 self.call_seconds.append(time.perf_counter() - t0)
                 return resp.text or ""
             except (self._errors.APIError, self._httpx.TimeoutException) as e:
