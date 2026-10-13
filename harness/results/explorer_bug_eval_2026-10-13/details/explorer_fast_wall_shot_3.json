@@ -1,0 +1,7465 @@
+{
+  "agent": "explorer",
+  "backend": "local",
+  "model": "qwen3-vl:4b",
+  "server_version": "0.40.3",
+  "coordinate_frame": "0-1000 image grid",
+  "aiming": "pick a candidate; code computes angle and power",
+  "seed": 12348,
+  "bugs": [
+    "fast_wall_shot"
+  ],
+  "shots": 50,
+  "planned_shots": 50,
+  "stopped_early": null,
+  "levels_reached": [
+    "level_01",
+    "level_02",
+    "level_03",
+    "level_04"
+  ],
+  "visits": [
+    {
+      "level": "level_01",
+      "label": "1 of 4",
+      "budget": 13,
+      "shots": 11,
+      "ended": "holed"
+    },
+    {
+      "level": "level_02",
+      "label": "2 of 4",
+      "budget": 13,
+      "shots": 11,
+      "ended": "holed"
+    },
+    {
+      "level": "level_03",
+      "label": "3 of 4",
+      "budget": 14,
+      "shots": 14,
+      "ended": "budget used"
+    },
+    {
+      "level": "level_04",
+      "label": "4 of 4",
+      "budget": 14,
+      "shots": 14,
+      "ended": "budget used"
+    }
+  ],
+  "seconds": 948.6,
+  "api_calls": 50,
+  "api_seconds": [
+    16.25,
+    16.48,
+    17.01,
+    17.18,
+    18.08,
+    17.43,
+    17.34,
+    17.83,
+    17.85,
+    16.97,
+    17.12,
+    16.8,
+    17.02,
+    17.03,
+    17.58,
+    17.35,
+    17.31,
+    17.44,
+    17.67,
+    18.3,
+    17.31,
+    16.92,
+    16.67,
+    16.67,
+    17.08,
+    17.29,
+    17.18,
+    17.37,
+    17.49,
+    17.4,
+    17.35,
+    17.3,
+    17.75,
+    17.56,
+    17.53,
+    17.49,
+    16.81,
+    16.89,
+    17.05,
+    17.39,
+    18.04,
+    17.35,
+    17.45,
+    17.47,
+    18.08,
+    17.58,
+    17.52,
+    17.4,
+    17.57,
+    17.44
+  ],
+  "retry_waits": [],
+  "stopped_within_60px": 50,
+  "coverage": {
+    "level_01.tscn": 38.3,
+    "level_02.tscn": 31.6,
+    "level_03.tscn": 19.5,
+    "level_04.tscn": 18.4
+  },
+  "shot_log": [
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 1,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        385.2,
+        537.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            704.0,
+            225.0
+          ],
+          "distance": 446,
+          "angle": -44.43695835306247,
+          "power": 0.1204645177289172,
+          "to_hole": 875,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1224.0,
+            225.0
+          ],
+          "distance": 895,
+          "angle": -20.43918027852441,
+          "power": 0.23563203828332524,
+          "to_hole": 432,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            704.0,
+            865.0
+          ],
+          "distance": 457,
+          "angle": 45.761493971157215,
+          "power": 0.12316464240483826,
+          "to_hole": 878,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1224.0,
+            865.0
+          ],
+          "distance": 900,
+          "angle": 21.321306684309853,
+          "power": 0.23698214948673035,
+          "to_hole": 440,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1264.0,
+            865.0
+          ],
+          "distance": 938,
+          "angle": 20.432709169780075,
+          "power": 0.24655036808315378,
+          "to_hole": 414,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            864.0,
+            665.0
+          ],
+          "distance": 495,
+          "angle": 14.899554999580209,
+          "power": 0.13307551599298995,
+          "to_hole": 668,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            225.0
+          ],
+          "distance": 933,
+          "angle": -19.581108798104044,
+          "power": 0.24525469945786993,
+          "to_hole": 406,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            704.0,
+            665.0
+          ],
+          "distance": 343,
+          "angle": 21.781850031367576,
+          "power": 0.09383194873240219,
+          "to_hole": 826,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          704.0,
+          665.0
+        ],
+        "distance": 343,
+        "angle": 21.781850031367576,
+        "power": 0.09383194873240219,
+        "to_hole": 826,
+        "id": 8
+      },
+      "angle_degrees": 21.78,
+      "power": 0.0938,
+      "reasoning": "Exploring: Shot 8 targets the middle-left region, which has only 1% coverage, and is the only unvisited area in the middle-left. This shot will likely reveal hidden paths or obstacles in the corner, expanding exploration significantly before moving toward finishing.",
+      "fired": true,
+      "api_seconds": 16.25,
+      "ball_after": [
+        704.1,
+        665.0
+      ],
+      "miss_px": 0.1,
+      "coverage_before": 0.2,
+      "coverage_after": 2.0,
+      "coverage_gain": 1.8,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 2,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        704.1,
+        665.0
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 651,
+          "angle": -137.4925309466271,
+          "power": 0.1731083449321118,
+          "to_hole": 1334,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 520,
+          "angle": 157.3875730761622,
+          "power": 0.13940564844214753,
+          "to_hole": 1336,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1224.0,
+            865.0
+          ],
+          "distance": 557,
+          "angle": 21.03735834079767,
+          "power": 0.14891224274855164,
+          "to_hole": 440,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1304.0,
+            865.0
+          ],
+          "distance": 632,
+          "angle": 18.43441850111579,
+          "power": 0.16826091866450144,
+          "to_hole": 390,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            225.0
+          ],
+          "distance": 468,
+          "angle": -70.0286659699628,
+          "power": 0.12605336362489217,
+          "to_hole": 728,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            784.0,
+            465.0
+          ],
+          "distance": 215,
+          "angle": -68.22419286332742,
+          "power": 0.06061932006519788,
+          "to_hole": 740,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            465.0
+          ],
+          "distance": 520,
+          "angle": -157.38026435705225,
+          "power": 0.13941275772800532,
+          "to_hole": 1298,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            265.0
+          ],
+          "distance": 625,
+          "angle": -140.19713908777092,
+          "power": 0.16634867747417603,
+          "to_hole": 1325,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-centre",
+        "point": [
+          1224.0,
+          865.0
+        ],
+        "distance": 557,
+        "angle": 21.03735834079767,
+        "power": 0.14891224274855164,
+        "to_hole": 440,
+        "id": 3
+      },
+      "angle_degrees": 21.04,
+      "power": 0.1489,
+      "reasoning": "Exploring: Shot 3 targets the bottom-centre region, which is unvisited and critical for expanding coverage. This area is near the hole's path and could reveal hidden paths or obstacles, maximizing exploration efficiency while avoiding low-coverage zones.",
+      "fired": true,
+      "api_seconds": 16.48,
+      "ball_after": [
+        1227.1,
+        866.2
+      ],
+      "miss_px": 3.4,
+      "coverage_before": 2.0,
+      "coverage_after": 4.9,
+      "coverage_gain": 2.9,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 3,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1227.1,
+        866.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            225.0
+          ],
+          "distance": 799,
+          "angle": -53.362915774376425,
+          "power": 0.21103183016628302,
+          "to_hole": 365,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            705.0
+          ],
+          "distance": 503,
+          "angle": -18.68166994080196,
+          "power": 0.1351160214161733,
+          "to_hole": 247,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            465.0
+          ],
+          "distance": 623,
+          "angle": -40.07737050468424,
+          "power": 0.16591441033481624,
+          "to_hole": 199,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            425.0
+          ],
+          "distance": 1096,
+          "angle": -156.2568826864963,
+          "power": 0.28699285027917076,
+          "to_hole": 1301,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 1016,
+          "angle": -170.86838880078614,
+          "power": 0.2665601724295539,
+          "to_hole": 1306,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1144.0,
+            225.0
+          ],
+          "distance": 647,
+          "angle": -97.38629908140034,
+          "power": 0.17191871677760373,
+          "to_hole": 491,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1184.0,
+            465.0
+          ],
+          "distance": 404,
+          "angle": -96.13479793727164,
+          "power": 0.10939151951138149,
+          "to_hole": 344,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 438,
+          "angle": -48.08562328018023,
+          "power": 0.12096015482654243,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-right",
+        "point": [
+          1704.0,
+          225.0
+        ],
+        "distance": 799,
+        "angle": -53.362915774376425,
+        "power": 0.21103183016628302,
+        "to_hole": 365,
+        "id": 1
+      },
+      "angle_degrees": -53.36,
+      "power": 0.211,
+      "reasoning": "Exploring: Shot 1 targets the top-right unvisited region (888, 208), which is a corner with high potential for hidden bugs and unexplored areas. This move significantly expands coverage into a previously untouched zone, addressing the 0% visited status in top-right while avoiding low-impact choices that add minimal new coverage.",
+      "fired": true,
+      "api_seconds": 17.01,
+      "ball_after": [
+        1707.2,
+        225.3
+      ],
+      "miss_px": 3.2,
+      "coverage_before": 4.9,
+      "coverage_after": 9.6,
+      "coverage_gain": 4.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 4,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1707.2,
+        225.3
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            425.0
+          ],
+          "distance": 1497,
+          "angle": 172.33222552460666,
+          "power": 0.3893772910708262,
+          "to_hole": 1301,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            744.0,
+            345.0
+          ],
+          "distance": 971,
+          "angle": 172.91676335507563,
+          "power": 0.25493473366342867,
+          "to_hole": 800,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1064.0,
+            665.0
+          ],
+          "distance": 779,
+          "angle": 145.64254220246906,
+          "power": 0.20589730279695972,
+          "to_hole": 473,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1424.0,
+            865.0
+          ],
+          "distance": 700,
+          "angle": 113.87719433836179,
+          "power": 0.18550426929905806,
+          "to_hole": 339,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            425.0
+          ],
+          "distance": 486,
+          "angle": 155.74445743536643,
+          "power": 0.1306576077421675,
+          "to_hole": 281,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            665.0
+          ],
+          "distance": 624,
+          "angle": 135.2259360835635,
+          "power": 0.16618422311757142,
+          "to_hole": 285,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            824.0,
+            865.0
+          ],
+          "distance": 1090,
+          "angle": 144.08389524015138,
+          "power": 0.285614039353542,
+          "to_hole": 768,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 366,
+          "angle": 120.74331892009891,
+          "power": 0.10231225484613526,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          224.0,
+          425.0
+        ],
+        "distance": 1497,
+        "angle": 172.33222552460666,
+        "power": 0.3893772910708262,
+        "to_hole": 1301,
+        "id": 1
+      },
+      "angle_degrees": 172.33,
+      "power": 0.3894,
+      "reasoning": "Exploring: This shot targets the top-left unvisited region (117, 394), which is a corner with high potential for discovering new areas. The top-left corner is 0% visited, and rolling the ball there will likely reveal hidden paths or obstacles, expanding coverage significantly while avoiding low-impact choices.",
+      "fired": true,
+      "api_seconds": 17.18,
+      "ball_after": [
+        223.8,
+        422.9
+      ],
+      "miss_px": 2.1,
+      "coverage_before": 9.6,
+      "coverage_after": 16.6,
+      "coverage_gain": 7.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 5,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        223.8,
+        422.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            704.0,
+            865.0
+          ],
+          "distance": 653,
+          "angle": 42.63297136977123,
+          "power": 0.17347545498261097,
+          "to_hole": 878,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            864.0,
+            665.0
+          ],
+          "distance": 684,
+          "angle": 20.711954822493123,
+          "power": 0.1816193954936014,
+          "to_hole": 668,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            704.0,
+            625.0
+          ],
+          "distance": 521,
+          "angle": 22.821046381651243,
+          "power": 0.13963408247215225,
+          "to_hole": 820,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            704.0,
+            225.0
+          ],
+          "distance": 519,
+          "angle": -22.40308859344518,
+          "power": 0.13922754298320106,
+          "to_hole": 875,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1224.0,
+            225.0
+          ],
+          "distance": 1020,
+          "angle": -11.194734787314385,
+          "power": 0.2674742269251351,
+          "to_hole": 432,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1144.0,
+            865.0
+          ],
+          "distance": 1021,
+          "angle": 25.659751172413397,
+          "power": 0.2678005392475762,
+          "to_hole": 497,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1504.0,
+            225.0
+          ],
+          "distance": 1295,
+          "angle": -8.789639724943576,
+          "power": 0.33799278162546065,
+          "to_hole": 315,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            704.0,
+            825.0
+          ],
+          "distance": 626,
+          "angle": 39.93967585325392,
+          "power": 0.1666982498964269,
+          "to_hole": 864,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-centre",
+        "point": [
+          1224.0,
+          225.0
+        ],
+        "distance": 1020,
+        "angle": -11.194734787314385,
+        "power": 0.2674742269251351,
+        "to_hole": 432,
+        "id": 5
+      },
+      "angle_degrees": -11.19,
+      "power": 0.2675,
+      "reasoning": "Exploring: Shot 5 targets the top-centre region, which has 19% coverage and is a high-visited area. Rolling to (638, 208) will likely uncover unvisited parts near the top-centre unvisited center (514, 293), potentially revealing new paths or obstacles. This shot also has a long roll (1020 px) that could reach the hole, but the priority is to explore underutilized areas, especially since the top-centre is a critical zone for map symmetry and hidden bugs.",
+      "fired": true,
+      "api_seconds": 18.08,
+      "ball_after": [
+        1222.3,
+        225.2
+      ],
+      "miss_px": 1.7,
+      "coverage_before": 16.6,
+      "coverage_after": 20.1,
+      "coverage_gain": 3.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 6,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1222.3,
+        225.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1144.0,
+            665.0
+          ],
+          "distance": 447,
+          "angle": 100.09002337052931,
+          "power": 0.12053007810347749,
+          "to_hole": 396,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 801,
+          "angle": 53.02421165207922,
+          "power": 0.21149020504048233,
+          "to_hole": 373,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            625.0
+          ],
+          "distance": 626,
+          "angle": 39.69298528975328,
+          "power": 0.1666409057239311,
+          "to_hole": 203,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            625.0
+          ],
+          "distance": 1075,
+          "angle": 158.17217580861296,
+          "power": 0.2817457998529185,
+          "to_hole": 1299,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            385.0
+          ],
+          "distance": 1011,
+          "angle": 170.90309486899864,
+          "power": 0.26527607187656477,
+          "to_hole": 1305,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1144.0,
+            865.0
+          ],
+          "distance": 645,
+          "angle": 96.97406523657095,
+          "power": 0.1714059996647621,
+          "to_hole": 497,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            425.0
+          ],
+          "distance": 522,
+          "angle": 22.53063001541447,
+          "power": 0.13978356474579678,
+          "to_hole": 217,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 433,
+          "angle": 46.59948794386476,
+          "power": 0.11964581160276078,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1704.0,
+          625.0
+        ],
+        "distance": 626,
+        "angle": 39.69298528975328,
+        "power": 0.1666409057239311,
+        "to_hole": 203,
+        "id": 3
+      },
+      "angle_degrees": 39.69,
+      "power": 0.1666,
+      "reasoning": "Exploring: Shot 3 targets the middle-right region, which has 15% coverage and an unvisited center at (777, 523). This area is under-explored compared to other regions like top-right (32%) or bottom-right (10%), and rolling into it will likely reveal new paths or obstacles, expanding coverage significantly while avoiding low-impact choices.",
+      "fired": true,
+      "api_seconds": 17.43,
+      "ball_after": [
+        1707.2,
+        624.9
+      ],
+      "miss_px": 3.2,
+      "coverage_before": 20.1,
+      "coverage_after": 23.2,
+      "coverage_gain": 3.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 7,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1707.2,
+        624.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 1503,
+          "angle": 170.80367318980075,
+          "power": 0.39091334011440493,
+          "to_hole": 1336,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1064.0,
+            665.0
+          ],
+          "distance": 644,
+          "angle": 176.42960434370767,
+          "power": 0.17137702574771518,
+          "to_hole": 473,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1264.0,
+            865.0
+          ],
+          "distance": 504,
+          "angle": 151.55268369186896,
+          "power": 0.1353014651765707,
+          "to_hole": 414,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            545.0
+          ],
+          "distance": 450,
+          "angle": -169.7860666511893,
+          "power": 0.12146631119802676,
+          "to_hole": 256,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            744.0,
+            865.0
+          ],
+          "distance": 993,
+          "angle": 166.00159246083786,
+          "power": 0.2606049111268338,
+          "to_hole": 841,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1224.0,
+            265.0
+          ],
+          "distance": 603,
+          "angle": -143.32570755353157,
+          "power": 0.16059823563579245,
+          "to_hole": 404,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1304.0,
+            225.0
+          ],
+          "distance": 568,
+          "angle": -135.24134598330332,
+          "power": 0.15170118651417352,
+          "to_hole": 382,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 206,
+          "angle": -155.61775742903208,
+          "power": 0.06066517751877987,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          224.0,
+          865.0
+        ],
+        "distance": 1503,
+        "angle": 170.80367318980075,
+        "power": 0.39091334011440493,
+        "to_hole": 1336,
+        "id": 1
+      },
+      "angle_degrees": 170.8,
+      "power": 0.3909,
+      "reasoning": "Exploring: This shot targets the bottom-left unvisited region (117, 801), which is 0% visited. Rolling the ball there will significantly expand coverage into a corner area, revealing potential obstacles or paths that haven't been explored yet. This choice avoids low-coverage areas and directly addresses the unvisited bottom-left quadrant, maximizing exploration efficiency.",
+      "fired": true,
+      "api_seconds": 17.34,
+      "ball_after": [
+        224.3,
+        866.9
+      ],
+      "miss_px": 1.9,
+      "coverage_before": 23.2,
+      "coverage_after": 29.2,
+      "coverage_gain": 6.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 8,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        224.3,
+        866.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            824.0,
+            465.0
+          ],
+          "distance": 722,
+          "angle": -33.82624620492451,
+          "power": 0.19123667227691188,
+          "to_hole": 700,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            705.0
+          ],
+          "distance": 1489,
+          "angle": -6.242821112968067,
+          "power": 0.38733141441727126,
+          "to_hole": 247,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            704.0,
+            465.0
+          ],
+          "distance": 626,
+          "angle": -39.954051412606056,
+          "power": 0.1665746776686441,
+          "to_hole": 819,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            704.0,
+            705.0
+          ],
+          "distance": 506,
+          "angle": -18.64584987199014,
+          "power": 0.13585822085774835,
+          "to_hole": 833,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            704.0,
+            225.0
+          ],
+          "distance": 801,
+          "angle": -53.22695746804633,
+          "power": 0.2115940305938877,
+          "to_hole": 875,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            665.0
+          ],
+          "distance": 1493,
+          "angle": -7.768527619038949,
+          "power": 0.3885774258462953,
+          "to_hole": 222,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1064.0,
+            225.0
+          ],
+          "distance": 1057,
+          "angle": -37.3940717711377,
+          "power": 0.2770299542730119,
+          "to_hole": 554,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1224.0,
+            745.0
+          ],
+          "distance": 1007,
+          "angle": -6.950199700765176,
+          "power": 0.2642840452147168,
+          "to_hole": 360,
+          "id": 8
+        }
+      ],
+      "choice": 2,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-right",
+        "point": [
+          1704.0,
+          705.0
+        ],
+        "distance": 1489,
+        "angle": -6.242821112968067,
+        "power": 0.38733141441727126,
+        "to_hole": 247,
+        "id": 2
+      },
+      "angle_degrees": -6.24,
+      "power": 0.3873,
+      "reasoning": "Exploring: Shot 2 targets the bottom-right unvisited region (888, 653), which has a high coverage percentage (13%) but still has unvisited areas near (788, 732). This shot will likely reveal new paths and uncover hidden bugs in the bottom-right corner, expanding exploration significantly. The long roll distance (1489 px) suggests it may hit the edge of the map or interact with obstacles, providing valuable insights into the level's layout.",
+      "fired": true,
+      "api_seconds": 17.83,
+      "ball_after": [
+        1703.1,
+        704.3
+      ],
+      "miss_px": 1.1,
+      "coverage_before": 29.2,
+      "coverage_after": 33.2,
+      "coverage_gain": 4.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 9,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1703.1,
+        704.3
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1104.0,
+            465.0
+          ],
+          "distance": 645,
+          "angle": -158.2231578197024,
+          "power": 0.1715324924934527,
+          "to_hole": 423,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 1484,
+          "angle": 175.33578541831693,
+          "power": 0.3861686478822084,
+          "to_hole": 1327,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1264.0,
+            865.0
+          ],
+          "distance": 468,
+          "angle": 159.90046507246132,
+          "power": 0.1258858699946308,
+          "to_hole": 414,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            465.0
+          ],
+          "distance": 500,
+          "angle": -151.40584587489278,
+          "power": 0.13425699278334902,
+          "to_hole": 267,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            744.0,
+            225.0
+          ],
+          "distance": 1072,
+          "angle": -153.44472542480077,
+          "power": 0.280930034131718,
+          "to_hole": 837,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1344.0,
+            225.0
+          ],
+          "distance": 599,
+          "angle": -126.83697530249103,
+          "power": 0.15966925203639493,
+          "to_hole": 361,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            744.0,
+            865.0
+          ],
+          "distance": 972,
+          "angle": 170.48961260423988,
+          "power": 0.25541094468018377,
+          "to_hole": 841,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 246,
+          "angle": -138.08654161460797,
+          "power": 0.07119454761628807,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1264.0,
+          465.0
+        ],
+        "distance": 500,
+        "angle": -151.40584587489278,
+        "power": 0.13425699278334902,
+        "to_hole": 267,
+        "id": 4
+      },
+      "angle_degrees": -151.41,
+      "power": 0.1343,
+      "reasoning": "Exploring: Shot 4 targets the middle-right unvisited region (658, 431), which is a high-coverage area (36% visited) with a small unvisited patch near (761, 510). Rolling here will likely reveal new paths around the diamond obstacle and potentially uncover hidden areas near the top-right corner, where coverage is 46% but still has unvisited space. This shot maximizes exploration potential while avoiding low-coverage zones that would yield minimal new area.",
+      "fired": true,
+      "api_seconds": 17.85,
+      "ball_after": [
+        1266.5,
+        464.6
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 33.2,
+      "coverage_after": 35.2,
+      "coverage_gain": 2.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 10,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1266.5,
+        464.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1064.0,
+            665.0
+          ],
+          "distance": 285,
+          "angle": 135.29855084639678,
+          "power": 0.07870944920531331,
+          "to_hole": 473,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            704.0,
+            225.0
+          ],
+          "distance": 611,
+          "angle": -156.93179195578523,
+          "power": 0.16288394507715553,
+          "to_hole": 875,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 593,
+          "angle": 42.46878576099872,
+          "power": 0.15816931257068623,
+          "to_hole": 373,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            744.0,
+            225.0
+          ],
+          "distance": 575,
+          "angle": -155.36939961256942,
+          "power": 0.15348489773072638,
+          "to_hole": 837,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            305.0
+          ],
+          "distance": 466,
+          "angle": -20.03977668503714,
+          "power": 0.12540253330739715,
+          "to_hole": 298,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            505.0
+          ],
+          "distance": 439,
+          "angle": 5.280103782637271,
+          "power": 0.11861881326339896,
+          "to_hole": 187,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            864.0,
+            865.0
+          ],
+          "distance": 568,
+          "angle": 135.14982655803286,
+          "power": 0.15167280017047036,
+          "to_hole": 732,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 264,
+          "angle": 16.571310255553637,
+          "power": 0.07598810199082218,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "centre",
+        "point": [
+          1064.0,
+          665.0
+        ],
+        "distance": 285,
+        "angle": 135.29855084639678,
+        "power": 0.07870944920531331,
+        "to_hole": 473,
+        "id": 1
+      },
+      "angle_degrees": 135.3,
+      "power": 0.0787,
+      "reasoning": "Exploring: This shot targets the unvisited center region (554, 616), which is the least explored area (3% visited). Rolling into this spot will significantly expand coverage and reveal potential hidden paths or obstacles, crucial for thorough exploration before finishing.",
+      "fired": true,
+      "api_seconds": 16.97,
+      "ball_after": [
+        1061.6,
+        663.7
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 35.2,
+      "coverage_after": 36.4,
+      "coverage_gain": 1.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "shot": 11,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1061.6,
+        663.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1224.0,
+            585.0
+          ],
+          "distance": 181,
+          "angle": -25.862395284821524,
+          "power": 0.051491372392069135,
+          "to_hole": 299,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 673,
+          "angle": 17.39469086754338,
+          "power": 0.17874770895912429,
+          "to_hole": 373,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            305.0
+          ],
+          "distance": 736,
+          "angle": -29.179477874801105,
+          "power": 0.19480163614262436,
+          "to_hole": 298,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            585.0
+          ],
+          "distance": 647,
+          "angle": -6.987660321324304,
+          "power": 0.17208021446718602,
+          "to_hole": 189,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            824.0,
+            865.0
+          ],
+          "distance": 311,
+          "angle": 139.73004854455246,
+          "power": 0.08555934580362523,
+          "to_hole": 768,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1224.0,
+            625.0
+          ],
+          "distance": 167,
+          "angle": -13.414608721668117,
+          "power": 0.04794197834354508,
+          "to_hole": 308,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            825.0
+          ],
+          "distance": 662,
+          "angle": 14.09099949675057,
+          "power": 0.1759615805929502,
+          "to_hole": 339,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 475,
+          "angle": -15.105960898255166,
+          "power": 0.13033960932070388,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "hole",
+        "region": "the hole",
+        "point": [
+          1520.0,
+          540.0
+        ],
+        "distance": 475,
+        "angle": -15.105960898255166,
+        "power": 0.13033960932070388,
+        "to_hole": 0,
+        "id": 8
+      },
+      "angle_degrees": -15.11,
+      "power": 0.1303,
+      "reasoning": "We are FINISHING now because the level's coverage is below 50% but we have 3 shots left, so we should hole the ball to end the level. GO FOR THE HOLE directly targets the hole, which is the goal of finishing, and will end the level quickly.",
+      "fired": true,
+      "api_seconds": 17.12,
+      "ball_after": [
+        1520.0,
+        540.0
+      ],
+      "miss_px": 0.0,
+      "coverage_before": 36.4,
+      "coverage_after": 38.3,
+      "coverage_gain": 1.8,
+      "in_hole": true
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 1,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        385.2,
+        537.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            704.0,
+            865.0
+          ],
+          "distance": 457,
+          "angle": 45.761493971157215,
+          "power": 0.12316464240483826,
+          "to_hole": 878,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1104.0,
+            705.0
+          ],
+          "distance": 738,
+          "angle": 13.109460258142349,
+          "power": 0.19537506344386601,
+          "to_hole": 448,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 352,
+          "angle": -117.27763609641332,
+          "power": 0.09600287721735468,
+          "to_hole": 1334,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1184.0,
+            625.0
+          ],
+          "distance": 804,
+          "angle": 6.2438534430469455,
+          "power": 0.21217220146556803,
+          "to_hole": 347,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            704.0,
+            665.0
+          ],
+          "distance": 343,
+          "angle": 21.781850031367576,
+          "power": 0.09383194873240219,
+          "to_hole": 826,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            664.0,
+            865.0
+          ],
+          "distance": 430,
+          "angle": 49.58261208244508,
+          "power": 0.11621932738967766,
+          "to_hole": 916,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1064.0,
+            745.0
+          ],
+          "distance": 710,
+          "angle": 16.98954323241089,
+          "power": 0.18812849462048797,
+          "to_hole": 500,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 335,
+          "angle": -111.1906376103868,
+          "power": 0.09175034604920596,
+          "to_hole": 1295,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          704.0,
+          865.0
+        ],
+        "distance": 457,
+        "angle": 45.761493971157215,
+        "power": 0.12316464240483826,
+        "to_hole": 878,
+        "id": 1
+      },
+      "angle_degrees": 45.76,
+      "power": 0.1232,
+      "reasoning": "Exploring: Shot 1 targets the bottom-left unvisited region (367, 801), which is a corner area with high potential for hidden bugs and unexplored zones. This spot is far from the hole, allowing the ball to travel through the bottom-left corner, potentially revealing obstacles or paths that normal players might miss. By exploring this region, we can uncover new areas and increase coverage significantly.",
+      "fired": true,
+      "api_seconds": 16.8,
+      "ball_after": [
+        704.2,
+        865.2
+      ],
+      "miss_px": 0.3,
+      "coverage_before": 0.2,
+      "coverage_after": 3.5,
+      "coverage_gain": 3.3,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 2,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        704.2,
+        865.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1224.0,
+            225.0
+          ],
+          "distance": 825,
+          "angle": -50.92534862167482,
+          "power": 0.21757277570522282,
+          "to_hole": 432,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            225.0
+          ],
+          "distance": 1187,
+          "angle": -32.632395244223666,
+          "power": 0.31034397299879357,
+          "to_hole": 365,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            1104.0,
+            705.0
+          ],
+          "distance": 431,
+          "angle": -21.835610337662494,
+          "power": 0.11639471970766246,
+          "to_hole": 448,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1224.0,
+            465.0
+          ],
+          "distance": 656,
+          "angle": -37.59272999038371,
+          "power": 0.1743334476257341,
+          "to_hole": 305,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 800,
+          "angle": -126.87247736538632,
+          "power": 0.21132688606060013,
+          "to_hole": 1334,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1384.0,
+            465.0
+          ],
+          "distance": 789,
+          "angle": -30.48517071651871,
+          "power": 0.2084006109636527,
+          "to_hole": 155,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            465.0
+          ],
+          "distance": 625,
+          "angle": -140.19181336510204,
+          "power": 0.16639623649853297,
+          "to_hole": 1298,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 506,
+          "angle": -161.55062576788353,
+          "power": 0.13584070153054517,
+          "to_hole": 1306,
+          "id": 8
+        }
+      ],
+      "choice": 6,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1384.0,
+          465.0
+        ],
+        "distance": 789,
+        "angle": -30.48517071651871,
+        "power": 0.2084006109636527,
+        "to_hole": 155,
+        "id": 6
+      },
+      "angle_degrees": -30.49,
+      "power": 0.2084,
+      "reasoning": "Exploring: Shot 6 targets the middle-right region, which is unvisited (0% coverage), and is strategically positioned to access the top-right corner (unvisited) and potentially reveal hidden paths around the large triangular obstacle. This shot maximizes new coverage while avoiding low-yield options like those in the bottom-left or top-left, which have already seen moderate exploration.",
+      "fired": true,
+      "api_seconds": 17.02,
+      "ball_after": [
+        1386.7,
+        466.6
+      ],
+      "miss_px": 3.2,
+      "coverage_before": 3.5,
+      "coverage_after": 8.9,
+      "coverage_gain": 5.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 3,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1386.7,
+        466.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 524,
+          "angle": -175.45006924615677,
+          "power": 0.14051260589517822,
+          "to_hole": 666,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1704.0,
+            225.0
+          ],
+          "distance": 399,
+          "angle": -37.287932930163855,
+          "power": 0.10816311161503611,
+          "to_hole": 365,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 509,
+          "angle": 51.46684495355426,
+          "power": 0.13663656809658997,
+          "to_hole": 373,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            505.0
+          ],
+          "distance": 320,
+          "angle": 6.9013433795465655,
+          "power": 0.08769245583093932,
+          "to_hole": 187,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 1180,
+          "angle": 170.31650006593824,
+          "power": 0.3083796685822473,
+          "to_hole": 1302,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 673,
+          "angle": 162.84493740648355,
+          "power": 0.17860096710540718,
+          "to_hole": 786,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 1229,
+          "angle": 161.08611641542,
+          "power": 0.32104708990420017,
+          "to_hole": 1336,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 152,
+          "angle": 28.84163002389908,
+          "power": 0.04667181624793182,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 2,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-right",
+        "point": [
+          1704.0,
+          225.0
+        ],
+        "distance": 399,
+        "angle": -37.287932930163855,
+        "power": 0.10816311161503611,
+        "to_hole": 365,
+        "id": 2
+      },
+      "angle_degrees": -37.29,
+      "power": 0.1082,
+      "reasoning": "Exploring: Shot 2 targets the top-right unvisited region (888, 208), which is a corner with high potential for hidden bugs and unexplored areas. This move significantly increases coverage in an under-explored zone, aligning with the goal to map the course thoroughly before focusing on finishing.",
+      "fired": true,
+      "api_seconds": 17.03,
+      "ball_after": [
+        1706.6,
+        223.4
+      ],
+      "miss_px": 3.1,
+      "coverage_before": 8.9,
+      "coverage_after": 11.8,
+      "coverage_gain": 2.9,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 4,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1706.6,
+        223.4
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 866,
+          "angle": 166.54542339076153,
+          "power": 0.2282732081056964,
+          "to_hole": 666,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1664.0,
+            865.0
+          ],
+          "distance": 643,
+          "angle": 93.80298611217704,
+          "power": 0.17099546404198263,
+          "to_hole": 355,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            505.0
+          ],
+          "distance": 525,
+          "angle": 147.5370763005843,
+          "power": 0.14057818697984859,
+          "to_hole": 258,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            424.0,
+            665.0
+          ],
+          "distance": 1357,
+          "angle": 161.00222372211314,
+          "power": 0.35361616884472946,
+          "to_hole": 1103,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 1059,
+          "angle": 155.35766166780257,
+          "power": 0.27758580027422974,
+          "to_hole": 786,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 1616,
+          "angle": 156.60011940326123,
+          "power": 0.4197544081891773,
+          "to_hole": 1336,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            425.0
+          ],
+          "distance": 486,
+          "angle": 155.51403223475742,
+          "power": 0.13074002962059295,
+          "to_hole": 281,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 368,
+          "angle": 120.52179362362288,
+          "power": 0.10266966138607314,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 2,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-right",
+        "point": [
+          1664.0,
+          865.0
+        ],
+        "distance": 643,
+        "angle": 93.80298611217704,
+        "power": 0.17099546404198263,
+        "to_hole": 355,
+        "id": 2
+      },
+      "angle_degrees": 93.8,
+      "power": 0.171,
+      "reasoning": "Exploring: Shot 2 targets the bottom-right unvisited region (867, 801), which has 0% coverage. This area is critical for expanding exploration, especially since the bottom-right corner is a high-coverage zone (18% visited) but still has unvisited parts. Rolling into this region will uncover new paths and potential bugs near the wall, aligning with the goal to explore unvisited corners and push zones.",
+      "fired": true,
+      "api_seconds": 17.58,
+      "ball_after": [
+        1666.2,
+        863.8
+      ],
+      "miss_px": 2.5,
+      "coverage_before": 11.8,
+      "coverage_after": 15.3,
+      "coverage_gain": 3.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 5,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1666.2,
+        863.8
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1064.0,
+            225.0
+          ],
+          "distance": 878,
+          "angle": -133.30918754969525,
+          "power": 0.2312180658004448,
+          "to_hole": 554,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            465.0
+          ],
+          "distance": 566,
+          "angle": -135.2407663866044,
+          "power": 0.15132401236466952,
+          "to_hole": 267,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            225.0
+          ],
+          "distance": 755,
+          "angle": -122.19390660043194,
+          "power": 0.19969719758163818,
+          "to_hole": 406,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1504.0,
+            705.0
+          ],
+          "distance": 227,
+          "angle": -135.6007325926988,
+          "power": 0.063648226029422,
+          "to_hole": 166,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            1104.0,
+            225.0
+          ],
+          "distance": 851,
+          "angle": -131.34910493783744,
+          "power": 0.22431863766644655,
+          "to_hole": 522,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1304.0,
+            465.0
+          ],
+          "distance": 539,
+          "angle": -132.24408567643755,
+          "power": 0.14421187858452678,
+          "to_hole": 229,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            265.0
+          ],
+          "distance": 721,
+          "angle": -123.88685358402434,
+          "power": 0.19109870473224566,
+          "to_hole": 376,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 355,
+          "angle": -114.2972905939246,
+          "power": 0.09951734831004133,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-centre",
+        "point": [
+          1064.0,
+          225.0
+        ],
+        "distance": 878,
+        "angle": -133.30918754969525,
+        "power": 0.2312180658004448,
+        "to_hole": 554,
+        "id": 1
+      },
+      "angle_degrees": -133.31,
+      "power": 0.2312,
+      "reasoning": "Exploring: This shot targets the top-centre unvisited region (554, 208), which is a high-coverage area with potential for discovering new paths. It's strategically placed to access the top-centre unvisited zone, which has not been explored yet, and could reveal hidden paths or obstacles that might be missed by players focusing on lower-coverage areas.",
+      "fired": true,
+      "api_seconds": 17.35,
+      "ball_after": [
+        1063.2,
+        227.2
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 15.3,
+      "coverage_after": 21.1,
+      "coverage_gain": 5.8,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 6,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1063.2,
+        227.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            665.0
+          ],
+          "distance": 620,
+          "angle": 135.08762729994814,
+          "power": 0.16512796851417066,
+          "to_hole": 905,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 542,
+          "angle": 126.0918527544601,
+          "power": 0.14500467470310818,
+          "to_hole": 786,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            424.0,
+            865.0
+          ],
+          "distance": 903,
+          "angle": 135.06018019688884,
+          "power": 0.23763824341475237,
+          "to_hole": 1143,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 281,
+          "angle": 135.19356496296496,
+          "power": 0.07762164153298334,
+          "to_hole": 666,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1664.0,
+            425.0
+          ],
+          "distance": 633,
+          "angle": 18.226623279908686,
+          "power": 0.16830964931874393,
+          "to_hole": 184,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            784.0,
+            865.0
+          ],
+          "distance": 696,
+          "angle": 113.63917355932671,
+          "power": 0.18466238141938485,
+          "to_hole": 805,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1584.0,
+            665.0
+          ],
+          "distance": 680,
+          "angle": 40.05373751772733,
+          "power": 0.18059264566622302,
+          "to_hole": 140,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 554,
+          "angle": 34.40474068907642,
+          "power": 0.1506157893411486,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-right",
+        "point": [
+          1664.0,
+          425.0
+        ],
+        "distance": 633,
+        "angle": 18.226623279908686,
+        "power": 0.16830964931874393,
+        "to_hole": 184,
+        "id": 5
+      },
+      "angle_degrees": 18.23,
+      "power": 0.1683,
+      "reasoning": "Exploring: Shot 5 targets the top-right region, which has 26% coverage but still has unvisited areas near (754, 297). Rolling into this area will uncover new terrain and potentially reveal hidden paths or obstacles, expanding the map's reach. This choice avoids low-coverage zones and focuses on high-potential exploration.",
+      "fired": true,
+      "api_seconds": 17.31,
+      "ball_after": [
+        1662.5,
+        423.1
+      ],
+      "miss_px": 2.4,
+      "coverage_before": 21.1,
+      "coverage_after": 24.6,
+      "coverage_gain": 3.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 7,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1662.5,
+        423.1
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 1459,
+          "angle": 170.45542924912155,
+          "power": 0.37972121721657137,
+          "to_hole": 1302,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 950,
+          "angle": 165.24719961500725,
+          "power": 0.24963282882263949,
+          "to_hole": 786,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            785.0
+          ],
+          "distance": 1483,
+          "angle": 165.8796523333631,
+          "power": 0.38601035431585595,
+          "to_hole": 1319,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 799,
+          "angle": 179.86511878913635,
+          "power": 0.21088306593334272,
+          "to_hole": 666,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1264.0,
+            505.0
+          ],
+          "distance": 407,
+          "angle": 168.39020644285506,
+          "power": 0.11024611870284806,
+          "to_hole": 258,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            225.0
+          ],
+          "distance": 445,
+          "angle": -153.56744938110816,
+          "power": 0.12009683523586867,
+          "to_hole": 406,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 444,
+          "angle": 84.64006004955114,
+          "power": 0.11977488039396489,
+          "to_hole": 373,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 184,
+          "angle": 140.65050334899138,
+          "power": 0.05511164333182217,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1264.0,
+          505.0
+        ],
+        "distance": 407,
+        "angle": 168.39020644285506,
+        "power": 0.11024611870284806,
+        "to_hole": 258,
+        "id": 5
+      },
+      "angle_degrees": 168.39,
+      "power": 0.1102,
+      "reasoning": "Exploring: Shot 5 targets the middle-right unvisited region (658, 468), which is a high-coverage area (39%) with a small unvisited spot. This spot is near the top-right obstacle and could reveal hidden paths or corners, expanding exploration beyond the bottom-right where previous shots were. It also avoids low-coverage areas that would yield minimal new coverage.",
+      "fired": true,
+      "api_seconds": 17.44,
+      "ball_after": [
+        1266.5,
+        505.9
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 24.6,
+      "coverage_after": 26.0,
+      "coverage_gain": 1.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 8,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1266.5,
+        505.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 1055,
+          "angle": 171.32154957209187,
+          "power": 0.27643195575660195,
+          "to_hole": 1302,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 546,
+          "angle": 163.06252440889233,
+          "power": 0.14612838939561135,
+          "to_hole": 786,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 1103,
+          "angle": 160.99219891479086,
+          "power": 0.2887208971516677,
+          "to_hole": 1336,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            784.0,
+            865.0
+          ],
+          "distance": 601,
+          "angle": 143.3405621157182,
+          "power": 0.1603347947292213,
+          "to_hole": 805,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 411,
+          "angle": -168.63941021822302,
+          "power": 0.111199568245969,
+          "to_hole": 666,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1624.0,
+            225.0
+          ],
+          "distance": 455,
+          "angle": -38.1566845983093,
+          "power": 0.12255885742286887,
+          "to_hole": 332,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1664.0,
+            465.0
+          ],
+          "distance": 400,
+          "angle": -5.871166766589537,
+          "power": 0.10836575954248095,
+          "to_hole": 162,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 256,
+          "angle": 7.666506150748568,
+          "power": 0.0737321006269629,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 6,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-right",
+        "point": [
+          1624.0,
+          225.0
+        ],
+        "distance": 455,
+        "angle": -38.1566845983093,
+        "power": 0.12255885742286887,
+        "to_hole": 332,
+        "id": 6
+      },
+      "angle_degrees": -38.16,
+      "power": 0.1226,
+      "reasoning": "Exploring: Shot 6 targets the top-right unvisited region (846, 208), which has 46% coverage. This spot is near the top-right corner, a high-coverage area, but the unvisited center near (748, 281) suggests potential for new paths. Rolling here could reveal hidden zones around the top wall and near the large triangle obstacle, expanding exploration beyond the current 46% coverage.",
+      "fired": true,
+      "api_seconds": 17.67,
+      "ball_after": [
+        1621.4,
+        225.5
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 26.0,
+      "coverage_after": 28.1,
+      "coverage_gain": 2.1,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 9,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1621.4,
+        225.5
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            464.0,
+            665.0
+          ],
+          "distance": 1238,
+          "angle": 159.20541531260966,
+          "power": 0.32334784556437013,
+          "to_hole": 1063,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            744.0,
+            665.0
+          ],
+          "distance": 981,
+          "angle": 153.3918262575611,
+          "power": 0.25769841007144967,
+          "to_hole": 786,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 1537,
+          "angle": 155.40855787729492,
+          "power": 0.39966348366847404,
+          "to_hole": 1336,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-centre",
+          "point": [
+            784.0,
+            865.0
+          ],
+          "distance": 1054,
+          "angle": 142.63126441461836,
+          "power": 0.2762070370775498,
+          "to_hole": 805,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            864.0,
+            425.0
+          ],
+          "distance": 783,
+          "angle": 165.24101674216482,
+          "power": 0.20697066674156206,
+          "to_hole": 666,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1704.0,
+            665.0
+          ],
+          "distance": 447,
+          "angle": 79.36120042161055,
+          "power": 0.12065357996948878,
+          "to_hole": 222,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            385.0
+          ],
+          "distance": 391,
+          "angle": 155.94612242521183,
+          "power": 0.10626104958793592,
+          "to_hole": 299,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 330,
+          "angle": 107.87374094473184,
+          "power": 0.09309960601610223,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 6,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1704.0,
+          665.0
+        ],
+        "distance": 447,
+        "angle": 79.36120042161055,
+        "power": 0.12065357996948878,
+        "to_hole": 222,
+        "id": 6
+      },
+      "angle_degrees": 79.36,
+      "power": 0.1207,
+      "reasoning": "Exploring: Shot 6 targets the middle-right region (888, 616), which has 47% coverage. This spot is unvisited and strategically positions the ball to explore the top-right corner (738, 276) and bottom-right (869, 704), where high coverage exists but unvisited areas remain. Rolling 447 px to the hole (792, 500) is 222 px away, but the primary goal is to uncover new terrain in the middle-right, which has the highest unvisited density (60% visited but still gaps).",
+      "fired": true,
+      "api_seconds": 18.3,
+      "ball_after": [
+        1706.2,
+        663.5
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 28.1,
+      "coverage_after": 29.8,
+      "coverage_gain": 1.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 10,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1706.2,
+        663.5
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1184.0,
+            465.0
+          ],
+          "distance": 559,
+          "angle": -159.1882540762567,
+          "power": 0.14933083855516083,
+          "to_hole": 344,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            944.0,
+            345.0
+          ],
+          "distance": 826,
+          "angle": -157.3222739318588,
+          "power": 0.2179389246165031,
+          "to_hole": 608,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1424.0,
+            545.0
+          ],
+          "distance": 306,
+          "angle": -157.22397449876092,
+          "power": 0.08419208409735246,
+          "to_hole": 96,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 202,
+          "angle": 90.63015460337581,
+          "power": 0.056991490406432366,
+          "to_hole": 373,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            225.0
+          ],
+          "distance": 623,
+          "angle": -135.242166049841,
+          "power": 0.16579666105881197,
+          "to_hole": 406,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1224.0,
+            465.0
+          ],
+          "distance": 521,
+          "angle": -157.6265475450279,
+          "power": 0.13976647996809755,
+          "to_hole": 305,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            984.0,
+            385.0
+          ],
+          "distance": 774,
+          "angle": -158.91285849527773,
+          "power": 0.2046060706223174,
+          "to_hole": 558,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 223,
+          "angle": -146.44760998441905,
+          "power": 0.06532338010774152,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-right",
+        "point": [
+          1424.0,
+          545.0
+        ],
+        "distance": 306,
+        "angle": -157.22397449876092,
+        "power": 0.08419208409735246,
+        "to_hole": 96,
+        "id": 3
+      },
+      "angle_degrees": -157.22,
+      "power": 0.0842,
+      "reasoning": "Exploring: Shot 3 targets the middle-right region's unvisited spot (742, 505), which is adjacent to high-coverage areas (60% visited in bottom-right, 56% in middle-right). This spot could reveal new paths around obstacles and uncover hidden zones near the walls, expanding coverage significantly while avoiding low-impact choices.",
+      "fired": true,
+      "api_seconds": 17.31,
+      "ball_after": [
+        1424.6,
+        547.7
+      ],
+      "miss_px": 2.8,
+      "coverage_before": 29.8,
+      "coverage_after": 31.4,
+      "coverage_gain": 1.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "shot": 11,
+      "budget": 13,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        1424.6,
+        547.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1144.0,
+            465.0
+          ],
+          "distance": 292,
+          "angle": -163.5777226571389,
+          "power": 0.08066935609953463,
+          "to_hole": 383,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            904.0,
+            385.0
+          ],
+          "distance": 545,
+          "angle": -162.64428927014103,
+          "power": 0.14591822408553012,
+          "to_hole": 635,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-right",
+          "point": [
+            1704.0,
+            865.0
+          ],
+          "distance": 423,
+          "angle": 48.6311121576848,
+          "power": 0.11435912389436753,
+          "to_hole": 373,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-right",
+          "point": [
+            1264.0,
+            225.0
+          ],
+          "distance": 360,
+          "angle": -116.4535209932425,
+          "power": 0.09825588833500776,
+          "to_hole": 406,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-right",
+          "point": [
+            1624.0,
+            665.0
+          ],
+          "distance": 231,
+          "angle": 30.463629346426625,
+          "power": 0.06478485872256412,
+          "to_hole": 163,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "centre",
+          "point": [
+            1184.0,
+            465.0
+          ],
+          "distance": 254,
+          "angle": -161.02974982653663,
+          "power": 0.0707712096414741,
+          "to_hole": 344,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-centre",
+          "point": [
+            944.0,
+            345.0
+          ],
+          "distance": 522,
+          "angle": -157.1308519052513,
+          "power": 0.1397890251924756,
+          "to_hole": 608,
+          "id": 7
+        },
+        {
+          "kind": "hole",
+          "region": "the hole",
+          "point": [
+            1520.0,
+            540.0
+          ],
+          "distance": 96,
+          "angle": -4.611100274702471,
+          "power": 0.031737244801807396,
+          "to_hole": 0,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "hole",
+        "region": "the hole",
+        "point": [
+          1520.0,
+          540.0
+        ],
+        "distance": 96,
+        "angle": -4.611100274702471,
+        "power": 0.031737244801807396,
+        "to_hole": 0,
+        "id": 8
+      },
+      "angle_degrees": -4.61,
+      "power": 0.0317,
+      "reasoning": "We are FINISHING now because the level's coverage is already 31% and we have 3 shots left, which meets the condition to switch to finishing. The goal is to hole the ball to end the level, as the budget allows for this final action.",
+      "fired": true,
+      "api_seconds": 16.92,
+      "ball_after": [
+        1520.0,
+        540.0
+      ],
+      "miss_px": 0.0,
+      "coverage_before": 31.4,
+      "coverage_after": 31.6,
+      "coverage_gain": 0.2,
+      "in_hole": true
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 1,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        385.2,
+        537.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 393,
+          "angle": -52.62256320528022,
+          "power": 0.10676664905608435,
+          "to_hole": 950,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            865.0
+          ],
+          "distance": 405,
+          "angle": 53.89245393015263,
+          "power": 0.10982618980132441,
+          "to_hole": 953,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            665.0
+          ],
+          "distance": 271,
+          "angle": 28.07859423063174,
+          "power": 0.07500386580735396,
+          "to_hole": 905,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            584.0,
+            225.0
+          ],
+          "distance": 370,
+          "angle": -57.54461465313055,
+          "power": 0.1008489787683442,
+          "to_hole": 988,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            584.0,
+            865.0
+          ],
+          "distance": 383,
+          "angle": 58.732265958227096,
+          "power": 0.10409440588008012,
+          "to_hole": 990,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            625.0
+          ],
+          "distance": 254,
+          "angle": 20.10119625538914,
+          "power": 0.07075051731160409,
+          "to_hole": 900,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            265.0
+          ],
+          "distance": 362,
+          "angle": -48.78071192903012,
+          "power": 0.09876759863199025,
+          "to_hole": 938,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 374,
+          "angle": 50.275641882325566,
+          "power": 0.10167555408438078,
+          "to_hole": 940,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          624.0,
+          665.0
+        ],
+        "distance": 271,
+        "angle": 28.07859423063174,
+        "power": 0.07500386580735396,
+        "to_hole": 905,
+        "id": 3
+      },
+      "angle_degrees": 28.08,
+      "power": 0.075,
+      "reasoning": "Exploring: Shot 3 targets the middle-left region's unvisited spot at (325, 616), which is the only 1% visited area in the middle-left. This will likely reveal more of the central and left-side unvisited zones, including potential walls or obstacles that might hide bugs. It's a strategic move to maximize coverage without risking the hole.",
+      "fired": true,
+      "api_seconds": 16.67,
+      "ball_after": [
+        624.0,
+        665.0
+      ],
+      "miss_px": 0.0,
+      "coverage_before": 0.2,
+      "coverage_after": 1.5,
+      "coverage_gain": 1.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 2,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        624.0,
+        665.0
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 595,
+          "angle": -132.27291459850701,
+          "power": 0.15856884925648407,
+          "to_hole": 1334,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 447,
+          "angle": 153.43228922681524,
+          "power": 0.12064562280694835,
+          "to_hole": 1336,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            465.0
+          ],
+          "distance": 447,
+          "angle": -153.43509046168015,
+          "power": 0.12064280569058239,
+          "to_hole": 1298,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 568,
+          "angle": -129.28847294112956,
+          "power": 0.151853639226744,
+          "to_hole": 1295,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 431,
+          "angle": 158.19599588833046,
+          "power": 0.11641807574606444,
+          "to_hole": 1327,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 431,
+          "angle": -158.1990144809683,
+          "power": 0.1164157351454409,
+          "to_hole": 1296,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            265.0
+          ],
+          "distance": 566,
+          "angle": -134.9993016516093,
+          "power": 0.15112832887177907,
+          "to_hole": 1325,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            785.0
+          ],
+          "distance": 418,
+          "angle": 163.29828325904185,
+          "power": 0.11301368271389256,
+          "to_hole": 1319,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          224.0,
+          465.0
+        ],
+        "distance": 447,
+        "angle": -153.43509046168015,
+        "power": 0.12064280569058239,
+        "to_hole": 1298,
+        "id": 3
+      },
+      "angle_degrees": -153.44,
+      "power": 0.1206,
+      "reasoning": "Exploring: This shot targets the middle-left region, which has 13% coverage, to further investigate unvisited areas. It's a strategic move to uncover potential obstacles or paths that might lead to the hole, as the middle-left is the only region with partial exploration so far.",
+      "fired": true,
+      "api_seconds": 16.67,
+      "ball_after": [
+        226.3,
+        466.2
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 1.5,
+      "coverage_after": 2.5,
+      "coverage_gain": 0.9,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 3,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        226.3,
+        466.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 465,
+          "angle": -31.240770367522472,
+          "power": 0.1252666659634465,
+          "to_hole": 950,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            865.0
+          ],
+          "distance": 563,
+          "angle": 45.077247066451214,
+          "power": 0.150490117437029,
+          "to_hole": 953,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            625.0
+          ],
+          "distance": 428,
+          "angle": 21.762605936612225,
+          "power": 0.11575078795454141,
+          "to_hole": 900,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            265.0
+          ],
+          "distance": 446,
+          "angle": -26.84003084085803,
+          "power": 0.12026061908245422,
+          "to_hole": 938,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            584.0,
+            865.0
+          ],
+          "distance": 536,
+          "angle": 48.10798577981445,
+          "power": 0.14342108959397626,
+          "to_hole": 990,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            585.0
+          ],
+          "distance": 415,
+          "angle": 16.6273973243616,
+          "power": 0.11235592639886294,
+          "to_hole": 897,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            584.0,
+            225.0
+          ],
+          "distance": 431,
+          "angle": -33.99687720380127,
+          "power": 0.11658271983979285,
+          "to_hole": 988,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 536,
+          "angle": 42.05422417944828,
+          "power": 0.1434004692175601,
+          "to_hole": 940,
+          "id": 8
+        }
+      ],
+      "choice": 7,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          584.0,
+          225.0
+        ],
+        "distance": 431,
+        "angle": -33.99687720380127,
+        "power": 0.11658271983979285,
+        "to_hole": 988,
+        "id": 7
+      },
+      "angle_degrees": -34.0,
+      "power": 0.1166,
+      "reasoning": "Exploring: This shot targets the top-left region, which is unvisited (0% coverage), and strategically places the ball at (304, 208) to maximize coverage expansion. It addresses the unvisited area centered near (242, 301) while avoiding low-coverage options, potentially revealing hidden paths or obstacles in the top-left corner.",
+      "fired": true,
+      "api_seconds": 17.08,
+      "ball_after": [
+        581.7,
+        223.7
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 2.5,
+      "coverage_after": 4.6,
+      "coverage_gain": 2.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 4,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        581.7,
+        223.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 734,
+          "angle": 119.14828108077552,
+          "power": 0.1944259983830814,
+          "to_hole": 1336,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            425.0
+          ],
+          "distance": 410,
+          "angle": 150.62368103932442,
+          "power": 0.11117185971293742,
+          "to_hole": 1301,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 568,
+          "angle": 129.0220982542333,
+          "power": 0.15175079706634298,
+          "to_hole": 1302,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 716,
+          "angle": 116.3505133780106,
+          "power": 0.18964860844055176,
+          "to_hole": 1297,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            385.0
+          ],
+          "distance": 392,
+          "angle": 155.72016077940404,
+          "power": 0.10650880462976486,
+          "to_hole": 1305,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 544,
+          "angle": 125.74599749977156,
+          "power": 0.14550538850029904,
+          "to_hole": 1262,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 700,
+          "angle": 120.74391514309909,
+          "power": 0.1855362220959953,
+          "to_hole": 1327,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            345.0
+          ],
+          "distance": 378,
+          "angle": 161.25993371924048,
+          "power": 0.10271750507675259,
+          "to_hole": 1311,
+          "id": 8
+        }
+      ],
+      "choice": 7,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          224.0,
+          825.0
+        ],
+        "distance": 700,
+        "angle": 120.74391514309909,
+        "power": 0.1855362220959953,
+        "to_hole": 1327,
+        "id": 7
+      },
+      "angle_degrees": 120.74,
+      "power": 0.1855,
+      "reasoning": "Exploring: This shot targets the bottom-left region (117, 764), which is unvisited and has high potential for uncovering new areas. It's a strategic move to expand coverage in the bottom-left corner, where the unvisited part is centered near (242, 727), likely revealing obstacles or paths that could lead to the hole.",
+      "fired": true,
+      "api_seconds": 17.29,
+      "ball_after": [
+        226.0,
+        823.9
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 4.6,
+      "coverage_after": 7.9,
+      "coverage_gain": 3.3,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 5,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        226.0,
+        823.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            705.0
+          ],
+          "distance": 415,
+          "angle": -16.637924577140087,
+          "power": 0.11243979494800405,
+          "to_hole": 911,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 719,
+          "angle": -56.396580305096776,
+          "power": 0.19051760368003334,
+          "to_hole": 950,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            465.0
+          ],
+          "distance": 536,
+          "angle": -42.0466676487141,
+          "power": 0.14348441101982923,
+          "to_hole": 899,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            745.0
+          ],
+          "distance": 406,
+          "angle": -11.217685960345047,
+          "power": 0.1099532949030384,
+          "to_hole": 919,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            265.0
+          ],
+          "distance": 686,
+          "angle": -54.54766991570361,
+          "power": 0.18206367105847798,
+          "to_hole": 938,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            505.0
+          ],
+          "distance": 510,
+          "angle": -38.70771878431945,
+          "power": 0.13681636286840382,
+          "to_hole": 897,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            865.0
+          ],
+          "distance": 400,
+          "angle": 5.891892874020994,
+          "power": 0.10849852659066306,
+          "to_hole": 953,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            504.0,
+            225.0
+          ],
+          "distance": 660,
+          "angle": -65.10271017404831,
+          "power": 0.17543157509734053,
+          "to_hole": 1064,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          504.0,
+          225.0
+        ],
+        "distance": 660,
+        "angle": -65.10271017404831,
+        "power": 0.17543157509734053,
+        "to_hole": 1064,
+        "id": 8
+      },
+      "angle_degrees": -65.1,
+      "power": 0.1754,
+      "reasoning": "Exploring: This shot targets the top-left region (262, 208), which has 26% coverage and is a high-priority unvisited area. It's a corner spot with potential for uncovering new paths and obstacles, aligning with the goal to explore underutilized sections of the course.",
+      "fired": true,
+      "api_seconds": 17.18,
+      "ball_after": [
+        502.8,
+        226.9
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 7.9,
+      "coverage_after": 9.3,
+      "coverage_gain": 1.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 6,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        502.8,
+        226.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 696,
+          "angle": 113.60208669136138,
+          "power": 0.1846726435032262,
+          "to_hole": 1336,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            425.0
+          ],
+          "distance": 342,
+          "angle": 144.60855889472654,
+          "power": 0.09348659872503662,
+          "to_hole": 1301,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 519,
+          "angle": 122.4733379729176,
+          "power": 0.13919594887472497,
+          "to_hole": 1302,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 681,
+          "angle": 110.51800817696713,
+          "power": 0.1808171302798356,
+          "to_hole": 1297,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            385.0
+          ],
+          "distance": 320,
+          "angle": 150.44843400428573,
+          "power": 0.08792176287439579,
+          "to_hole": 1305,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 499,
+          "angle": 118.59503645607641,
+          "power": 0.13396420502077477,
+          "to_hole": 1262,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            304.0,
+            865.0
+          ],
+          "distance": 668,
+          "angle": 107.3045946923845,
+          "power": 0.1774893481674975,
+          "to_hole": 1258,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            345.0
+          ],
+          "distance": 303,
+          "angle": 157.04808433318954,
+          "power": 0.08333076520699079,
+          "to_hole": 1311,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          224.0,
+          665.0
+        ],
+        "distance": 519,
+        "angle": 122.4733379729176,
+        "power": 0.13919594887472497,
+        "to_hole": 1302,
+        "id": 3
+      },
+      "angle_degrees": 122.47,
+      "power": 0.1392,
+      "reasoning": "Exploring: Shot 3 targets the middle-left region (117, 616), which has 35% coverage and is a high-potential area for uncovering unvisited zones. This spot is centrally located in the middle-left unvisited region, likely to reveal new paths or obstacles while avoiding low-coverage areas that offer minimal exploration value.",
+      "fired": true,
+      "api_seconds": 17.37,
+      "ball_after": [
+        225.0,
+        662.7
+      ],
+      "miss_px": 2.5,
+      "coverage_before": 9.3,
+      "coverage_after": 10.4,
+      "coverage_gain": 1.1,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 7,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        225.0,
+        662.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            865.0
+          ],
+          "distance": 447,
+          "angle": 26.885968326782802,
+          "power": 0.12067966613257619,
+          "to_hole": 953,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 592,
+          "angle": -47.65035742698792,
+          "power": 0.15796321929584378,
+          "to_hole": 950,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            465.0
+          ],
+          "distance": 445,
+          "angle": -26.360196780273107,
+          "power": 0.1201506401351824,
+          "to_hole": 899,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 431,
+          "angle": 22.134775219445125,
+          "power": 0.11639889661106162,
+          "to_hole": 940,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            265.0
+          ],
+          "distance": 563,
+          "angle": -44.908715082432984,
+          "power": 0.15053283432242326,
+          "to_hole": 938,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            505.0
+          ],
+          "distance": 429,
+          "angle": -21.56803232711236,
+          "power": 0.1159592865901895,
+          "to_hole": 897,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            785.0
+          ],
+          "distance": 417,
+          "angle": 17.04077897702104,
+          "power": 0.11293757762930712,
+          "to_hole": 929,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            305.0
+          ],
+          "distance": 536,
+          "angle": -41.87821633935868,
+          "power": 0.14346564492333114,
+          "to_hole": 927,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          624.0,
+          865.0
+        ],
+        "distance": 447,
+        "angle": 26.885968326782802,
+        "power": 0.12067966613257619,
+        "to_hole": 953,
+        "id": 1
+      },
+      "angle_degrees": 26.89,
+      "power": 0.1207,
+      "reasoning": "Exploring: This shot targets the bottom-left region, which has 11% coverage and is the most visited area. By choosing (325, 801), we can expand coverage into the unvisited part centered near (254, 730), potentially revealing new paths or obstacles in the bottom-left corner. This is a high-potential exploration move with significant new coverage gain.",
+      "fired": true,
+      "api_seconds": 17.49,
+      "ball_after": [
+        622.7,
+        866.5
+      ],
+      "miss_px": 2.0,
+      "coverage_before": 10.4,
+      "coverage_after": 12.4,
+      "coverage_gain": 2.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 8,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        622.7,
+        866.5
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 430,
+          "angle": -157.9447794821673,
+          "power": 0.11626666254707496,
+          "to_hole": 1306,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 755,
+          "angle": -121.86151536367453,
+          "power": 0.19981389771649694,
+          "to_hole": 1334,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 538,
+          "angle": -137.80006701867126,
+          "power": 0.14407809450349118,
+          "to_hole": 1296,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 417,
+          "angle": -163.0472676365305,
+          "power": 0.11281951120628753,
+          "to_hole": 1312,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 735,
+          "angle": -119.21235163432868,
+          "power": 0.19460183320281876,
+          "to_hole": 1295,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            304.0,
+            465.0
+          ],
+          "distance": 513,
+          "angle": -128.4410360876318,
+          "power": 0.1375009917867751,
+          "to_hole": 1218,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 399,
+          "angle": -179.77815283450695,
+          "power": 0.10814709735053585,
+          "to_hole": 1336,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            265.0
+          ],
+          "distance": 722,
+          "angle": -123.5380713455817,
+          "power": 0.19118236665026123,
+          "to_hole": 1325,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          224.0,
+          505.0
+        ],
+        "distance": 538,
+        "angle": -137.80006701867126,
+        "power": 0.14407809450349118,
+        "to_hole": 1296,
+        "id": 3
+      },
+      "angle_degrees": -137.8,
+      "power": 0.1441,
+      "reasoning": "Exploring: Shot 3 targets the middle-left region (117, 468), which has 45% coverage but still has unvisited areas near (280, 519). This spot is strategically positioned to potentially reveal new paths toward the center and right, where most unvisited regions are concentrated, aiding in comprehensive exploration of the level.",
+      "fired": true,
+      "api_seconds": 17.4,
+      "ball_after": [
+        226.2,
+        503.4
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 12.4,
+      "coverage_after": 13.9,
+      "coverage_gain": 1.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 9,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        226.2,
+        503.4
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 486,
+          "angle": -34.98635664070093,
+          "power": 0.13052976049744514,
+          "to_hole": 950,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 512,
+          "angle": 38.949992156517055,
+          "power": 0.1372132945883835,
+          "to_hole": 940,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            625.0
+          ],
+          "distance": 416,
+          "angle": 16.99362561105464,
+          "power": 0.11259990916520524,
+          "to_hole": 900,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            265.0
+          ],
+          "distance": 464,
+          "angle": -30.934533113036252,
+          "power": 0.1249224584688089,
+          "to_hole": 938,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            785.0
+          ],
+          "distance": 487,
+          "angle": 35.29062093794341,
+          "power": 0.13099782864095877,
+          "to_hole": 929,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            585.0
+          ],
+          "distance": 406,
+          "angle": 11.588582349437356,
+          "power": 0.11004994056702211,
+          "to_hole": 897,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            305.0
+          ],
+          "distance": 445,
+          "angle": -26.508202790365047,
+          "power": 0.11996648469826843,
+          "to_hole": 927,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 481,
+          "angle": 48.68464365941573,
+          "power": 0.12945671010005677,
+          "to_hole": 1028,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          544.0,
+          865.0
+        ],
+        "distance": 481,
+        "angle": 48.68464365941573,
+        "power": 0.12945671010005677,
+        "to_hole": 1028,
+        "id": 8
+      },
+      "angle_degrees": 48.68,
+      "power": 0.1295,
+      "reasoning": "Exploring: Shot 8 targets the bottom-left region near (283, 801), which has high unvisited coverage (37% visited) and is a corner area. This spot is close to the edge of the explored region, likely revealing new paths or obstacles in the bottom-left corner, which is critical for expanding coverage before reaching 50%.",
+      "fired": true,
+      "api_seconds": 17.35,
+      "ball_after": [
+        542.1,
+        863.3
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 13.9,
+      "coverage_after": 14.2,
+      "coverage_gain": 0.3,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 10,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        542.1,
+        863.3
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 713,
+          "angle": -116.48927441551619,
+          "power": 0.1889900465274219,
+          "to_hole": 1334,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 355,
+          "angle": -153.54537682932124,
+          "power": 0.09692619995070961,
+          "to_hole": 1306,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            304.0,
+            465.0
+          ],
+          "distance": 464,
+          "angle": -120.87035562996356,
+          "power": 0.12497715100295492,
+          "to_hole": 1218,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 696,
+          "angle": -113.54175087720309,
+          "power": 0.18465007416998835,
+          "to_hole": 1295,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 339,
+          "angle": -159.6028495736621,
+          "power": 0.0928081298306922,
+          "to_hole": 1312,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            545.0
+          ],
+          "distance": 450,
+          "angle": -134.98265786745094,
+          "power": 0.12136066311217641,
+          "to_hole": 1296,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            304.0,
+            225.0
+          ],
+          "distance": 681,
+          "angle": -110.45603425710945,
+          "power": 0.180804713307126,
+          "to_hole": 1256,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 318,
+          "angle": 179.68950369809494,
+          "power": 0.08730202265286247,
+          "to_hole": 1336,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          224.0,
+          225.0
+        ],
+        "distance": 713,
+        "angle": -116.48927441551619,
+        "power": 0.1889900465274219,
+        "to_hole": 1334,
+        "id": 1
+      },
+      "angle_degrees": -116.49,
+      "power": 0.189,
+      "reasoning": "Exploring: This shot targets the top-left region, which has 33% coverage but still has unvisited areas. Rolling the ball to (117, 208) will explore the top-left corner, a high-value area for uncovering hidden paths and potential bugs, as it's the least visited corner relative to other regions.",
+      "fired": true,
+      "api_seconds": 17.3,
+      "ball_after": [
+        225.6,
+        226.6
+      ],
+      "miss_px": 2.2,
+      "coverage_before": 14.2,
+      "coverage_after": 15.6,
+      "coverage_gain": 1.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 11,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        225.6,
+        226.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 719,
+          "angle": 56.34588459216449,
+          "power": 0.19047097276767788,
+          "to_hole": 940,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            425.0
+          ],
+          "distance": 445,
+          "angle": 26.47544479925279,
+          "power": 0.12010120932755397,
+          "to_hole": 903,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            625.0
+          ],
+          "distance": 563,
+          "angle": 45.00125845583974,
+          "power": 0.15055926152718557,
+          "to_hole": 900,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            504.0,
+            865.0
+          ],
+          "distance": 696,
+          "angle": 66.43866838588939,
+          "power": 0.18471859675635605,
+          "to_hole": 1066,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            385.0
+          ],
+          "distance": 429,
+          "angle": 21.685101447517216,
+          "power": 0.11589072162436809,
+          "to_hole": 909,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 542,
+          "angle": 54.01083302329197,
+          "power": 0.14500729428385428,
+          "to_hole": 984,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            785.0
+          ],
+          "distance": 686,
+          "angle": 54.494076930870854,
+          "power": 0.18202231666413793,
+          "to_hole": 929,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            345.0
+          ],
+          "distance": 416,
+          "angle": 16.554460048335145,
+          "power": 0.11250873087627733,
+          "to_hole": 917,
+          "id": 8
+        }
+      ],
+      "choice": 6,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          544.0,
+          665.0
+        ],
+        "distance": 542,
+        "angle": 54.01083302329197,
+        "power": 0.14500729428385428,
+        "to_hole": 984,
+        "id": 6
+      },
+      "angle_degrees": 54.01,
+      "power": 0.145,
+      "reasoning": "Exploring: Shot 6 targets the middle-left region's unvisited spot at (283, 616), which is 542 px from the ball and 984 px from the hole. This spot is in a high-coverage area (54% visited) but has an unvisited center near (297, 510), so rolling here will likely reveal new terrain and uncover hidden paths or obstacles in the middle-left corner, expanding exploration significantly.",
+      "fired": true,
+      "api_seconds": 17.75,
+      "ball_after": [
+        542.9,
+        662.8
+      ],
+      "miss_px": 2.5,
+      "coverage_before": 15.6,
+      "coverage_after": 16.3,
+      "coverage_gain": 0.6,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 12,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        542.9,
+        662.8
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 378,
+          "angle": 147.6203764125795,
+          "power": 0.10270760792889666,
+          "to_hole": 1336,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 519,
+          "angle": -122.50590814285493,
+          "power": 0.1391492839533055,
+          "to_hole": 1295,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            545.0
+          ],
+          "distance": 340,
+          "angle": -159.73607281996138,
+          "power": 0.09296932111916112,
+          "to_hole": 1296,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 345,
+          "angle": 144.05590960607267,
+          "power": 0.09414946216709152,
+          "to_hole": 1297,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            304.0,
+            225.0
+          ],
+          "distance": 499,
+          "angle": -118.62744792632887,
+          "power": 0.13391248924725252,
+          "to_hole": 1256,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            585.0
+          ],
+          "distance": 328,
+          "angle": -166.2995991849228,
+          "power": 0.08994133798787507,
+          "to_hole": 1297,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 329,
+          "angle": 165.53978110076338,
+          "power": 0.09022442638144712,
+          "to_hole": 1312,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            344.0,
+            225.0
+          ],
+          "distance": 481,
+          "angle": -114.44005880220679,
+          "power": 0.12930983923318307,
+          "to_hole": 1218,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          304.0,
+          225.0
+        ],
+        "distance": 499,
+        "angle": -118.62744792632887,
+        "power": 0.13391248924725252,
+        "to_hole": 1256,
+        "id": 5
+      },
+      "angle_degrees": -118.63,
+      "power": 0.1339,
+      "reasoning": "Finishing: The hole is not in a clear line, so I need to choose the shot that stops closest to the hole. Option 5 (158, 208) rolls 499 px and stops 1256 px from the hole, which is the closest among the given choices, allowing me to hole the ball and complete the level.",
+      "fired": true,
+      "api_seconds": 17.56,
+      "ball_after": [
+        305.5,
+        227.0
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 16.3,
+      "coverage_after": 17.2,
+      "coverage_gain": 0.9,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 13,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        305.5,
+        227.0
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            624.0,
+            825.0
+          ],
+          "distance": 677,
+          "angle": 61.95998086556494,
+          "power": 0.1798413943657784,
+          "to_hole": 940,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            425.0
+          ],
+          "distance": 375,
+          "angle": 31.864139483081793,
+          "power": 0.10201614514227453,
+          "to_hole": 903,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            624.0,
+            625.0
+          ],
+          "distance": 510,
+          "angle": 51.33056105603927,
+          "power": 0.13673874802017272,
+          "to_hole": 900,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            504.0,
+            865.0
+          ],
+          "distance": 668,
+          "angle": 72.71851934297307,
+          "power": 0.17743913396585453,
+          "to_hole": 1066,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            385.0
+          ],
+          "distance": 355,
+          "angle": 26.38043192452018,
+          "power": 0.0969801535277548,
+          "to_hole": 909,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            504.0,
+            665.0
+          ],
+          "distance": 481,
+          "angle": 65.62070555983925,
+          "power": 0.12930816989595817,
+          "to_hole": 1024,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            464.0,
+            865.0
+          ],
+          "distance": 657,
+          "angle": 76.04949671268211,
+          "power": 0.17467469466737873,
+          "to_hole": 1105,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            584.0,
+            425.0
+          ],
+          "distance": 342,
+          "angle": 35.407500889011516,
+          "power": 0.09340407900182024,
+          "to_hole": 943,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          504.0,
+          865.0
+        ],
+        "distance": 668,
+        "angle": 72.71851934297307,
+        "power": 0.17743913396585453,
+        "to_hole": 1066,
+        "id": 4
+      },
+      "angle_degrees": 72.72,
+      "power": 0.1774,
+      "reasoning": "Finishing: The hole is not in a clear line, so we need to choose the shot that stops closest to the hole. Option 4 (262, 801) rolls 668 px and stops 1066 px from the hole, which is the closest among the given choices, allowing us to hole the ball and complete the level.",
+      "fired": true,
+      "api_seconds": 17.53,
+      "ball_after": [
+        502.8,
+        863.0
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 17.2,
+      "coverage_after": 17.3,
+      "coverage_gain": 0.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "shot": 14,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        502.8,
+        863.0
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 320,
+          "angle": -150.4549650812079,
+          "power": 0.0879213601532789,
+          "to_hole": 1306,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 681,
+          "angle": -110.52028007654094,
+          "power": 0.18081080803602623,
+          "to_hole": 1295,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            304.0,
+            465.0
+          ],
+          "distance": 445,
+          "angle": -116.5410861719192,
+          "power": 0.12005805665507863,
+          "to_hole": 1218,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 303,
+          "angle": -157.0549856746434,
+          "power": 0.08333145300103117,
+          "to_hole": 1312,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            344.0,
+            225.0
+          ],
+          "distance": 657,
+          "angle": -103.97704131931741,
+          "power": 0.1747137390546052,
+          "to_hole": 1218,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            545.0
+          ],
+          "distance": 423,
+          "angle": -131.23998740449233,
+          "power": 0.11439191529335746,
+          "to_hole": 1296,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 279,
+          "angle": 179.59539445282607,
+          "power": 0.07711999079074561,
+          "to_hole": 1336,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            624.0,
+            225.0
+          ],
+          "distance": 649,
+          "angle": -79.24492835160335,
+          "power": 0.1726453879288763,
+          "to_hole": 950,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          624.0,
+          225.0
+        ],
+        "distance": 649,
+        "angle": -79.24492835160335,
+        "power": 0.1726453879288763,
+        "to_hole": 950,
+        "id": 8
+      },
+      "angle_degrees": -79.24,
+      "power": 0.1726,
+      "reasoning": "Finishing now because the hole is not in a clear line, and this shot (325, 208) stops closest to the hole (1306 px from hole) while still being unvisited. It's a high-priority spot to hole the ball since coverage is below 50% but we're limited to 1 shot left.",
+      "fired": true,
+      "api_seconds": 17.49,
+      "ball_after": [
+        624.9,
+        227.2
+      ],
+      "miss_px": 2.4,
+      "coverage_before": 17.3,
+      "coverage_after": 19.5,
+      "coverage_gain": 2.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 1,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        385.2,
+        691.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 494,
+          "angle": -109.05790461890302,
+          "power": 0.13261080980647444,
+          "to_hole": 1302,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            465.0
+          ],
+          "distance": 278,
+          "angle": -125.42579263596937,
+          "power": 0.0769308746998969,
+          "to_hole": 1301,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 237,
+          "angle": 132.9109084839118,
+          "power": 0.06618313321034242,
+          "to_hole": 1395,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            225.0
+          ],
+          "distance": 493,
+          "angle": -71.20402513964757,
+          "power": 0.13241178671876197,
+          "to_hole": 984,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            465.0
+          ],
+          "distance": 277,
+          "angle": -54.97643943878326,
+          "power": 0.07657392059625723,
+          "to_hole": 983,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 235,
+          "angle": 47.51455599595103,
+          "power": 0.06576206347287039,
+          "to_hole": 1104,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 482,
+          "angle": -104.55985782103427,
+          "power": 0.12963092142928945,
+          "to_hole": 1262,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            465.0
+          ],
+          "distance": 257,
+          "angle": -118.13878846861259,
+          "power": 0.07144670259990216,
+          "to_hole": 1261,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          544.0,
+          225.0
+        ],
+        "distance": 493,
+        "angle": -71.20402513964757,
+        "power": 0.13241178671876197,
+        "to_hole": 984,
+        "id": 4
+      },
+      "angle_degrees": -71.2,
+      "power": 0.1324,
+      "reasoning": "Exploring: Shot 4 targets an unvisited spot in the top-left region at (283, 208), which is strategically positioned to cover the top-left corner and potentially reveal hidden paths or obstacles. This move maximizes coverage in an unexplored area while minimizing risk, as it's closer to the ball's current position compared to other options, allowing for efficient exploration of the level's perimeter.",
+      "fired": true,
+      "api_seconds": 16.81,
+      "ball_after": [
+        544.1,
+        224.7
+      ],
+      "miss_px": 0.3,
+      "coverage_before": 0.2,
+      "coverage_after": 2.9,
+      "coverage_gain": 2.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 2,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        544.1,
+        224.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 716,
+          "angle": 116.56137390293081,
+          "power": 0.18969189009816256,
+          "to_hole": 1395,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 544,
+          "angle": 126.01674870288306,
+          "power": 0.1456591108870815,
+          "to_hole": 1334,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            425.0
+          ],
+          "distance": 378,
+          "angle": 147.96189708445942,
+          "power": 0.10269787359337146,
+          "to_hole": 1298,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 699,
+          "angle": 113.62703677446278,
+          "power": 0.18533929715108277,
+          "to_hole": 1358,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 522,
+          "angle": 122.46235203342374,
+          "power": 0.13986851515540755,
+          "to_hole": 1295,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            385.0
+          ],
+          "distance": 358,
+          "angle": 153.3965750363798,
+          "power": 0.09763123180739752,
+          "to_hole": 1297,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            304.0,
+            865.0
+          ],
+          "distance": 684,
+          "angle": 110.55518470862123,
+          "power": 0.1814787580439643,
+          "to_hole": 1321,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            625.0
+          ],
+          "distance": 513,
+          "angle": 128.64686127040977,
+          "power": 0.1374769091791257,
+          "to_hole": 1325,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          224.0,
+          425.0
+        ],
+        "distance": 378,
+        "angle": 147.96189708445942,
+        "power": 0.10269787359337146,
+        "to_hole": 1298,
+        "id": 3
+      },
+      "angle_degrees": 147.96,
+      "power": 0.1027,
+      "reasoning": "Exploring: This shot targets the top-left region, which has 10% coverage but still has unvisited areas near (239, 301). Choosing an unvisited spot here will significantly expand exploration in a corner with high potential for hidden bugs, as it's a less frequently visited area compared to other regions.",
+      "fired": true,
+      "api_seconds": 16.89,
+      "ball_after": [
+        224.8,
+        422.4
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 2.9,
+      "coverage_after": 4.9,
+      "coverage_gain": 2.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 3,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        224.8,
+        422.4
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 546,
+          "angle": 54.20187236980996,
+          "power": 0.14598285663529564,
+          "to_hole": 1104,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 401,
+          "angle": 37.23458867252714,
+          "power": 0.10870088706361658,
+          "to_hole": 1026,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            305.0
+          ],
+          "distance": 340,
+          "angle": -20.201212013886263,
+          "power": 0.09299503843366397,
+          "to_hole": 977,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            504.0,
+            865.0
+          ],
+          "distance": 523,
+          "angle": 57.75666438238161,
+          "power": 0.14022494612117908,
+          "to_hole": 1140,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            625.0
+          ],
+          "distance": 378,
+          "angle": 32.40190567443159,
+          "power": 0.10279958286907798,
+          "to_hole": 1014,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            345.0
+          ],
+          "distance": 328,
+          "angle": -13.637863110442941,
+          "power": 0.08997791256807952,
+          "to_hole": 976,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            825.0
+          ],
+          "distance": 514,
+          "angle": 51.591518798626566,
+          "power": 0.1377760654432616,
+          "to_hole": 1086,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            504.0,
+            665.0
+          ],
+          "distance": 370,
+          "angle": 40.98700799735183,
+          "power": 0.10068290471253993,
+          "to_hole": 1064,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          504.0,
+          865.0
+        ],
+        "distance": 523,
+        "angle": 57.75666438238161,
+        "power": 0.14022494612117908,
+        "to_hole": 1140,
+        "id": 4
+      },
+      "angle_degrees": 57.76,
+      "power": 0.1402,
+      "reasoning": "Exploring: Shot 4 targets the bottom-left region's unvisited area near (262, 801), which is critical for expanding coverage in the bottom-left corner. This spot is adjacent to the 2% visited area, offering high potential to uncover new regions and reveal hidden obstacles or paths, aligning with the goal of maximizing exploration before finishing.",
+      "fired": true,
+      "api_seconds": 17.05,
+      "ball_after": [
+        501.9,
+        866.8
+      ],
+      "miss_px": 2.8,
+      "coverage_before": 4.9,
+      "coverage_after": 7.7,
+      "coverage_gain": 2.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 4,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        501.9,
+        866.8
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 322,
+          "angle": -149.78506434994418,
+          "power": 0.08819411140954125,
+          "to_hole": 1344,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 456,
+          "angle": -127.52235679072871,
+          "power": 0.12296164806610888,
+          "to_hole": 1305,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 699,
+          "angle": -113.40864756905098,
+          "power": 0.1854578001169993,
+          "to_hole": 1302,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 303,
+          "angle": -156.32731076718224,
+          "power": 0.0834913603243117,
+          "to_hole": 1355,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            304.0,
+            465.0
+          ],
+          "distance": 448,
+          "angle": -116.21560609813301,
+          "power": 0.12082098792577378,
+          "to_hole": 1222,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 684,
+          "angle": -110.33440954682402,
+          "power": 0.18163376418369426,
+          "to_hole": 1262,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            785.0
+          ],
+          "distance": 290,
+          "angle": -163.59352004056308,
+          "power": 0.0799302840535181,
+          "to_hole": 1367,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            344.0,
+            465.0
+          ],
+          "distance": 432,
+          "angle": -111.44737570366323,
+          "power": 0.11665182744252833,
+          "to_hole": 1182,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          304.0,
+          465.0
+        ],
+        "distance": 448,
+        "angle": -116.21560609813301,
+        "power": 0.12082098792577378,
+        "to_hole": 1222,
+        "id": 5
+      },
+      "angle_degrees": -116.22,
+      "power": 0.1208,
+      "reasoning": "Exploring: Shot 5 targets the middle-left region (158, 431), which has 22% coverage and is a high-visited area. This spot is strategically positioned to access unvisited parts of the center and bottom-center regions, potentially revealing hidden paths or obstacles. It also avoids low-coverage areas with minimal new coverage gains, focusing on expanding exploration in under-explored zones.",
+      "fired": true,
+      "api_seconds": 17.39,
+      "ball_after": [
+        305.4,
+        467.2
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 7.7,
+      "coverage_after": 8.7,
+      "coverage_gain": 1.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 5,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        305.4,
+        467.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 464,
+          "angle": 59.04360949372956,
+          "power": 0.12494012422104772,
+          "to_hole": 1104,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            464.0,
+            225.0
+          ],
+          "distance": 290,
+          "angle": -56.7812973909026,
+          "power": 0.07989690124941484,
+          "to_hole": 1063,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 310,
+          "angle": 39.657225821055846,
+          "power": 0.08518875689188699,
+          "to_hole": 1026,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            825.0
+          ],
+          "distance": 430,
+          "angle": 56.30134657423163,
+          "power": 0.11622773952928478,
+          "to_hole": 1086,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            305.0
+          ],
+          "distance": 289,
+          "angle": -34.20780900222862,
+          "power": 0.07963858928127321,
+          "to_hole": 977,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            625.0
+          ],
+          "distance": 286,
+          "angle": 33.47731393081477,
+          "power": 0.07900141846638009,
+          "to_hole": 1014,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            464.0,
+            865.0
+          ],
+          "distance": 428,
+          "angle": 68.26201150358825,
+          "power": 0.11576107107265576,
+          "to_hole": 1175,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            424.0,
+            225.0
+          ],
+          "distance": 270,
+          "angle": -63.909072699710045,
+          "power": 0.07474993338865277,
+          "to_hole": 1103,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          544.0,
+          825.0
+        ],
+        "distance": 430,
+        "angle": 56.30134657423163,
+        "power": 0.11622773952928478,
+        "to_hole": 1086,
+        "id": 4
+      },
+      "angle_degrees": 56.3,
+      "power": 0.1162,
+      "reasoning": "Exploring: Shot 4 targets the bottom-left region's unvisited area at (283, 764), which is 430 px from the ball and 1086 px from the hole. This spot is in a low-coverage zone (bottom-left: 15% visited), and rolling into it will likely reveal new paths toward the center and right, especially since the middle-left and top-left areas are already partially explored. This choice maximizes coverage growth while avoiding low-yield spots like those with <3% new coverage.",
+      "fired": true,
+      "api_seconds": 18.04,
+      "ball_after": [
+        542.8,
+        822.6
+      ],
+      "miss_px": 2.6,
+      "coverage_before": 8.7,
+      "coverage_after": 9.9,
+      "coverage_gain": 1.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 6,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        542.8,
+        822.6
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 340,
+          "angle": -159.7511033256875,
+          "power": 0.09293487384255572,
+          "to_hole": 1344,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 677,
+          "angle": -118.08117011375249,
+          "power": 0.17981065362512316,
+          "to_hole": 1302,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 450,
+          "angle": -135.11035729125223,
+          "power": 0.12138105638118946,
+          "to_hole": 1305,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            745.0
+          ],
+          "distance": 328,
+          "angle": -166.31772096666887,
+          "power": 0.08990973601794794,
+          "to_hole": 1355,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 659,
+          "angle": -115.01357358370774,
+          "power": 0.17522144796100525,
+          "to_hole": 1262,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            545.0
+          ],
+          "distance": 423,
+          "angle": -138.95379053896573,
+          "power": 0.11434952766551865,
+          "to_hole": 1311,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 322,
+          "angle": 172.4292748405267,
+          "power": 0.08822483929559022,
+          "to_hole": 1395,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            304.0,
+            225.0
+          ],
+          "distance": 644,
+          "angle": -111.78482176452296,
+          "power": 0.17114255738788087,
+          "to_hole": 1222,
+          "id": 8
+        }
+      ],
+      "choice": 4,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          224.0,
+          745.0
+        ],
+        "distance": 328,
+        "angle": -166.31772096666887,
+        "power": 0.08990973601794794,
+        "to_hole": 1355,
+        "id": 4
+      },
+      "angle_degrees": -166.32,
+      "power": 0.0899,
+      "reasoning": "Exploring: This shot targets the bottom-left region's unvisited area at (117, 690), which is adjacent to the ball's current position and has high potential to reveal new coverage. It addresses the 23% visited bottom-left region by expanding exploration toward the center, potentially uncovering hidden paths or obstacles that normal players might overlook.",
+      "fired": true,
+      "api_seconds": 17.35,
+      "ball_after": [
+        225.6,
+        747.3
+      ],
+      "miss_px": 2.8,
+      "coverage_before": 9.9,
+      "coverage_after": 10.9,
+      "coverage_gain": 1.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 7,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        225.6,
+        747.3
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            464.0,
+            225.0
+          ],
+          "distance": 574,
+          "angle": -65.46102943028482,
+          "power": 0.15330650936801726,
+          "to_hole": 1063,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            465.0
+          ],
+          "distance": 426,
+          "angle": -41.5547693037733,
+          "power": 0.11506435462751474,
+          "to_hole": 983,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 340,
+          "angle": 20.2877897875579,
+          "power": 0.09284597953418006,
+          "to_hole": 1104,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            424.0,
+            225.0
+          ],
+          "distance": 559,
+          "angle": -69.19517558120374,
+          "power": 0.14934186395981586,
+          "to_hole": 1103,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            505.0
+          ],
+          "distance": 400,
+          "angle": -37.264634232657585,
+          "power": 0.10850923734663054,
+          "to_hole": 988,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            705.0
+          ],
+          "distance": 321,
+          "angle": -7.562981391982287,
+          "power": 0.0881182834796772,
+          "to_hole": 1039,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            384.0,
+            225.0
+          ],
+          "distance": 546,
+          "angle": -73.12359274116795,
+          "power": 0.14601920581058137,
+          "to_hole": 1143,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            504.0,
+            465.0
+          ],
+          "distance": 397,
+          "angle": -45.39179299857579,
+          "power": 0.10757195118150564,
+          "to_hole": 1023,
+          "id": 8
+        }
+      ],
+      "choice": 8,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          504.0,
+          465.0
+        ],
+        "distance": 397,
+        "angle": -45.39179299857579,
+        "power": 0.10757195118150564,
+        "to_hole": 1023,
+        "id": 8
+      },
+      "angle_degrees": -45.39,
+      "power": 0.1076,
+      "reasoning": "Exploring: This shot (262, 431) targets the middle-left unvisited region, which has 31% coverage. It's a high-yield exploration spot with a 397 px roll, likely revealing new areas near the wall and obstacles. This choice maximizes coverage growth while avoiding low-impact options (under 3%).",
+      "fired": true,
+      "api_seconds": 17.45,
+      "ball_after": [
+        501.4,
+        464.3
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 10.9,
+      "coverage_after": 11.6,
+      "coverage_gain": 0.7,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 8,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        501.4,
+        464.3
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            225.0
+          ],
+          "distance": 366,
+          "angle": -139.2199338906839,
+          "power": 0.09978097116319917,
+          "to_hole": 1302,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 342,
+          "angle": 144.10994779390796,
+          "power": 0.0935946832734218,
+          "to_hole": 1334,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 487,
+          "angle": 124.69212288155926,
+          "power": 0.13099173297239863,
+          "to_hole": 1395,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            265.0
+          ],
+          "distance": 342,
+          "angle": -144.30761829811155,
+          "power": 0.09337465829391567,
+          "to_hole": 1299,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            625.0
+          ],
+          "distance": 321,
+          "angle": 149.91130645604062,
+          "power": 0.08795120647911725,
+          "to_hole": 1325,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 466,
+          "angle": 120.64296402783387,
+          "power": 0.12542897428350797,
+          "to_hole": 1358,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            264.0,
+            225.0
+          ],
+          "distance": 337,
+          "angle": -134.77431872315972,
+          "power": 0.09221205661564591,
+          "to_hole": 1262,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 311,
+          "angle": 139.78412856739612,
+          "power": 0.08543561080975914,
+          "to_hole": 1295,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          224.0,
+          225.0
+        ],
+        "distance": 366,
+        "angle": -139.2199338906839,
+        "power": 0.09978097116319917,
+        "to_hole": 1302,
+        "id": 1
+      },
+      "angle_degrees": -139.22,
+      "power": 0.0998,
+      "reasoning": "Exploring: This shot targets the top-left region, which has 26% coverage, and is unvisited near (250, 298). It's a high-priority area for expanding coverage, as it's a corner with potential obstacles and walls that may hide bugs. The 366 px roll will likely reveal new paths and unvisited zones, maximizing exploration efficiency.",
+      "fired": true,
+      "api_seconds": 17.47,
+      "ball_after": [
+        225.8,
+        222.9
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 11.6,
+      "coverage_after": 13.1,
+      "coverage_gain": 1.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 9,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        225.8,
+        222.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 545,
+          "angle": 54.254010584106624,
+          "power": 0.14573183769364606,
+          "to_hole": 1026,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 717,
+          "angle": 63.637996370486086,
+          "power": 0.18987146552730438,
+          "to_hole": 1104,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            425.0
+          ],
+          "distance": 377,
+          "angle": 32.416731513560855,
+          "power": 0.10251786856074796,
+          "to_hole": 979,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            504.0,
+            665.0
+          ],
+          "distance": 522,
+          "angle": 57.81757186594241,
+          "power": 0.13998222185568698,
+          "to_hole": 1064,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            464.0,
+            865.0
+          ],
+          "distance": 685,
+          "angle": 69.64619520552098,
+          "power": 0.1817243305253995,
+          "to_hole": 1175,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            385.0
+          ],
+          "distance": 357,
+          "angle": 26.990580484342182,
+          "power": 0.09739090472466794,
+          "to_hole": 977,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            625.0
+          ],
+          "distance": 513,
+          "angle": 51.64187662797109,
+          "power": 0.1375193313181291,
+          "to_hole": 1014,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            424.0,
+            865.0
+          ],
+          "distance": 672,
+          "angle": 72.84560198380477,
+          "power": 0.1784233709165961,
+          "to_hole": 1211,
+          "id": 8
+        }
+      ],
+      "choice": 5,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          464.0,
+          865.0
+        ],
+        "distance": 685,
+        "angle": 69.64619520552098,
+        "power": 0.1817243305253995,
+        "to_hole": 1175,
+        "id": 5
+      },
+      "angle_degrees": 69.65,
+      "power": 0.1817,
+      "reasoning": "Exploring: This shot targets the bottom-left region, which has 36% coverage, and is unvisited near (242, 801). It's a high-priority area for expanding exploration, as it's adjacent to the middle-left (33% visited) and bottom-left (36% visited) regions, potentially revealing new paths or obstacles. The 685 px roll distance is substantial, and the 1175 px from the hole suggests it's not too close to the target, allowing for thorough coverage of unvisited areas.",
+      "fired": true,
+      "api_seconds": 18.08,
+      "ball_after": [
+        462.1,
+        863.7
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 13.1,
+      "coverage_after": 14.1,
+      "coverage_gain": 1.0,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 10,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        462.1,
+        863.7
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 431,
+          "angle": -123.57467378160686,
+          "power": 0.1163464589033949,
+          "to_hole": 1305,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 286,
+          "angle": -146.31505695824833,
+          "power": 0.07901802931616819,
+          "to_hole": 1344,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            304.0,
+            225.0
+          ],
+          "distance": 658,
+          "angle": -103.9022419003214,
+          "power": 0.17483436652962459,
+          "to_hole": 1222,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            344.0,
+            465.0
+          ],
+          "distance": 416,
+          "angle": -106.49851465644517,
+          "power": 0.11255451073582767,
+          "to_hole": 1182,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            785.0
+          ],
+          "distance": 251,
+          "angle": -161.70991883452524,
+          "power": 0.06982915777720544,
+          "to_hole": 1367,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            344.0,
+            225.0
+          ],
+          "distance": 650,
+          "angle": -100.4750531177034,
+          "power": 0.1726658391057403,
+          "to_hole": 1183,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            465.0
+          ],
+          "distance": 407,
+          "angle": -78.39000196629942,
+          "power": 0.11028633334993243,
+          "to_hole": 983,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 241,
+          "angle": -170.76895445127923,
+          "power": 0.0673454285476951,
+          "to_hole": 1381,
+          "id": 8
+        }
+      ],
+      "choice": 7,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "middle-left",
+        "point": [
+          544.0,
+          465.0
+        ],
+        "distance": 407,
+        "angle": -78.39000196629942,
+        "power": 0.11028633334993243,
+        "to_hole": 983,
+        "id": 7
+      },
+      "angle_degrees": -78.39,
+      "power": 0.1103,
+      "reasoning": "Exploring: This shot targets the middle-left region's unvisited area at (283, 431), which is 33% visited. It's a high-priority spot to expand coverage into the middle-left corner, a critical unvisited zone that could reveal hidden paths or obstacles. Rolling the ball here will significantly increase coverage and uncover new areas, aligning with the goal of exploring the level thoroughly before finishing.",
+      "fired": true,
+      "api_seconds": 17.58,
+      "ball_after": [
+        545.0,
+        467.5
+      ],
+      "miss_px": 2.7,
+      "coverage_before": 14.1,
+      "coverage_after": 15.5,
+      "coverage_gain": 1.4,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 11,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        545.0,
+        467.5
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 511,
+          "angle": 128.9184941599132,
+          "power": 0.13705322333354664,
+          "to_hole": 1395,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 377,
+          "angle": 148.39251857402292,
+          "power": 0.1025047622379982,
+          "to_hole": 1334,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            305.0
+          ],
+          "distance": 360,
+          "angle": -153.15073109821498,
+          "power": 0.09808043176085546,
+          "to_hole": 1297,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 487,
+          "angle": 125.25295441981207,
+          "power": 0.13084261889040194,
+          "to_hole": 1358,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            625.0
+          ],
+          "distance": 358,
+          "angle": 153.85995652255596,
+          "power": 0.09750846160274707,
+          "to_hole": 1325,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            224.0,
+            345.0
+          ],
+          "distance": 344,
+          "angle": -159.11345134138023,
+          "power": 0.09389014665234763,
+          "to_hole": 1296,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 480,
+          "angle": 131.91649007123087,
+          "power": 0.1292126658839119,
+          "to_hole": 1381,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 343,
+          "angle": 144.8930639492978,
+          "power": 0.09386570854901377,
+          "to_hole": 1295,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          224.0,
+          305.0
+        ],
+        "distance": 360,
+        "angle": -153.15073109821498,
+        "power": 0.09808043176085546,
+        "to_hole": 1297,
+        "id": 3
+      },
+      "angle_degrees": -153.15,
+      "power": 0.0981,
+      "reasoning": "Exploring: This shot targets the top-left region, which has 42% coverage but still has unvisited areas. Choosing an unvisited spot here (117, 282) will help map the top-left corner and potentially reveal hidden paths or obstacles, as it's a high-priority area for exploration given its proximity to the ball's current position and the level's remaining unvisited regions.",
+      "fired": true,
+      "api_seconds": 17.52,
+      "ball_after": [
+        224.4,
+        302.2
+      ],
+      "miss_px": 2.8,
+      "coverage_before": 15.5,
+      "coverage_after": 16.0,
+      "coverage_gain": 0.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 12,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        224.4,
+        302.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            544.0,
+            865.0
+          ],
+          "distance": 647,
+          "angle": 60.40733220934364,
+          "power": 0.17206465224517453,
+          "to_hole": 1104,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 483,
+          "angle": 48.61941028314228,
+          "power": 0.12998521258457751,
+          "to_hole": 1026,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            425.0
+          ],
+          "distance": 342,
+          "angle": 21.011954306218506,
+          "power": 0.09358385904497313,
+          "to_hole": 979,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            424.0,
+            865.0
+          ],
+          "distance": 597,
+          "angle": 70.47171703201737,
+          "power": 0.15920755027074796,
+          "to_hole": 1211,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            625.0
+          ],
+          "distance": 454,
+          "angle": 45.28204865521007,
+          "power": 0.12245402883094902,
+          "to_hole": 1014,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            385.0
+          ],
+          "distance": 330,
+          "angle": 14.517598195624439,
+          "power": 0.09042116028153702,
+          "to_hole": 977,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            384.0,
+            865.0
+          ],
+          "distance": 585,
+          "angle": 74.16689337994195,
+          "power": 0.15608500766356537,
+          "to_hole": 1248,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            464.0,
+            625.0
+          ],
+          "distance": 402,
+          "angle": 53.412063610130446,
+          "power": 0.10898249292268014,
+          "to_hole": 1091,
+          "id": 8
+        }
+      ],
+      "choice": 1,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "bottom-left",
+        "point": [
+          544.0,
+          865.0
+        ],
+        "distance": 647,
+        "angle": 60.40733220934364,
+        "power": 0.17206465224517453,
+        "to_hole": 1104,
+        "id": 1
+      },
+      "angle_degrees": 60.41,
+      "power": 0.1721,
+      "reasoning": "Exploring: The bottom-left region has 41% coverage, and this shot targets an unvisited spot (283, 801) which is adjacent to the already visited area. This will likely reveal new paths and uncover hidden obstacles or features in the lower-left corner, which is critical for expanding coverage before finishing.",
+      "fired": true,
+      "api_seconds": 17.4,
+      "ball_after": [
+        541.7,
+        864.2
+      ],
+      "miss_px": 2.4,
+      "coverage_before": 16.0,
+      "coverage_after": 16.5,
+      "coverage_gain": 0.5,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 13,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        541.7,
+        864.2
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            705.0
+          ],
+          "distance": 355,
+          "angle": -153.39421723114842,
+          "power": 0.09694892127700827,
+          "to_hole": 1344,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            505.0
+          ],
+          "distance": 480,
+          "angle": -131.49916933359262,
+          "power": 0.1289741232212962,
+          "to_hole": 1305,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            304.0,
+            225.0
+          ],
+          "distance": 682,
+          "angle": -110.40348122758957,
+          "power": 0.18098535147897143,
+          "to_hole": 1222,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            785.0
+          ],
+          "distance": 327,
+          "angle": -166.01156839966507,
+          "power": 0.08972690323243482,
+          "to_hole": 1367,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            545.0
+          ],
+          "distance": 450,
+          "angle": -134.87309349335732,
+          "power": 0.1214589458882025,
+          "to_hole": 1311,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            344.0,
+            225.0
+          ],
+          "distance": 669,
+          "angle": -107.19118504255731,
+          "power": 0.17767692686620373,
+          "to_hole": 1183,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            825.0
+          ],
+          "distance": 320,
+          "angle": -172.97509214260356,
+          "power": 0.08783508698345033,
+          "to_hole": 1381,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            384.0,
+            465.0
+          ],
+          "distance": 429,
+          "angle": -111.56365645982915,
+          "power": 0.11600460634048604,
+          "to_hole": 1142,
+          "id": 8
+        }
+      ],
+      "choice": 6,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          344.0,
+          225.0
+        ],
+        "distance": 669,
+        "angle": -107.19118504255731,
+        "power": 0.17767692686620373,
+        "to_hole": 1183,
+        "id": 6
+      },
+      "angle_degrees": -107.19,
+      "power": 0.1777,
+      "reasoning": "Finishing: The hole is not in a clear line, so I need to choose the shot that stops closest to the hole. Option 6 (179, 208) rolls 669 px and stops 1183 px from the hole, which is the closest among the given choices, allowing me to hole the ball and complete the level.",
+      "fired": true,
+      "api_seconds": 17.57,
+      "ball_after": [
+        345.2,
+        226.9
+      ],
+      "miss_px": 2.3,
+      "coverage_before": 16.5,
+      "coverage_after": 17.7,
+      "coverage_gain": 1.2,
+      "in_hole": false
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "shot": 14,
+      "budget": 14,
+      "backend": "local",
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "ball_before": [
+        345.2,
+        226.9
+      ],
+      "candidates": [
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            224.0,
+            865.0
+          ],
+          "distance": 649,
+          "angle": 100.75773320009313,
+          "power": 0.1726547803694536,
+          "to_hole": 1395,
+          "id": 1
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            544.0,
+            665.0
+          ],
+          "distance": 481,
+          "angle": 65.59375787652606,
+          "power": 0.12936411340842957,
+          "to_hole": 1026,
+          "id": 2
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            425.0
+          ],
+          "distance": 281,
+          "angle": 44.89754683924295,
+          "power": 0.07758432411589533,
+          "to_hole": 979,
+          "id": 3
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            264.0,
+            865.0
+          ],
+          "distance": 643,
+          "angle": 97.25506395345948,
+          "power": 0.17104671630945267,
+          "to_hole": 1358,
+          "id": 4
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            224.0,
+            665.0
+          ],
+          "distance": 455,
+          "angle": 105.46887739111922,
+          "power": 0.12253349320893525,
+          "to_hole": 1334,
+          "id": 5
+        },
+        {
+          "kind": "unvisited",
+          "region": "top-left",
+          "point": [
+            544.0,
+            385.0
+          ],
+          "distance": 254,
+          "angle": 38.49149267011037,
+          "power": 0.07066139775523306,
+          "to_hole": 977,
+          "id": 6
+        },
+        {
+          "kind": "unvisited",
+          "region": "bottom-left",
+          "point": [
+            424.0,
+            865.0
+          ],
+          "distance": 643,
+          "angle": 82.96223522038417,
+          "power": 0.17096822281666801,
+          "to_hole": 1211,
+          "id": 7
+        },
+        {
+          "kind": "unvisited",
+          "region": "middle-left",
+          "point": [
+            264.0,
+            665.0
+          ],
+          "distance": 446,
+          "angle": 100.50494235504421,
+          "power": 0.12021513819331853,
+          "to_hole": 1295,
+          "id": 8
+        }
+      ],
+      "choice": 3,
+      "chosen": {
+        "kind": "unvisited",
+        "region": "top-left",
+        "point": [
+          544.0,
+          425.0
+        ],
+        "distance": 281,
+        "angle": 44.89754683924295,
+        "power": 0.07758432411589533,
+        "to_hole": 979,
+        "id": 3
+      },
+      "angle_degrees": 44.9,
+      "power": 0.0776,
+      "reasoning": "Exploring: The top-left region (283, 394) is unvisited and strategically positioned to access the top-centre unvisited area (500, 329), which is critical for expanding coverage. This shot will likely reveal new paths and potential obstacles in the upper section, aiding thorough exploration before finishing.",
+      "fired": true,
+      "api_seconds": 17.44,
+      "ball_after": [
+        543.1,
+        422.3
+      ],
+      "miss_px": 2.8,
+      "coverage_before": 17.7,
+      "coverage_after": 18.4,
+      "coverage_gain": 0.7,
+      "in_hole": false
+    }
+  ]
+}

@@ -1,0 +1,587 @@
+[
+  {
+    "bug": "wall_gap",
+    "run": 1,
+    "seed": 12346,
+    "shots": 50,
+    "seconds": 954.9,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 28.0,
+      "level_02.tscn": 30.8,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 18.7
+    },
+    "coverage_overall": 24.0,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 49,
+    "api_avg_seconds": 17.45,
+    "explorer_log": "details/explorer_wall_gap_1.json",
+    "console_log": "logs/explorer_bug_eval_wall_gap_1.log"
+  },
+  {
+    "bug": "wall_gap",
+    "run": 2,
+    "seed": 12347,
+    "shots": 50,
+    "seconds": 951.6,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 38.3,
+      "level_02.tscn": 33.5,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 18.7
+    },
+    "coverage_overall": 27.2,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.39,
+    "explorer_log": "details/explorer_wall_gap_2.json",
+    "console_log": "logs/explorer_bug_eval_wall_gap_2.log"
+  },
+  {
+    "bug": "wall_gap",
+    "run": 3,
+    "seed": 12348,
+    "shots": 50,
+    "seconds": 947.9,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 28.0,
+      "level_02.tscn": 30.8,
+      "level_03.tscn": 15.9,
+      "level_04.tscn": 18.4
+    },
+    "coverage_overall": 22.8,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.33,
+    "explorer_log": "details/explorer_wall_gap_3.json",
+    "console_log": "logs/explorer_bug_eval_wall_gap_3.log"
+  },
+  {
+    "bug": "fast_wall_shot",
+    "run": 1,
+    "seed": 12346,
+    "shots": 50,
+    "seconds": 950.7,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 37.9,
+      "level_02.tscn": 30.8,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 19.9
+    },
+    "coverage_overall": 26.8,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.37,
+    "explorer_log": "details/explorer_fast_wall_shot_1.json",
+    "console_log": "logs/explorer_bug_eval_fast_wall_shot_1.log"
+  },
+  {
+    "bug": "fast_wall_shot",
+    "run": 2,
+    "seed": 12347,
+    "shots": 50,
+    "seconds": 947.6,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 38.3,
+      "level_02.tscn": 31.2,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 18.7
+    },
+    "coverage_overall": 26.7,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.3,
+    "explorer_log": "details/explorer_fast_wall_shot_2.json",
+    "console_log": "logs/explorer_bug_eval_fast_wall_shot_2.log"
+  },
+  {
+    "bug": "fast_wall_shot",
+    "run": 3,
+    "seed": 12348,
+    "shots": 50,
+    "seconds": 948.6,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": false,
+    "first_caught": null,
+    "violations": [],
+    "coverage": {
+      "level_01.tscn": 38.3,
+      "level_02.tscn": 31.6,
+      "level_03.tscn": 19.5,
+      "level_04.tscn": 18.4
+    },
+    "coverage_overall": 26.6,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.33,
+    "explorer_log": "details/explorer_fast_wall_shot_3.json",
+    "console_log": "logs/explorer_bug_eval_fast_wall_shot_3.log"
+  },
+  {
+    "bug": "hole_offset",
+    "run": 1,
+    "seed": 12346,
+    "shots": 50,
+    "seconds": 947.2,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": true,
+    "first_caught": {
+      "class": "caught",
+      "rule": "hole_mismatch",
+      "level": "level_01.tscn",
+      "tick": 14845,
+      "shots_into_run": 12,
+      "position": [
+        1520.9404296875,
+        553.2246704101562
+      ],
+      "explanation": "ball is marked in the hole but is 13.3 px from it (the game only scores within 6 px)"
+    },
+    "violations": [
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_01.tscn",
+        "tick": 14845,
+        "shots_into_run": 12,
+        "position": [
+          1520.9404296875,
+          553.2246704101562
+        ],
+        "explanation": "ball is marked in the hole but is 13.3 px from it (the game only scores within 6 px)"
+      },
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_02.tscn",
+        "tick": 13759,
+        "shots_into_run": 23,
+        "position": [
+          1520.69091796875,
+          547.294677734375
+        ],
+        "explanation": "ball is marked in the hole but is 7.3 px from it (the game only scores within 6 px)"
+      }
+    ],
+    "coverage": {
+      "level_01.tscn": 32.7,
+      "level_02.tscn": 29.8,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 18.9
+    },
+    "coverage_overall": 25.0,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 12,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 13,
+        "shots": 13,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.29,
+    "explorer_log": "details/explorer_hole_offset_1.json",
+    "console_log": "logs/explorer_bug_eval_hole_offset_1.log"
+  },
+  {
+    "bug": "hole_offset",
+    "run": 2,
+    "seed": 12347,
+    "shots": 50,
+    "seconds": 947.0,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": true,
+    "first_caught": {
+      "class": "caught",
+      "rule": "hole_mismatch",
+      "level": "level_01.tscn",
+      "tick": 14148,
+      "shots_into_run": 11,
+      "position": [
+        1518.950439453125,
+        546.7378540039062
+      ],
+      "explanation": "ball is marked in the hole but is 6.8 px from it (the game only scores within 6 px)"
+    },
+    "violations": [
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_01.tscn",
+        "tick": 14148,
+        "shots_into_run": 11,
+        "position": [
+          1518.950439453125,
+          546.7378540039062
+        ],
+        "explanation": "ball is marked in the hole but is 6.8 px from it (the game only scores within 6 px)"
+      },
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_02.tscn",
+        "tick": 12999,
+        "shots_into_run": 22,
+        "position": [
+          1520.49658203125,
+          552.885009765625
+        ],
+        "explanation": "ball is marked in the hole but is 12.9 px from it (the game only scores within 6 px)"
+      }
+    ],
+    "coverage": {
+      "level_01.tscn": 38.3,
+      "level_02.tscn": 31.6,
+      "level_03.tscn": 20.0,
+      "level_04.tscn": 18.7
+    },
+    "coverage_overall": 26.8,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.29,
+    "explorer_log": "details/explorer_hole_offset_2.json",
+    "console_log": "logs/explorer_bug_eval_hole_offset_2.log"
+  },
+  {
+    "bug": "hole_offset",
+    "run": 3,
+    "seed": 12348,
+    "shots": 50,
+    "seconds": 947.7,
+    "server_version": "0.40.3",
+    "error": null,
+    "caught": true,
+    "first_caught": {
+      "class": "caught",
+      "rule": "hole_mismatch",
+      "level": "level_01.tscn",
+      "tick": 14156,
+      "shots_into_run": 11,
+      "position": [
+        1518.950439453125,
+        546.7378540039062
+      ],
+      "explanation": "ball is marked in the hole but is 6.8 px from it (the game only scores within 6 px)"
+    },
+    "violations": [
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_01.tscn",
+        "tick": 14156,
+        "shots_into_run": 11,
+        "position": [
+          1518.950439453125,
+          546.7378540039062
+        ],
+        "explanation": "ball is marked in the hole but is 6.8 px from it (the game only scores within 6 px)"
+      },
+      {
+        "class": "caught",
+        "rule": "hole_mismatch",
+        "level": "level_02.tscn",
+        "tick": 12707,
+        "shots_into_run": 22,
+        "position": [
+          1518.858642578125,
+          553.5643310546875
+        ],
+        "explanation": "ball is marked in the hole but is 13.6 px from it (the game only scores within 6 px)"
+      }
+    ],
+    "coverage": {
+      "level_01.tscn": 38.3,
+      "level_02.tscn": 31.8,
+      "level_03.tscn": 19.5,
+      "level_04.tscn": 18.4
+    },
+    "coverage_overall": 26.6,
+    "visits": [
+      {
+        "level": "level_01",
+        "label": "1 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_02",
+        "label": "2 of 4",
+        "budget": 13,
+        "shots": 11,
+        "ended": "holed"
+      },
+      {
+        "level": "level_03",
+        "label": "3 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      },
+      {
+        "level": "level_04",
+        "label": "4 of 4",
+        "budget": 14,
+        "shots": 14,
+        "ended": "budget used"
+      }
+    ],
+    "stopped_within_60px": 50,
+    "api_avg_seconds": 17.31,
+    "explorer_log": "details/explorer_hole_offset_3.json",
+    "console_log": "logs/explorer_bug_eval_hole_offset_3.log"
+  }
+]
