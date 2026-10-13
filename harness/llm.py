@@ -6,9 +6,13 @@
 
 Backends (no automatic switching; pick one with --llm):
 - local (default): Ollama at $OLLAMA_URL (default http://localhost:11434), model
-  $OLLAMA_MODEL (default qwen3-vl:4b). JSON mode with thinking off; Ollama 0.32 then
-  returns the answer in message.thinking instead of message.content, so whichever
-  holds it is read. The model is loaded once at start and kept loaded (keep_alive),
+  $OLLAMA_MODEL (default qwen3-vl:4b). JSON mode with thinking off. Ollama treats
+  qwen3-vl:4b as a thinking model and since 0.40 ignores think=false: the model then
+  thinks for ~2,600 tokens, fills the 4,096-token context and never answers. So the
+  request ends with an assistant message holding an empty thinking block
+  ("<think>\n\n</think>\n\n"), which the model continues straight into the JSON
+  answer (~55 tokens). The answer is read from message.content, or message.thinking
+  where Ollama 0.32 put it. The model is loaded once at start and kept loaded (keep_alive),
   because the first call after loading takes ~90 s. After that, a call with a new
   screenshot takes ~14 s on a GTX 1660 SUPER (~12.7 s encoding the image, ~1.5 s
   answering); Ollama caches image encodings, so resending the same image takes ~2 s.
@@ -52,6 +56,9 @@ DEFAULT_MODEL = "gemini-3.8-flash"  # Gemini; gemini-2.5-flash is closed to new 
 DEFAULT_OLLAMA_MODEL = "qwen3-vl:4b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 OLLAMA_KEEP_ALIVE = "30m"
+# Continued by the model so it answers without thinking (think=false is ignored for
+# qwen3-vl:4b since Ollama 0.40).
+OLLAMA_NO_THINK_PREFILL = {"role": "assistant", "content": "<think>\n\n</think>\n\n"}
 TRANSIENT = {429, 500, 503}
 
 SHOT_SCHEMA = {
@@ -229,7 +236,8 @@ class OllamaShooter(Shooter):
     def _generate(self, png: bytes, prompt: str) -> str:
         body = {"model": self.model, "stream": False, "format": "json", "think": False,
                 "keep_alive": OLLAMA_KEEP_ALIVE, "options": {"temperature": self.temperature},
-                "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(png).decode()]}]}
+                "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(png).decode()]},
+                             OLLAMA_NO_THINK_PREFILL]}
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
             try:
