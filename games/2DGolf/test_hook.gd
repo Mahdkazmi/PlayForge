@@ -240,7 +240,7 @@ func _handle(cmd: Dictionary) -> void:
 			_reply_state({"ok": true})
 		"clear_paths":
 			# For each point: how far (0..1) the ball can travel in a straight line toward it
-			# before touching a wall or obstacle (1.0 = clear). Read-only; the game does not advance.
+			# before touching a wall, an obstacle or a push zone (1.0 = clear). Read-only.
 			if !is_instance_valid(_ball):
 				_send({"ok": false, "error": "no ball: call reset first"})
 				return
@@ -258,15 +258,28 @@ func _handle(cmd: Dictionary) -> void:
 		var other:
 			_send({"ok": false, "error": "unknown command: " + str(other)})
 
+# Push zones (gravity areas other than the hole) count as blocked: a straight roll through
+# one does not end where planned. If the ball is already inside a zone they are ignored,
+# or every direction would be blocked.
 func _clear_paths(points: Array) -> Array:
 	var shape := CircleShape2D.new()
 	shape.radius = (_ball.get_node("CollisionShape2D").shape as CircleShape2D).radius
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, _ball.global_position)
-	query.collide_with_areas = false
 	query.collide_with_bodies = true
-	query.exclude = [_ball.get_rid()]
+	var exclude: Array[RID] = [_ball.get_rid()]
+	var in_zone := false
+	var has_zone := false
+	for node in get_tree().current_scene.find_children("*", "Area2D", true, false):
+		var area := node as Area2D
+		if area.gravity_space_override == Area2D.SPACE_OVERRIDE_DISABLED || area.name == "Goal":
+			exclude.append(area.get_rid())  # the hole's pull and plain areas do not block
+		else:
+			has_zone = true
+			if area.overlaps_body(_ball): in_zone = true
+	query.collide_with_areas = has_zone && !in_zone
+	query.exclude = exclude
 	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
 	var out: Array = []
 	for pt in points:

@@ -19,10 +19,13 @@ Not modelled: push zones and the hole's pull; bounces (candidates only use clear
 straight paths).
 
 Candidates. Unvisited coverage cells whose centre the ball can reach in a straight
-line without touching a wall or obstacle (GolfEnv.clear_paths, using the level's real
-collision shapes), spread over the least-covered regions, farthest first (a longer
-roll covers more cells on the way). Plus a "go for the hole" candidate when the hole
-is in a clear straight line.
+line without touching a wall, an obstacle or a push zone (GolfEnv.clear_paths, using
+the level's real collision shapes), spread over the least-covered regions, farthest
+first (a longer roll covers more cells on the way). Excluded: paths that pass within
+HOLE_CLEARANCE of the hole (the hole's pull and strong damping can capture a passing
+ball and end the level early), and spots that already failed on this level (the
+caller passes them in). Plus a "go for the hole" candidate when the hole is in a clear
+straight line and has not failed.
 """
 
 import math
@@ -32,6 +35,8 @@ from coverage import REGION_NAMES
 MIN_DISTANCE = 60.0     # px: shorter shots barely explore
 BRAKING = 1.0           # px/s^2, from Ball._integrate_forces: 1/hz px/s per tick at low speed
 HOLE_OVERSHOOT = 10.0   # px: aim slightly past the hole so the ball does not stop short
+HOLE_CLEARANCE = 40.0   # px: other paths must pass at least this far from the hole centre
+                        # (its pull area reaches 7.5 + 10 px = 17.5 px from the centre)
 
 
 def distance_for_power(power: float, info: dict) -> float:
@@ -65,22 +70,36 @@ def angle_to(ball, point) -> float:
     return math.degrees(math.atan2(point[1] - ball[1], point[0] - ball[0]))
 
 
+def segment_distance(p, a, b) -> float:
+    """Distance from point p to the segment a-b."""
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    dx, dy = bx - ax, by - ay
+    if dx == dy == 0:
+        return math.dist(p, a)
+    t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy)))
+    return math.dist(p, (ax + t * dx, ay + t * dy))
+
+
 def region_of(level: dict, i: int, j: int) -> str:
     g = level["grid"]
     return REGION_NAMES[min(2, j * 3 // g["rows"])][min(2, i * 3 // g["cols"])]
 
 
-def candidates(env, coverage, ball, max_n: int = 8) -> list[dict]:
-    """Up to max_n destinations for the next shot, each with the angle and power to stop there."""
+def candidates(env, coverage, ball, max_n: int = 8, failed=()) -> list[dict]:
+    """Up to max_n destinations for the next shot, each with the angle and power to stop there.
+    failed: game-pixel points chosen earlier on this level where the ball did not stop."""
     info = env.level_info
     level = coverage.levels[info["level"]]
     g = level["grid"]
     centre = lambda i, j: (g["origin"][0] + (i + .5) * g["cell"], g["origin"][1] + (j + .5) * g["cell"])
     reach = travel_per_power(info)
+    hole = tuple(info["hole"])
+    was_failed = lambda p: any(math.dist(p, f) < g["cell"] / 2 for f in failed)
 
     def cells(pool):
         pts = [(c, centre(*c)) for c in pool]
-        return [(c, p) for c, p in pts if MIN_DISTANCE <= math.dist(ball, p) <= reach]
+        return [(c, p) for c, p in pts if MIN_DISTANCE <= math.dist(ball, p) <= reach
+                and segment_distance(hole, ball, p) >= HOLE_CLEARANCE and not was_failed(p)]
 
     pool = cells(level["reachable"] - level["visited"])
     kind = "unvisited"
@@ -94,8 +113,7 @@ def candidates(env, coverage, ball, max_n: int = 8) -> list[dict]:
             fractions = env.clear_paths([p for _, p in pool])
             pool = [(c, p) for (c, p), f in zip(pool, fractions) if f >= 0.999]
 
-    hole = tuple(info["hole"])
-    hole_clear = env.clear_paths([hole])[0] >= 0.999
+    hole_clear = not was_failed(hole) and env.clear_paths([hole])[0] >= 0.999
     slots = max_n - (1 if hole_clear else 0)
 
     by_region: dict[str, list] = {}
