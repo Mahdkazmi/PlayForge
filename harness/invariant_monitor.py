@@ -21,8 +21,13 @@ invalid_state
 
 impossible_speed
     Between two ticks the ball's speed may only grow by:
-      - damping: the ball uses linear_damp 0.3 in REPLACE mode, so every tick its
-        velocity is multiplied by (1 - 0.3/120) whatever area it is in;
+      - damping: the ball's damping mode is COMBINE at runtime (its scene file
+        suggests REPLACE, but Godot 4.7 reports COMBINE), so its linear_damp 0.3
+        adds to the project default 0.1: effective damping 0.4 (measured 0.408),
+        and every tick the velocity is multiplied by (1 - 0.4/120). The rule uses
+        the ball's own 0.3, i.e. (1 - 0.3/120): it allows slightly more speed than
+        the ball can really keep (about 0.08% per tick), a deliberately lenient
+        bound that the tolerances below were measured with;
       - area gravity: at most the sum of all gravity areas in the level (hole
         350 px/s^2, plus 250 per push zone in levels 3-4), i.e. g/120 per tick;
       - a shot: the game reports each shot's nominal impulse vector (requested
@@ -54,11 +59,14 @@ out_of_bounds
 
 never_rests
     The ball stays awake too long since the last shot (or since it last woke up).
-    With damping 0.3/s its speed decays as v0 * e^(-0.3 t), and Godot puts it to
-    sleep once it stays under 2 px/s for 0.5 s, so from peak speed v the legit
-    time is ln(v / 2) / 0.3 + 0.5 s (about 22.7 s from a full 1578 px/s shot).
-    Allowed: 1.5x that plus 2 s, for push zones and bounces. The peak is the
-    highest speed since the last shot, so speed gained in push zones is included.
+    With the effective damping of 0.4/s (see impossible_speed) its speed decays as
+    v0 * e^(-0.4 t), and Godot puts it to sleep once it stays under 2 px/s for
+    0.5 s. The rule computes the legit time with the ball's own 0.3 instead,
+    ln(v / 2) / 0.3 + 0.5 s (about 22.7 s from a full 1578 px/s shot, where 0.4
+    would give about 17.2 s), so it allows roughly a third more time than damping
+    needs: a deliberately lenient bound. Allowed: 1.5x that plus 2 s, for push
+    zones and bounces. The peak is the highest speed since the last shot, so speed
+    gained in push zones is included.
 
 hole_mismatch
     The ball is marked in the hole (frozen by Ball.score()) but its centre is
