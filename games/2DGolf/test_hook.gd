@@ -47,9 +47,11 @@ var _pending: Dictionary = {} # command waiting for ticks to pass
 var _wait_start_tick: int = 0
 var _last_shot_tick: int = -100 # tick on which the last controller shot was fired
 var _shot_meta: Dictionary = {} # extra fields from the controller to store with the next recorded shot
+var _hit_speed: float = 0.0 # fastest wall/obstacle contact since the last row (0 = none)
+var _hit_pos: Vector2 = Vector2.ZERO # ball centre at that contact
 # Per-tick rows for the controller (one per physics tick, sent with each reply).
 const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired",
-	"shot_power", "shot_ix", "shot_iy", "shot_v0x", "shot_v0y"]
+	"shot_power", "shot_ix", "shot_iy", "shot_v0x", "shot_v0y", "hit_speed", "hit_x", "hit_y"]
 var _samples: Array = []
 
 func _ready() -> void:
@@ -93,15 +95,25 @@ func _on_scene_loaded(scene: Node) -> void:
 	_shot_v0 = null
 	_samples = []
 	_last_shot_tick = -100
+	_hit_speed = 0.0
 	_ball = scene.get_node_or_null("Ball") if scene else null
 	if !(_ball is Ball):
 		_ball = null
 		trace = {}
 		return
 	_ball.shot_fired.connect(_on_shot_fired)
+	_ball.body_entered.connect(_on_ball_contact)
 	if recording:
 		trace = {"seed": Game.rng_seed, "level": scene.scene_file_path, "shots": []}
+		if !Game.bugs.is_empty(): trace["bugs"] = Array(Game.bugs) # replay must run with the same bugs
 		_save_trace()
+
+# The ball touched a wall or obstacle (a new contact). Kept for the next per-tick row.
+func _on_ball_contact(_body: Node) -> void:
+	var speed: float = _ball.linear_velocity.length()
+	if speed >= _hit_speed:
+		_hit_speed = speed
+		_hit_pos = _ball.global_position
 
 func _on_shot_fired(angle_degrees: float, power: float) -> void:
 	_shots_fired += 1
@@ -240,11 +252,12 @@ func _handle(cmd: Dictionary) -> void:
 			_reply_state({"ok": true})
 		"clear_paths":
 			# For each point: how far (0..1) the ball can travel in a straight line toward it
-			# before touching a wall, an obstacle or a push zone (1.0 = clear). Read-only.
+			# before touching a wall, an obstacle or (unless "zones": false) a push zone
+			# (1.0 = clear). Read-only.
 			if !is_instance_valid(_ball):
 				_send({"ok": false, "error": "no ball: call reset first"})
 				return
-			_send({"ok": true, "fractions": _clear_paths(cmd.get("points", []))})
+			_send({"ok": true, "fractions": _clear_paths(cmd.get("points", []), bool(cmd.get("zones", true)))})
 		"screenshot":
 			if DisplayServer.get_name() == "headless":
 				_send({"ok": false, "error": "screenshots need rendering: start the env with render=True"})
@@ -261,7 +274,7 @@ func _handle(cmd: Dictionary) -> void:
 # Push zones (gravity areas other than the hole) count as blocked: a straight roll through
 # one does not end where planned. If the ball is already inside a zone they are ignored,
 # or every direction would be blocked.
-func _clear_paths(points: Array) -> Array:
+func _clear_paths(points: Array, zones: bool = true) -> Array:
 	var shape := CircleShape2D.new()
 	shape.radius = (_ball.get_node("CollisionShape2D").shape as CircleShape2D).radius
 	var query := PhysicsShapeQueryParameters2D.new()
@@ -278,7 +291,7 @@ func _clear_paths(points: Array) -> Array:
 		else:
 			has_zone = true
 			if area.overlaps_body(_ball): in_zone = true
-	query.collide_with_areas = has_zone && !in_zone
+	query.collide_with_areas = zones && has_zone && !in_zone
 	query.exclude = exclude
 	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
 	var out: Array = []
@@ -316,13 +329,17 @@ func _reply_state(reply: Dictionary) -> void:
 # shot_v0x, shot_v0y: for a controller shot, the ball's real velocity at the moment it
 # was fired. A physics step runs between the previous row and the shot, so this can
 # differ from the previous row (e.g. after a bounce). null if not known.
+# hit_speed, hit_x, hit_y: the fastest new wall/obstacle contact since the previous row
+# (ball speed and centre at that moment); hit_speed 0 if there was none.
 func _sample() -> Array:
 	var v0: Variant = _shot_v0
 	var row: Array = [tick, _num(_ball.global_position.x), _num(_ball.global_position.y),
 		_num(_ball.linear_velocity.x), _num(_ball.linear_velocity.y), int(_ball.sleeping), int(_ball.freeze),
 		Game.shot_count, _level_shots, _shot_power_since_sample,
 		_shot_impulse_since_sample.x, _shot_impulse_since_sample.y,
-		_num(v0.x) if v0 != null else null, _num(v0.y) if v0 != null else null]
+		_num(v0.x) if v0 != null else null, _num(v0.y) if v0 != null else null,
+		_hit_speed, _hit_pos.x, _hit_pos.y]
+	_hit_speed = 0.0
 	_shot_power_since_sample = 0.0
 	_shot_impulse_since_sample = Vector2.ZERO
 	_shot_v0 = null
@@ -369,7 +386,81 @@ func _level_info(cell: int = 40) -> Dictionary:
 			if _ball.linear_damp_mode == RigidBody2D.DAMP_MODE_COMBINE else 0.0),
 		"bugs": Array(Game.bugs),
 		"coverage_grid": _coverage_grid(bounds, cell),
+		"walls": _wall_geometry(bounds, radius),
 	}
+
+# Wall geometry for agents that aim at walls: every static collision shape's edges, split
+# into pieces of about piece_len px, keeping only faces the ball can touch (points 1.5 px
+# and one ball radius off the face are inside the course and not inside any shape), each
+# with the normal pointing to the open side; plus reachable corners (shape vertices and
+# the course's four inner corners). "kind" is "border" for the four long border walls.
+func _wall_geometry(bounds: Dictionary, radius: float, piece_len: float = 100.0) -> Dictionary:
+	var scene := get_tree().current_scene
+	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
+	var pq := PhysicsPointQueryParameters2D.new()
+	pq.collide_with_areas = false
+	pq.collide_with_bodies = true
+	pq.exclude = [_ball.get_rid()]
+	var is_open := func(pt: Vector2) -> bool:
+		if pt.x <= bounds.left || pt.x >= bounds.right || pt.y <= bounds.top || pt.y >= bounds.bottom:
+			return false
+		pq.position = pt
+		return space.intersect_point(pq, 1).is_empty()
+	var segments: Array = []
+	var corners: Array = []
+	var shape_id := 0
+	for node in scene.find_children("*", "CollisionShape2D", true, false):
+		var cs := node as CollisionShape2D
+		if !(cs.get_parent() is StaticBody2D) || cs.disabled || cs.shape == null:
+			continue
+		var local: PackedVector2Array = []
+		var closed := true
+		var kind := "obstacle"
+		if cs.shape is RectangleShape2D:
+			var r: Rect2 = (cs.shape as RectangleShape2D).get_rect()
+			local = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+			if maxf(r.size.x, r.size.y) >= 1000: kind = "border"
+		elif cs.shape is ConvexPolygonShape2D:
+			local = (cs.shape as ConvexPolygonShape2D).points
+		elif cs.shape is SegmentShape2D:
+			local = [(cs.shape as SegmentShape2D).a, (cs.shape as SegmentShape2D).b]
+			closed = false
+		else:
+			continue
+		var pts: PackedVector2Array = []
+		for v in local: pts.append(cs.global_transform * v)
+		var centroid := Vector2.ZERO
+		for v in pts: centroid += v / pts.size()
+		var n := pts.size()
+		for e in (n if closed else 1):
+			var a: Vector2 = pts[e]
+			var b: Vector2 = pts[(e + 1) % n]
+			var length := a.distance_to(b)
+			if length < 1.0: continue
+			var dir := (b - a) / length
+			var pieces := maxi(1, roundi(length / piece_len))
+			for k in pieces:
+				var pa := a.lerp(b, float(k) / pieces)
+				var pb := a.lerp(b, float(k + 1) / pieces)
+				var mid := (pa + pb) / 2.0
+				for side in [1.0, -1.0]:
+					var normal: Vector2 = Vector2(-dir.y, dir.x) * side
+					if is_open.call(mid + normal * 1.5) && is_open.call(mid + normal * (radius + 2.0)):
+						segments.append({"id": segments.size(), "shape": shape_id, "kind": kind,
+							"a": [pa.x, pa.y], "b": [pb.x, pb.y], "mid": [mid.x, mid.y], "normal": [normal.x, normal.y]})
+		for v in pts:
+			var out := (v - centroid).normalized() if closed else Vector2.ZERO
+			if closed && is_open.call(v + out * 1.5) && is_open.call(v + out * (radius + 2.0)):
+				corners.append({"id": corners.size(), "shape": shape_id, "kind": kind, "point": [v.x, v.y],
+					"normal": [out.x, out.y]})
+		shape_id += 1
+	for c in [Vector2(bounds.left, bounds.top), Vector2(bounds.right, bounds.top),
+			Vector2(bounds.right, bounds.bottom), Vector2(bounds.left, bounds.bottom)]:
+		var inward: Vector2 = (Vector2(960, 540) - c).normalized()
+		if is_open.call(c + inward * (radius + 2.0) * 1.5):
+			corners.append({"id": corners.size(), "shape": -1, "kind": "course corner", "point": [c.x, c.y],
+				"normal": [inward.x, inward.y]})
+	return {"piece_length": piece_len, "segments": segments, "corners": corners}
 
 # A grid of cell x cell squares over the course, for coverage tracking. A cell is
 # blocked if its centre is inside a static obstacle (the ball can never be there).

@@ -14,7 +14,8 @@ import json
 import time
 from statistics import mean
 
-from agents.explorer import LEVELS, run_explorer
+from agents.common import LEVELS
+from agents.explorer import run_explorer
 from coverage import Coverage
 from golf_env import OUT, GolfEnv
 from invariant_monitor import InvariantMonitor

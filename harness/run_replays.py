@@ -25,6 +25,9 @@ def replay_once(godot: str, trace: Path, out_file: Path) -> dict:
         "--path", str(GAME), "--script", str(HARNESS / "replay.gd"),
         "--", str(trace.resolve()), f"--out={out_file}",
     ]
+    bugs = json.loads(trace.read_text()).get("bugs")
+    if bugs:  # the trace was recorded with planted bugs on: replay with the same ones
+        cmd.append("--bug=" + ",".join(bugs))
     if out_file.exists():
         out_file.unlink()
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)

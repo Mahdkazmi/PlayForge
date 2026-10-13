@@ -29,7 +29,6 @@ the reasoning, to the console and harness/out/explorer_<time>.json.
 """
 
 import argparse
-import json
 import math
 import sys
 import time
@@ -38,12 +37,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # harness/
 
 import shot_planner  # noqa: E402
+from agents.common import run_levels, save_run_log  # noqa: E402
 from coverage import Coverage  # noqa: E402
 from golf_env import OUT, GolfEnv  # noqa: E402
 from invariant_monitor import InvariantMonitor  # noqa: E402
 from llm import DEFAULT_LLM, LLM_CHOICES, ShotError, make_shooter  # noqa: E402
 
-LEVELS = ["level_01", "level_02", "level_03", "level_04"]
 FINISH_COVERAGE = 50.0  # % of the level after which the agent should go for the hole
 FINISH_SHOTS_LEFT = 3   # ... or when this few shots are left for the level
 HISTORY = 3             # recent shots on this level shown in the prompt
@@ -114,36 +113,32 @@ def finish_rule(cov: float, left: int, has_hole: bool) -> str:
 
 def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage | None = None,
                  bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM) -> dict:
-    """Play up to total_shots across the levels. Returns a result dict with the shot log.
-
-    First pass: each level in order gets ceil(shots left / levels left). Then any leftover
-    shots go to the least-covered level (all of them; if it ends early, the rest go to the
-    next least-covered one), until the shots run out or no level has a shot left to try."""
+    """Play up to total_shots across the levels (scheduled by agents.common.run_levels:
+    leftover shots go to the least-covered level). Returns a result dict with the shot log."""
     coverage = coverage or Coverage()
     shooter = make_shooter(llm, temperature=0.0, timeout_s=60, log=log)
     frame = shooter.frame
-    shots_log, visits = [], []
+    shots_log: list[dict] = []
     failed: dict[str, list] = {}   # level -> chosen spots where the ball did not stop (dropped)
-    exhausted: set[str] = set()    # levels where no candidate shot was left
-    state = {"shots_left": total_shots, "stopped": None}
+    visit_no = [0]
     t_start = time.perf_counter()
     log(f"Explorer: backend {shooter.backend}, model {shooter.model}, server {shooter.server_version}, "
         f"{total_shots} shots, seed {seed}")
 
-    def play_level(env, level: str, budget: int, label: str, levels_after: int) -> int:
-        """One visit to a level; returns the number of shots used."""
-        obs = env.reset(seed=seed, level=level, trace_path=OUT / "env_traces" / f"explorer_{level}_{len(visits) + 1}.json")
+    def play_level(env, level: str, budget: int, label: str, levels_after: int) -> dict:
+        """One visit to a level (see agents.common.run_levels)."""
+        visit_no[0] += 1
+        obs = env.reset(seed=seed, level=level, trace_path=OUT / "env_traces" / f"explorer_{level}_{visit_no[0]}.json")
         name, info = env.level_info["level"], env.level_info
         hole = tuple(info["hole"])
-        visit = {"level": level, "label": label, "budget": budget, "shots": 0, "ended": "budget used"}
-        visits.append(visit)
+        visit = {"ended": "budget used", "exhausted": False, "stop": None}
         level_shots: list[dict] = []
         used = 0
         while used < budget:
             ball = tuple(obs["ball_position"])
             cands = shot_planner.candidates(env, coverage, ball, failed=failed.get(level, []))
             if not cands:
-                exhausted.add(level)
+                visit["exhausted"] = True
                 visit["ended"] = "no candidate left"
                 log(f"[{level}] no clear, untried candidate from ({ball[0]:.0f}, {ball[1]:.0f}): leaving the level")
                 break
@@ -152,7 +147,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
                 frame=frame.describe(), level_no=label, ball=frame.pt(*ball), hole=frame.pt(*hole),
                 hole_dist=math.dist(ball, hole), coverage=coverage.summary(name, pt=frame.pt),
                 history=history_text(level_shots[-HISTORY:], frame), candidates=candidate_lines(cands, frame),
-                level_shots_left=budget - used, budget=budget, total_left=state["shots_left"] - used,
+                level_shots_left=budget - used, budget=budget, total_left=total_shots - len(shots_log),
                 levels_after=levels_after,
                 finish_rule=finish_rule(cov_before, budget - used, any(c["kind"] == "hole" for c in cands)))
             png = env.screenshot()
@@ -160,7 +155,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
             try:
                 pick = shooter.pick(png, prompt, len(cands))
             except ShotError as e:
-                state["stopped"] = str(e)
+                visit["stop"] = str(e)
                 visit["ended"] = "model failed"
                 log(f"STOPPED on {level} after {len(shots_log)} shots: {e}")
                 break
@@ -177,7 +172,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
             if miss > NEAR_PX and not obs["in_hole"]:
                 failed.setdefault(level, []).append(tuple(c["point"]))  # do not offer this spot again
             cov_after = coverage.percent(name)
-            entry = {"level": level, "visit": len(visits), "shot": used, "budget": budget, "backend": shooter.backend,
+            entry = {"level": level, "visit": visit_no[0], "shot": used, "budget": budget, "backend": shooter.backend,
                      "model": shooter.model, "server_version": shooter.server_version,
                      "ball_before": [round(v, 1) for v in ball], "candidates": cands, "choice": pick["choice"],
                      "chosen": c, "angle_degrees": round(c["angle"], 2), "power": round(c["power"], 4),
@@ -195,43 +190,26 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
             if obs["in_hole"]:
                 visit["ended"] = "holed"
                 break
-        visit["shots"] = used
-        return used
+        visit["used"] = used
+        return visit
 
+    cell_cov = lambda lv: coverage.percent(f"{lv}.tscn") if f"{lv}.tscn" in coverage.levels else 0.0
     with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor, observers=[coverage]) as env:
-        for li, level in enumerate(LEVELS):
-            if state["shots_left"] <= 0 or state["stopped"]:
-                break
-            budget = math.ceil(state["shots_left"] / (len(LEVELS) - li))
-            state["shots_left"] -= play_level(env, level, budget, f"{li + 1} of {len(LEVELS)}", len(LEVELS) - li - 1)
-        while state["shots_left"] > 0 and not state["stopped"]:
-            open_levels = [lv for lv in LEVELS if lv not in exhausted]
-            if not open_levels:
-                log(f"{state['shots_left']} shots left, but no level has an untried candidate")
-                break
-            level = min(open_levels, key=lambda lv: coverage.percent(f"{lv}.tscn") if f"{lv}.tscn" in coverage.levels else 0)
-            log(f"{state['shots_left']} shots left: revisiting the least-covered level, {level}")
-            used = play_level(env, level, state["shots_left"], "revisit, least covered", 0)
-            if used == 0:
-                exhausted.add(level)
-            state["shots_left"] -= used
+        sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after),
+                           cell_cov, log)
 
     elapsed = time.perf_counter() - t_start
     near = sum(s["miss_px"] <= NEAR_PX for s in shots_log)
     result = {"agent": "explorer", "backend": shooter.backend, "model": shooter.model,
               "server_version": shooter.server_version, "coordinate_frame": frame.name,
               "aiming": "pick a candidate; code computes angle and power", "seed": seed, "bugs": list(bugs),
-              "shots": len(shots_log), "planned_shots": total_shots, "stopped_early": state["stopped"],
-              "levels_reached": list(dict.fromkeys(v["level"] for v in visits)), "visits": visits,
+              "shots": len(shots_log), "planned_shots": total_shots, "stopped_early": sched["stopped"],
+              "levels_reached": list(dict.fromkeys(v["level"] for v in sched["visits"])), "visits": sched["visits"],
               "seconds": round(elapsed, 1), "api_calls": len(shooter.call_seconds),
               "api_seconds": [round(s, 2) for s in shooter.call_seconds], "retry_waits": shooter.retry_waits,
               "stopped_within_60px": near,
               "coverage": {n: round(coverage.percent(n), 1) for n in coverage.levels}, "shot_log": shots_log}
-    OUT.mkdir(exist_ok=True)
-    path = OUT / f"explorer_{time.strftime('%Y%m%d_%H%M%S')}.json"
-    path.write_text(json.dumps(result, indent=2))
-    log(f"Explorer log saved: {path}")
-    result["log_path"] = str(path)
+    result["log_path"] = save_run_log(result, "explorer", log)
     return result
 
 
