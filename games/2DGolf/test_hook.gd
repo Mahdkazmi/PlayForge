@@ -238,6 +238,13 @@ func _handle(cmd: Dictionary) -> void:
 			else: _pending = cmd
 		"state":
 			_reply_state({"ok": true})
+		"clear_paths":
+			# For each point: how far (0..1) the ball can travel in a straight line toward it
+			# before touching a wall or obstacle (1.0 = clear). Read-only; the game does not advance.
+			if !is_instance_valid(_ball):
+				_send({"ok": false, "error": "no ball: call reset first"})
+				return
+			_send({"ok": true, "fractions": _clear_paths(cmd.get("points", []))})
 		"screenshot":
 			if DisplayServer.get_name() == "headless":
 				_send({"ok": false, "error": "screenshots need rendering: start the env with render=True"})
@@ -250,6 +257,23 @@ func _handle(cmd: Dictionary) -> void:
 			get_tree().quit()
 		var other:
 			_send({"ok": false, "error": "unknown command: " + str(other)})
+
+func _clear_paths(points: Array) -> Array:
+	var shape := CircleShape2D.new()
+	shape.radius = (_ball.get_node("CollisionShape2D").shape as CircleShape2D).radius
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, _ball.global_position)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	query.exclude = [_ball.get_rid()]
+	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
+	var out: Array = []
+	for pt in points:
+		query.motion = Vector2(float(pt[0]), float(pt[1])) - _ball.global_position
+		var r: PackedFloat32Array = space.cast_motion(query)
+		out.append(r[0] if r.size() > 0 else 1.0)
+	return out
 
 func _pending_done() -> bool:
 	if _pending.cmd == "reset":
@@ -325,6 +349,11 @@ func _level_info(cell: int = 40) -> Dictionary:
 		"time_before_sleep": ProjectSettings.get_setting("physics/2d/time_before_sleep"),
 		"max_distance_to_score": Game.max_distance_to_score,
 		"reset_velocity_on_shot": Game.reset_velocity_on_shot,
+		# The ball's damping mode is COMBINE at runtime, so the project default adds to it.
+		"linear_damp_mode": "combine" if _ball.linear_damp_mode == RigidBody2D.DAMP_MODE_COMBINE else "replace",
+		"default_linear_damp": ProjectSettings.get_setting("physics/2d/default_linear_damp"),
+		"effective_linear_damp": _ball.linear_damp + (ProjectSettings.get_setting("physics/2d/default_linear_damp")
+			if _ball.linear_damp_mode == RigidBody2D.DAMP_MODE_COMBINE else 0.0),
 		"bugs": Array(Game.bugs),
 		"coverage_grid": _coverage_grid(bounds, cell),
 	}

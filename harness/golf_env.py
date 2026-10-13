@@ -174,6 +174,12 @@ class GolfEnv:
             self.last_info["ticks"] = waited + n
         return reply["snapshot"], reply["hash"]
 
+    def clear_paths(self, points: list) -> list[float]:
+        """For each game-pixel point, how far (0..1) the ball could roll straight toward it
+        before touching a wall or obstacle (1.0 = clear). Uses the level's real collision
+        shapes and the ball's radius; does not advance the game. Push zones are ignored."""
+        return self._call({"cmd": "clear_paths", "points": [[float(x), float(y)] for x, y in points]})["fractions"]
+
     def state(self) -> tuple[dict, str]:
         """Current (snapshot, state_hash) without advancing."""
         reply = self._call({"cmd": "state"})
