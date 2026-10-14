@@ -93,12 +93,16 @@ from above. Bugs hide where the ball hits walls, corners and obstacle edges hard
 Targets. The ball is shot in a straight line at the target with high power:
 {menu}
 
+The ball does not stop at the target: it bounces off walls and obstacles and keeps moving
+until it slows down and comes to rest.
+
 Choose:
 - choice: the number of a target. Prefer targets never hit hard, with a clear line.
 - power: 0.8, 0.9 or 1.0.
 - follow_up: true to fire a second shot while the ball is still moving fast, just before it
-  reaches a wall, aimed at that wall (it costs one more shot from the budget).
-Budget: {shots_left} shots left on this level.
+  reaches a wall, aimed at that wall. A follow-up costs 1 shot from the same budget as the
+  first shot, so a turn with a follow-up uses 2 shots; it needs at least 2 shots left on this level.
+Budget: {shots_left} shots left on this level; {run_shots_left} shots left in the whole run (all levels).
 
 Reply with JSON only: {{"choice": number, "power": number, "follow_up": true or false, "reasoning": string}}
 In reasoning (one or two sentences) say why this target and whether you use a follow-up."""
@@ -410,7 +414,8 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
                     frame=frame.describe(), level_label=label, ball=frame.pt(*ball),
                     motion="at rest" if speed < 5 else f"moving at {speed:.0f} px/s", wall_cov=wall_before,
                     n_segments=len(env.level_info["walls"]["segments"]), history=history,
-                    menu=menu_lines(menu, frame), shots_left=budget - used)
+                    menu=menu_lines(menu, frame), shots_left=budget - used,
+                    run_shots_left=total_shots - sum(t["shots_fired"] or 1 for t in turns))
                 n_calls = len(shooter.call_seconds)
                 try:
                     pick = shooter.ask(env.screenshot(), prompt, lambda text: parse_pick(text, len(menu)), CHOICE_SCHEMA)
