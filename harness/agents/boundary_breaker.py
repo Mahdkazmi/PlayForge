@@ -4,24 +4,31 @@ stop-at-a-spot shots.
     python harness/agents/boundary_breaker.py [--picker vlm|heuristic] [--llm local|gemini]
                                               [--shots 50] [--seed 12345] [--bug NAME]
 
-Each turn the code builds a menu of up to 8 targets on the course boundary and obstacle
-edges, from the wall geometry the game reports (level_info["walls"]): wall segments
-(~100 px pieces of every face the ball can touch) and reachable corners. Segments not
-yet hit hard come first, then ones the ball can reach in a clear straight line (push
-zones are ignored: a hard shot is only nudged by them); the menu is spread over
-different walls and obstacles. A picker then chooses:
+Each turn the code builds a menu of up to 8 targets from the geometry the game reports
+(level_info["walls"]), with nothing level- or bug-specific:
+- the course outline: the convex hull of all border wall pieces (their end points
+  clamped to the course bounds, since the border rectangles reach past the corners),
+  split into ~100 px pieces. These are boundary targets whether or not a wall piece
+  exists there;
+- obstacle edges (~100 px pieces of every obstacle face the ball can touch);
+- reachable corners (obstacle vertices and the course's inner corners).
+Targets not yet hit hard come first, then those tried least often, then those the ball
+can reach in a clear straight line (push zones are ignored: a hard shot is only nudged
+by them); the menu is spread over different sides and obstacles. A picker chooses:
 - the target (shot straight at it),
 - the power, from 0.8 / 0.9 / 1.0 (never a gentle stop-at-a-spot shot),
 - whether to fire a follow-up shot: a second shot fired while the ball is still moving
-  faster than 400 px/s, at the moment its edge comes within FOLLOW_UP_WALL_PX of a wall
-  face (about two ticks before impact at full speed), aimed at that nearest wall.
+  faster than 400 px/s, at the moment its edge comes within a trigger distance of a wall
+  face, aimed at that nearest wall. The trigger distance is drawn for each follow-up,
+  uniformly from FOLLOW_UP_WALL_RANGE, from the run's seeded random generator.
 Every shot, including the follow-up, is fired between physics frames through GolfEnv
-like all other shots and is recorded in the episode's trace, so replays are exact.
+like all other shots and is recorded in the episode's trace, so replays are exact; the
+run's random draws come from random.Random seeded by --seed, so reruns are identical too.
 
 Pickers: --picker vlm (default) asks the vision-language model, in the Explorer's
-style (screenshot + numbered menu); --picker heuristic picks the menu target hit hard
-least often, at power 1.0 with a follow-up, without any model call. Same menu, same shot
-code; only the chooser differs.
+style (screenshot + numbered menu); --picker heuristic picks the target hit hard least
+often (then tried least often), at power 1.0, and uses a follow-up with probability 0.5
+(seeded), without any model call. Same menu, same shot code; only the chooser differs.
 
 Shot budget: shared with the Explorer (agents.common.run_levels); leftover shots go to
 the level with the lowest wall coverage. Follow-up shots count against the budget.
@@ -32,6 +39,7 @@ Metric: wall coverage = share of wall segments hit faster than 600 px/s
 import argparse
 import json
 import math
+import random
 import sys
 import time
 from pathlib import Path
@@ -46,13 +54,20 @@ from llm import DEFAULT_LLM, LLM_CHOICES, InvalidShot, ShotError, make_shooter  
 from shot_planner import angle_to, segment_distance  # noqa: E402
 from wall_coverage import WallCoverage  # noqa: E402
 
+# Agent parameters must not be tuned to the planted bugs in harness/bugs.json (their
+# trigger distances, speeds or locations): the planted bugs measure how well an agent finds
+# unknown bugs, and parameters fitted to them would make that measurement meaningless.
+# Where a value is a free choice, it is either a plain design value or drawn at random.
 POWERS = (0.8, 0.9, 1.0)
 MENU_SIZE = 8
 MAX_CORNERS = 2
-MIN_TARGET_PX = 80.0         # targets closer than this to the ball are skipped
-FOLLOW_UP_MIN_SPEED = 400.0  # px/s
-FOLLOW_UP_WALL_PX = 25.0     # fire when the ball's edge is this close to a wall face
+MIN_TARGET_PX = 80.0                 # targets closer than this to the ball are skipped
+OUTLINE_PIECE_PX = 100.0             # length of the course-outline pieces
+FOLLOW_UP_MIN_SPEED = 400.0          # px/s
+FOLLOW_UP_WALL_RANGE = (10.0, 80.0)  # follow-up fires when the ball's edge is this close to a wall
+                                     # face; drawn uniformly per follow-up from the seeded RNG
 FOLLOW_UP_MAX_TICKS = 360
+HEURISTIC_FOLLOW_UP_P = 0.5          # heuristic picker: chance of a follow-up on a turn
 HISTORY = 3
 
 CHOICE_SCHEMA = {
@@ -95,6 +110,55 @@ def _side(normal) -> str:
     return names.get((round(nx), round(ny)), f"{'up' if ny < 0 else 'down'}-{'left' if nx < 0 else 'right'}")
 
 
+def convex_hull(points: list) -> list:
+    """Counter-clockwise hull (monotone chain), without collinear points."""
+    pts = sorted(set((round(x, 1), round(y, 1)) for x, y in points))  # 0.1 px: float noise must not add corners
+    if len(pts) < 3:
+        return pts
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def course_outline(info: dict, piece_len: float = OUTLINE_PIECE_PX) -> list[dict]:
+    """The course outline: convex hull of all border wall pieces, split into ~piece_len pieces.
+    Each piece's normal points into the course; wall_fraction (for logs only, not used to pick
+    targets) is the share of the piece that has a border wall piece along it."""
+    c = info["course"]
+    border = [s for s in info["walls"]["segments"] if s["kind"] == "border"]
+    clamp = lambda p: (min(max(p[0], c["left"]), c["right"]), min(max(p[1], c["top"]), c["bottom"]))
+    hull = convex_hull([clamp(p) for s in border for p in (s["a"], s["b"])])
+    if len(hull) < 3:
+        return []
+    cx, cy = sum(p[0] for p in hull) / len(hull), sum(p[1] for p in hull) / len(hull)
+    pieces = []
+    for i, a in enumerate(hull):
+        b = hull[(i + 1) % len(hull)]
+        length = math.dist(a, b)
+        k = max(1, round(length / piece_len))
+        nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if (cx - mx) * nx + (cy - my) * ny < 0:  # point the normal into the course
+            nx, ny = -nx, -ny
+        for j in range(k):
+            pa = (a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k)
+            pb = (a[0] + (b[0] - a[0]) * (j + 1) / k, a[1] + (b[1] - a[1]) * (j + 1) / k)
+            samples = [(pa[0] + (pb[0] - pa[0]) * t / 20, pa[1] + (pb[1] - pa[1]) * t / 20) for t in range(21)]
+            walled = sum(any(segment_distance(q, s["a"], s["b"]) <= 2 for s in border) for q in samples)
+            pieces.append({"id": len(pieces), "a": list(pa), "b": list(pb),
+                           "mid": [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2], "normal": [nx, ny],
+                           "wall_fraction": round(walled / len(samples), 2)})
+    return pieces
+
+
 def describe(t: dict) -> str:
     if t["type"] == "corner":
         if t["kind"] == "course corner":
@@ -102,20 +166,36 @@ def describe(t: dict) -> str:
             return f"course corner ({'top' if y < 540 else 'bottom'}-{'left' if x < 960 else 'right'})"
         return "obstacle corner"
     a, b = t["a"], t["b"]
-    if t["kind"] == "border":
-        wall = {"up": "bottom", "down": "top", "right": "left", "left": "right"}.get(_side(t["normal"]), "border")
-        span = (f"x {min(a[0], b[0]):.0f}-{max(a[0], b[0]):.0f}" if wall in ("top", "bottom")
+    if t["type"] == "outline":
+        side = {"up": "bottom", "down": "top", "right": "left", "left": "right"}.get(_side(t["normal"]), "edge")
+        span = (f"x {min(a[0], b[0]):.0f}-{max(a[0], b[0]):.0f}" if side in ("top", "bottom")
                 else f"y {min(a[1], b[1]):.0f}-{max(a[1], b[1]):.0f}")
-        return f"{wall} wall, {span}"
+        return f"course boundary, {side} side, {span}"
     return f"obstacle edge facing {_side(t['normal'])}"
 
 
-def build_menu(env, walls: WallCoverage, ball, n: int = MENU_SIZE) -> list[dict]:
+def target_key(t: dict) -> tuple:
+    return (t["type"], t["id"])
+
+
+def build_menu(env, walls: WallCoverage, ball, attempts: dict | None = None, outline: list | None = None,
+               n: int = MENU_SIZE) -> list[dict]:
+    """attempts: target_key -> times chosen on this level; outline: course_outline(info), cached by the caller."""
     info = env.level_info
     name, r = info["level"], info["ball_radius"]
     geo = info["walls"]
+    attempts = attempts or {}
+    outline = outline if outline is not None else course_outline(info)
+    border = [s for s in geo["segments"] if s["kind"] == "border"]
     targets = []
+    for o in outline:
+        on_piece = [s for s in border if segment_distance(s["mid"], o["a"], o["b"]) <= 3]
+        targets.append({"type": "outline", "id": o["id"], "kind": "outline", "shape": "outline", "a": o["a"],
+                        "b": o["b"], "aim": o["mid"], "normal": o["normal"], "wall_fraction": o["wall_fraction"],
+                        "fast_hits": sum(walls.fast_hits(name, s["id"]) for s in on_piece)})
     for s in geo["segments"]:
+        if s["kind"] == "border":
+            continue  # the outline covers the boundary
         targets.append({"type": "segment", "id": s["id"], "kind": s["kind"], "shape": s["shape"], "a": s["a"],
                         "b": s["b"], "aim": s["mid"], "normal": s["normal"],
                         "fast_hits": walls.fast_hits(name, s["id"])})
@@ -124,6 +204,8 @@ def build_menu(env, walls: WallCoverage, ball, n: int = MENU_SIZE) -> list[dict]
         targets.append({"type": "corner", "id": c["id"], "kind": c["kind"], "shape": c["shape"], "point": c["point"],
                         "aim": c["point"], "normal": c["normal"],
                         "fast_hits": min((walls.fast_hits(name, s["id"]) for s in near), default=0)})
+    for t in targets:
+        t["attempts"] = attempts.get(target_key(t), 0)
     # where the ball's centre is when it touches the target
     for t in targets:
         t["contact"] = [t["aim"][0] + t["normal"][0] * (r + 1), t["aim"][1] + t["normal"][1] * (r + 1)]
@@ -134,10 +216,12 @@ def build_menu(env, walls: WallCoverage, ball, n: int = MENU_SIZE) -> list[dict]
     fractions = env.clear_paths([t["contact"] for t in targets], zones=False)
     for t, f in zip(targets, fractions):
         t["clear"] = f >= 0.98
-    rank = lambda t: (t["fast_hits"] > 0, t["fast_hits"], not t["clear"], -t["distance"])
+    # Not yet hit hard first, then reachable in a clear line (outline pieces behind obstacles can
+    # never be hit and would otherwise stay on top), then tried least often, then farthest.
+    rank = lambda t: (t["fast_hits"] > 0, t["fast_hits"], not t["clear"], t["attempts"], -t["distance"])
     corners = sorted((t for t in targets if t["type"] == "corner"), key=rank)[:MAX_CORNERS]
     groups: dict = {}
-    for t in sorted((t for t in targets if t["type"] == "segment"), key=rank):
+    for t in sorted((t for t in targets if t["type"] != "corner"), key=rank):
         groups.setdefault((t["shape"], _side(t["normal"])), []).append(t)
     order = sorted(groups.values(), key=lambda g: rank(g[0]))
     picked = []
@@ -164,12 +248,15 @@ def menu_lines(menu: list[dict], frame) -> str:
 
 # --- Pickers ---
 
-def heuristic_pick(menu: list[dict]) -> dict:
-    """The target hit hard least often (segments before corners, clear line, farthest), full power,
-    with a follow-up."""
-    best = min(menu, key=lambda t: (t["fast_hits"], t["type"] != "segment", not t["clear"], -t["distance"]))
-    return {"choice": best["n"], "power": 1.0, "follow_up": True,
-            "reasoning": f"heuristic: least-hit target ({best['fast_hits']} hard hits), full power, follow-up"}
+def heuristic_pick(menu: list[dict], rng: random.Random) -> dict:
+    """The target hit hard least often, then with a clear line, then tried least often (edges before
+    corners, farthest), full power; a follow-up with probability HEURISTIC_FOLLOW_UP_P (seeded rng)."""
+    best = min(menu, key=lambda t: (t["fast_hits"], not t["clear"], t["attempts"], t["type"] == "corner",
+                                    -t["distance"]))
+    follow_up = rng.random() < HEURISTIC_FOLLOW_UP_P
+    return {"choice": best["n"], "power": 1.0, "follow_up": follow_up,
+            "reasoning": f"heuristic: least-hit target ({best['fast_hits']} hard hits, tried {best['attempts']}x), "
+                         f"full power, {'with' if follow_up else 'no'} follow-up"}
 
 
 def parse_pick(text: str, n: int) -> dict:
@@ -209,7 +296,8 @@ def nearest_wall(segments: list[dict], pos) -> tuple[dict, list, float]:
     return best, [ax + t * dx, ay + t * dy], best_d
 
 
-def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int, meta: dict) -> dict:
+def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int, meta: dict,
+              rng: random.Random) -> dict:
     """Fire at the target; optionally fire the follow-up; wait for rest. Returns the turn record."""
     assert power in POWERS, "the Boundary-Breaker only takes hard shots"
     info = env.level_info
@@ -221,25 +309,27 @@ def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int,
     fired = [env.last_info["fired"]]
     fu = None
     if follow_up and shots_left >= 2:
-        fu = {"fired": False, "reason": f"ball did not come within {FOLLOW_UP_WALL_PX:.0f} px of a wall "
-                                        f"within {FOLLOW_UP_MAX_TICKS} ticks"}
+        trigger = rng.uniform(*FOLLOW_UP_WALL_RANGE)
+        fu = {"fired": False, "trigger_px": round(trigger, 1),
+              "reason": f"ball did not come within {trigger:.0f} px of a wall within {FOLLOW_UP_MAX_TICKS} ticks"}
         for t in range(FOLLOW_UP_MAX_TICKS):
             obs, _ = env.step({"type": "wait", "ticks": 1})
             if obs["in_hole"]:
-                fu = {"fired": False, "reason": "ball went in the hole"}
+                fu = {"fired": False, "trigger_px": round(trigger, 1), "reason": "ball went in the hole"}
                 break
             speed = math.hypot(*obs["ball_velocity"])
             if speed < FOLLOW_UP_MIN_SPEED:
-                fu = {"fired": False, "reason": f"ball slowed below {FOLLOW_UP_MIN_SPEED:.0f} px/s after {t + 1} ticks"}
+                fu = {"fired": False, "trigger_px": round(trigger, 1),
+                      "reason": f"ball slowed below {FOLLOW_UP_MIN_SPEED:.0f} px/s after {t + 1} ticks"}
                 break
             pos = obs["ball_position"]
             seg, point, d = nearest_wall(segments, pos)
-            if d - radius <= FOLLOW_UP_WALL_PX:
+            if d - radius <= trigger:
                 angle2 = angle_to(pos, point)
                 env.step({"type": "shoot", "angle": angle2, "power": power,
                           "meta": {**meta, "target": f"nearest wall (segment {seg['id']})", "follow_up_shot": True}})
                 fired.append(env.last_info["fired"])
-                fu = {"fired": fired[-1], "after_ticks": t + 1, "speed": round(speed, 1),
+                fu = {"fired": fired[-1], "trigger_px": round(trigger, 1), "after_ticks": t + 1, "speed": round(speed, 1),
                       "wall_gap_px": round(d - radius, 1), "segment": seg["id"], "angle": round(angle2, 2),
                       "kind": seg["kind"]}
                 break
@@ -259,9 +349,12 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
     coverage = coverage or Coverage()
     walls = walls or WallCoverage()
     shooter = make_shooter(llm, temperature=0.0, timeout_s=60, log=log) if picker == "vlm" else None
+    rng = random.Random(f"boundary_breaker/{seed}")  # every random choice of the run comes from here
     turns: list[dict] = []
     traces: list[str] = []
     visit_no = [0]
+    attempts: dict[str, dict] = {}   # level -> target_key -> times chosen
+    outlines: dict[str, list] = {}   # level -> course outline pieces
     t_start = time.perf_counter()
     log(f"Boundary-Breaker: picker {picker}"
         + (f", backend {shooter.backend}, model {shooter.model}, server {shooter.server_version}" if shooter else "")
@@ -273,12 +366,14 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
         traces.append(str(trace))
         obs = env.reset(seed=seed, level=level, trace_path=trace)
         name = env.level_info["level"]
+        outline = outlines.setdefault(level, course_outline(env.level_info))
+        tried = attempts.setdefault(level, {})
         visit = {"ended": "budget used", "exhausted": False, "stop": None}
         level_turns: list[dict] = []
         used = 0
         while used < budget:
             ball = tuple(obs["ball_position"])
-            menu = build_menu(env, walls, ball)
+            menu = build_menu(env, walls, ball, tried, outline)
             if not menu:
                 visit.update(exhausted=True, ended="no target left")
                 break
@@ -307,16 +402,19 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
                     break
                 api_s = sum(shooter.call_seconds[n_calls:])
             else:
-                pick = heuristic_pick(menu)
+                pick = heuristic_pick(menu, rng)
             target = menu[pick["choice"] - 1]
+            tried[target_key(target)] = tried.get(target_key(target), 0) + 1
             meta = {"agent": "boundary_breaker", "picker": picker}
             if shooter:
                 meta.update(backend=shooter.backend, model=shooter.model, server_version=shooter.server_version)
-            turn = take_turn(env, target, pick["power"], pick["follow_up"], budget - used, meta)
+            turn = take_turn(env, target, pick["power"], pick["follow_up"], budget - used, meta, rng)
             used += turn["shots_fired"] or 1
             obs, _ = env.state()
             entry = {"level": level, "visit": visit_no[0], "turn": len(level_turns) + 1, "picker": picker,
-                     "menu": [{k: t[k] for k in ("n", "type", "description", "aim", "fast_hits", "clear", "distance")}
+                     "menu": [{**{k: t[k] for k in ("n", "type", "description", "aim", "fast_hits", "attempts",
+                                                       "clear", "distance")},
+                               **({"wall_fraction": t["wall_fraction"]} if "wall_fraction" in t else {})}
                               for t in menu],
                      "choice": pick["choice"], "target": target["description"], "target_aim": target["aim"],
                      "reasoning": pick["reasoning"], "api_seconds": round(api_s, 2), **turn,
@@ -327,7 +425,7 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
             turns.append(entry)
             level_turns.append(entry)
             fu = turn["follow_up"]
-            fu_text = ("" if fu is None else f" | follow-up fired after {fu['after_ticks']} ticks at {fu['speed']:.0f} px/s, "
+            fu_text = ("" if fu is None else f" | follow-up (trigger {fu.get('trigger_px', 0):.0f} px) fired after {fu['after_ticks']} ticks at {fu['speed']:.0f} px/s, "
                        f"{fu['wall_gap_px']:.0f} px from {'a border wall' if fu['kind'] == 'border' else 'an obstacle'}" if fu["fired"] else f" | follow-up not fired: {fu['reason']}")
             log(f"[{level} ({label}) turn {entry['turn']}, shots {used}/{budget}] {target['description']} "
                 f"| angle {turn['angle']:.1f}, power {turn['power']}{fu_text} | wall coverage {wall_before:.0f}% -> "
@@ -359,6 +457,7 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
               "wall_coverage": {n: walls.summary(n) for n in walls.levels},
               "wall_coverage_overall": round(walls.overall(), 1),
               "cell_coverage": {n: round(coverage.percent(n), 1) for n in coverage.levels},
+              "outline": {lv: pieces for lv, pieces in outlines.items()},
               "traces": traces, "turn_log": turns}
     result["log_path"] = save_run_log(result, f"boundary_breaker_{picker}", log)
     return result

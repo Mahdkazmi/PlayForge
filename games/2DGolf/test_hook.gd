@@ -393,7 +393,9 @@ func _level_info(cell: int = 40) -> Dictionary:
 # into pieces of about piece_len px, keeping only faces the ball can touch (points 1.5 px
 # and one ball radius off the face are inside the course and not inside any shape), each
 # with the normal pointing to the open side; plus reachable corners (shape vertices and
-# the course's four inner corners). "kind" is "border" for the four long border walls.
+# the course's four inner corners). A segment's "kind" is "border" if it lies on the course
+# boundary (within 1.5 px of the course bounds) facing into the course, else "obstacle";
+# this goes by position, not by the size of the shape.
 func _wall_geometry(bounds: Dictionary, radius: float, piece_len: float = 100.0) -> Dictionary:
 	var scene := get_tree().current_scene
 	var space: PhysicsDirectSpaceState2D = _ball.get_world_2d().direct_space_state
@@ -415,11 +417,9 @@ func _wall_geometry(bounds: Dictionary, radius: float, piece_len: float = 100.0)
 			continue
 		var local: PackedVector2Array = []
 		var closed := true
-		var kind := "obstacle"
 		if cs.shape is RectangleShape2D:
 			var r: Rect2 = (cs.shape as RectangleShape2D).get_rect()
 			local = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-			if maxf(r.size.x, r.size.y) >= 1000: kind = "border"
 		elif cs.shape is ConvexPolygonShape2D:
 			local = (cs.shape as ConvexPolygonShape2D).points
 		elif cs.shape is SegmentShape2D:
@@ -446,12 +446,13 @@ func _wall_geometry(bounds: Dictionary, radius: float, piece_len: float = 100.0)
 				for side in [1.0, -1.0]:
 					var normal: Vector2 = Vector2(-dir.y, dir.x) * side
 					if is_open.call(mid + normal * 1.5) && is_open.call(mid + normal * (radius + 2.0)):
-						segments.append({"id": segments.size(), "shape": shape_id, "kind": kind,
+						var on_bounds: bool = (absf(mid.x - bounds.left) <= 1.5 && normal.x > 0.5) 							|| (absf(mid.x - bounds.right) <= 1.5 && normal.x < -0.5) 							|| (absf(mid.y - bounds.top) <= 1.5 && normal.y > 0.5) 							|| (absf(mid.y - bounds.bottom) <= 1.5 && normal.y < -0.5)
+						segments.append({"id": segments.size(), "shape": shape_id, "kind": "border" if on_bounds else "obstacle",
 							"a": [pa.x, pa.y], "b": [pb.x, pb.y], "mid": [mid.x, mid.y], "normal": [normal.x, normal.y]})
 		for v in pts:
 			var out := (v - centroid).normalized() if closed else Vector2.ZERO
 			if closed && is_open.call(v + out * 1.5) && is_open.call(v + out * (radius + 2.0)):
-				corners.append({"id": corners.size(), "shape": shape_id, "kind": kind, "point": [v.x, v.y],
+				corners.append({"id": corners.size(), "shape": shape_id, "kind": "obstacle", "point": [v.x, v.y],
 					"normal": [out.x, out.y]})
 		shape_id += 1
 	for c in [Vector2(bounds.left, bounds.top), Vector2(bounds.right, bounds.top),
