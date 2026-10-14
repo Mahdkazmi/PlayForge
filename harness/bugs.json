@@ -110,7 +110,20 @@
           880
         ]
       },
-      "related": "The same mechanism could occur under level 4's upward zone (x 960-1355, against the top wall) and level 3's leftward zone; not observed yet.",
+      "related": "The same mechanism could occur under level 4's upward zone (x 960-1355, against the top wall) and level 3's leftward zone. The upward-zone case has now been observed (see observed_cases); level 3's leftward zone not yet.",
+      "observed_cases": [
+        {
+          "date": "2026-10-14",
+          "status": "observed; original game behaviour, not a planted bug",
+          "rule": "never_rests",
+          "level": "level_04.tscn",
+          "where": "Ball resting against the top border wall at (1354.7, 215.0), the right edge of level 4's upward push zone (x 960-1355).",
+          "observed": "never_rests at tick 5965 after shot 37: ball moving 37.8 s since its last shot (peak 2220 px/s; damping should stop it within 23.9 s), now at 1.3 px/s.",
+          "run": "Boundary-Breaker, heuristic picker, 50 shots, bugs ['wall_gap'], seed 12348; shot 37 was a follow-up shot (turn 2 on level 4). The planted wall_gap bug is on level 1 and plays no part here.",
+          "log": "harness/out/boundary_breaker_heuristic_20261014_200040.json (local, not committed); summary in harness/results/bb_quick_check_step23.json",
+          "note": "Outside this anomaly's match region (bottom wall, x 545-965, y 780-880), which is left unchanged so earlier evaluations keep their classification."
+        }
+      ],
       "reproduce": {
         "trace": "harness/traces/anomaly_level04_zone_bounce.json",
         "how": "python harness/monitor_trace.py harness/traces/anomaly_level04_zone_bounce.json",
