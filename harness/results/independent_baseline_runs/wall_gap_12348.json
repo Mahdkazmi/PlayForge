@@ -1,0 +1,153 @@
+{
+  "condition": "wall_gap",
+  "seed": 12348,
+  "expected_rule": "out_of_bounds",
+  "shots": 50,
+  "seconds": 531.3,
+  "error": null,
+  "caught": false,
+  "caught_by": [],
+  "first_catch_shot": {},
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 55.0,
+    "level_02.tscn": 51.9,
+    "level_03.tscn": 52.2,
+    "level_04.tscn": 60.8
+  },
+  "combined_cell_coverage_overall": 55.0,
+  "combined_wall_coverage": {
+    "level_01.tscn": 12.7,
+    "level_02.tscn": 6.0,
+    "level_03.tscn": 10.6,
+    "level_04.tscn": 8.7
+  },
+  "combined_wall_coverage_overall": 9.7,
+  "agents": [
+    {
+      "agent": "explorer",
+      "picker": "vlm",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 483.8,
+      "error": null,
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "api_calls": 25,
+      "api_avg_seconds": 16.79,
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [],
+      "cell_coverage": {
+        "level_01.tscn": 22.0,
+        "level_02.tscn": 17.6,
+        "level_03.tscn": 10.4,
+        "level_04.tscn": 12.4
+      },
+      "cell_coverage_overall": 15.4,
+      "wall_coverage": {
+        "level_01.tscn": 0.0,
+        "level_02.tscn": 0.0,
+        "level_03.tscn": 0.0,
+        "level_04.tscn": 0.0
+      },
+      "wall_coverage_overall": 0.0,
+      "follow_ups_fired": null,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 6,
+          "ended": "holed"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 7,
+          "shots": 5,
+          "ended": "holed"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\explorer_20261015_010006.json"
+    },
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 47.5,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [],
+      "cell_coverage": {
+        "level_01.tscn": 44.3,
+        "level_02.tscn": 40.5,
+        "level_03.tscn": 47.4,
+        "level_04.tscn": 55.5
+      },
+      "cell_coverage_overall": 47.2,
+      "wall_coverage": {
+        "level_01.tscn": 12.7,
+        "level_02.tscn": 6.0,
+        "level_03.tscn": 10.6,
+        "level_04.tscn": 8.7
+      },
+      "wall_coverage_overall": 9.7,
+      "follow_ups_fired": 9,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261015_010054.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_wall_gap_12348.log"
+}

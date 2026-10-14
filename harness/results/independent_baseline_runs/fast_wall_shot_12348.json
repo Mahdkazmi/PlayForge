@@ -1,0 +1,213 @@
+{
+  "condition": "fast_wall_shot",
+  "seed": 12348,
+  "expected_rule": "impossible_speed",
+  "shots": 50,
+  "seconds": 453.2,
+  "error": null,
+  "caught": true,
+  "caught_by": [
+    "boundary_breaker"
+  ],
+  "first_catch_shot": {
+    "boundary_breaker": 2
+  },
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 58.2,
+    "level_02.tscn": 55.6,
+    "level_03.tscn": 52.5,
+    "level_04.tscn": 47.2
+  },
+  "combined_cell_coverage_overall": 53.3,
+  "combined_wall_coverage": {
+    "level_01.tscn": 21.4,
+    "level_02.tscn": 10.0,
+    "level_03.tscn": 10.6,
+    "level_04.tscn": 13.0
+  },
+  "combined_wall_coverage_overall": 13.8,
+  "agents": [
+    {
+      "agent": "explorer",
+      "picker": "vlm",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 395.3,
+      "error": null,
+      "model": "qwen3-vl:4b",
+      "server_version": "0.40.3",
+      "api_calls": 25,
+      "api_avg_seconds": 13.24,
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [],
+      "cell_coverage": {
+        "level_01.tscn": 22.0,
+        "level_02.tscn": 17.6,
+        "level_03.tscn": 10.8,
+        "level_04.tscn": 12.9
+      },
+      "cell_coverage_overall": 15.7,
+      "wall_coverage": {
+        "level_01.tscn": 0.0,
+        "level_02.tscn": 0.0,
+        "level_03.tscn": 0.0,
+        "level_04.tscn": 0.0
+      },
+      "wall_coverage_overall": 0.0,
+      "follow_ups_fired": null,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 6,
+          "ended": "holed"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 7,
+          "shots": 5,
+          "ended": "holed"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\explorer_20261015_003323.json"
+    },
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 57.9,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "caught": true,
+      "first_catch_shot": 2,
+      "violations": [
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 1828,
+          "shots_into_agent": 2,
+          "position": [
+            843.2904663085938,
+            844.0001831054688
+          ],
+          "explanation": "speed reached 2667.7 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1564.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 3422,
+          "shots_into_agent": 4,
+          "position": [
+            923.8765869140625,
+            240.02328491210938
+          ],
+          "explanation": "speed reached 2582.3 px/s after a shot of 1578 px/s at -90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1488.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 4712,
+          "shots_into_agent": 12,
+          "position": [
+            241.80186462402344,
+            795.3306274414062
+          ],
+          "explanation": "speed reached 4382.0 px/s after a shot of 1578 px/s at -180 deg on a ball moving at 1239.8 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 2895.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 133,
+          "shots_into_agent": 20,
+          "position": [
+            1703.7784423828125,
+            258.2868957519531
+          ],
+          "explanation": "speed reached 4134.6 px/s after a shot of 1578 px/s at 0 deg on a ball moving at 1023.6 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 2650.5 px/s"
+        }
+      ],
+      "cell_coverage": {
+        "level_01.tscn": 48.8,
+        "level_02.tscn": 45.0,
+        "level_03.tscn": 47.4,
+        "level_04.tscn": 41.1
+      },
+      "cell_coverage_overall": 45.7,
+      "wall_coverage": {
+        "level_01.tscn": 21.4,
+        "level_02.tscn": 10.0,
+        "level_03.tscn": 10.6,
+        "level_04.tscn": 13.0
+      },
+      "wall_coverage_overall": 13.8,
+      "follow_ups_fired": 9,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 6,
+          "shots": 3,
+          "ended": "holed"
+        },
+        {
+          "level": "level_04",
+          "label": "revisit",
+          "budget": 3,
+          "shots": 3,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261015_003421.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_fast_wall_shot_12348.log"
+}

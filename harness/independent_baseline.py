@@ -2,7 +2,7 @@
 
     python harness/independent_baseline.py [--config harness/configs/independent_baseline.json]
                                            [--conditions clean,wall_gap] [--seeds 12346]
-                                           [--shots-per-agent N] [--out PATH] [--report]
+                                           [--shots-per-agent N] [--out PATH] [--resume] [--report]
 
 Settings come from the config file (shared with the later Coordinator run). For each
 condition (clean = no bug, or one planted bug alone) and seed, the agents in the
@@ -19,15 +19,24 @@ Per run:
   known anomaly is a false alarm;
 - cell and wall coverage per agent and combined (union of what either agent covered).
 
-Results are saved after every run (safe_io.save_json) to --out; runs already there
-without an error are skipped, so the evaluation can be stopped and resumed. --report
-prints the table, next to the random agent (50 random shots, same game seed) from the
-config's random_baseline file.
+Crash safety: each finished run is written to its own file in <out stem>_runs/
+(e.g. results/independent_baseline_runs/wall_gap_12346.json), in full to a temp file
+that is then renamed, so a power cut never leaves a partial result. After every run the
+combined --out file is rebuilt from those files the same way. --resume skips runs whose
+file is complete and valid (all fields, no error, same agents and shots as the config);
+without it the runner refuses to start when results exist. On start, leftovers of an
+interrupted run (temp files, invalid result files, console logs of runs without a
+result) are moved to harness/out/interrupted/<time>/. If an agent uses the VLM, Ollama
+must be running and its version must match the one recorded in the completed runs.
+--report prints the table, next to the random agent (50 random shots, same game seed)
+from the config's random_baseline file.
 """
 
 import argparse
 import json
+import os
 import time
+import urllib.request
 from pathlib import Path
 from statistics import mean
 
@@ -38,8 +47,8 @@ from bug_baseline import matches
 from coverage import Coverage
 from golf_env import HARNESS, OUT, GolfEnv
 from invariant_monitor import InvariantMonitor
-from llm import ShotError
-from safe_io import load_json, save_json
+from llm import DEFAULT_OLLAMA_URL, ShotError
+from safe_io import save_json
 from wall_coverage import WallCoverage
 
 ROOT = HARNESS.parent
@@ -203,6 +212,65 @@ def report(results: list[dict], cfg: dict, conditions: list[str], seeds: list[in
               f"{(f'{len(rh)}/{len(rr)}' if rr else 'no random run'):>13} {avg(rh):>16}")
 
 
+REQUIRED = ("condition", "seed", "expected_rule", "shots", "seconds", "error", "caught", "caught_by",
+            "first_catch_shot", "known_anomalies", "unexplained", "combined_cell_coverage_overall",
+            "combined_wall_coverage_overall", "agents", "console_log")
+AGENT_REQUIRED = ("agent", "planned_shots", "shots", "error", "caught", "violations", "cell_coverage_overall",
+                  "wall_coverage_overall")
+
+
+def run_file(runs_dir: Path, condition: str, seed: int) -> Path:
+    return runs_dir / f"{condition}_{seed}.json"
+
+
+def valid_run(path: Path, cfg: dict, condition: str, seed: int) -> dict | None:
+    """The run's result if the file is complete and valid for this config, else None."""
+    try:
+        r = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(r, dict) or any(k not in r for k in REQUIRED) or r["error"]:
+        return None
+    if r["condition"] != condition or r["seed"] != seed or len(r["agents"]) != len(cfg["agents"]):
+        return None
+    for a, want in zip(r["agents"], cfg["agents"]):
+        if any(k not in a for k in AGENT_REQUIRED) or a["agent"] != want["name"] or a["planned_shots"] != want["shots"]:
+            return None
+    return r
+
+
+def ollama_version() -> str | None:
+    url = os.environ.get("OLLAMA_URL", DEFAULT_OLLAMA_URL).rstrip("/") + "/api/version"
+    try:
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            return json.loads(resp.read())["version"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def set_aside(paths: list[Path], log=print) -> None:
+    """Move leftovers of an interrupted run (temp files, logs of runs without a result) out of the way."""
+    if not paths:
+        return
+    dest = OUT / "interrupted" / time.strftime("%Y%m%d_%H%M%S")
+    dest.mkdir(parents=True, exist_ok=True)
+    for p in paths:
+        os.replace(p, dest / p.name)
+        log(f"moved aside (interrupted run): {p.name} -> {dest}")
+
+
+def write_combined(out: Path, runs_dir: Path, cfg: dict) -> dict:
+    """Rebuild the combined results file from the per-run files (temp file + fsync + rename)."""
+    runs = [r for c in cfg["conditions"] for s in cfg["seeds"]
+            if (r := valid_run(run_file(runs_dir, c, s), cfg, c, s))]
+    versions = sorted({a["server_version"] for r in runs for a in r["agents"] if a.get("server_version")})
+    models = sorted({a["model"] for r in runs for a in r["agents"] if a.get("model")})
+    data = {"config": cfg, "model": ", ".join(models) or None, "server_version": ", ".join(versions) or None,
+            "complete_runs": len(runs), "planned_runs": len(cfg["conditions"]) * len(cfg["seeds"]), "runs": runs}
+    save_json(out, data)
+    return data
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -210,6 +278,8 @@ def main() -> None:
     ap.add_argument("--seeds", default=None, help="comma-separated; default: all in the config")
     ap.add_argument("--shots-per-agent", type=int, default=None, help="override every agent's shots (dry runs)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--resume", action="store_true",
+                    help="skip runs that already have a complete, valid result (required once any exist)")
     ap.add_argument("--report", action="store_true", help="only print the table from saved results")
     ap.add_argument("--godot", default=None)
     args = ap.parse_args()
@@ -219,37 +289,53 @@ def main() -> None:
             a["shots"] = args.shots_per_agent
     conditions = args.conditions.split(",") if args.conditions else cfg["conditions"]
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]
-
-    def load() -> dict:
-        return load_json(args.out, {"config": cfg, "runs": []})
+    runs_dir = args.out.with_name(args.out.stem + "_runs")  # one file per finished run
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    plan = [(c, s) for c in cfg["conditions"] for s in cfg["seeds"]]
 
     if not args.report:
+        done = {(c, s) for c, s in plan if valid_run(run_file(runs_dir, c, s), cfg, c, s)}
+        if done and not args.resume:
+            raise SystemExit(f"{len(done)} complete run(s) already in {runs_dir}; pass --resume to run only the "
+                             f"rest, or move that folder away to start over")
+        # Leftovers of an interrupted run: temp files, invalid result files, console logs without a result.
+        keep = {run_file(runs_dir, c, s) for c, s in done}
+        leftovers = list(runs_dir.glob("*.tmp")) + [p for p in runs_dir.glob("*.json") if p not in keep]
+        leftovers += [OUT / f"independent_baseline_{c}_{s}.log" for c, s in plan
+                      if (c, s) not in done and (OUT / f"independent_baseline_{c}_{s}.log").exists()]
+        set_aside(leftovers)
+        # One model server version for the whole evaluation: mixed versions would make results inconsistent.
+        if any(a.get("picker") == "vlm" for a in cfg["agents"]):
+            now = ollama_version()
+            if now is None:
+                raise SystemExit("Ollama is not reachable; start it (ollama serve) before running")
+            recorded = {a["server_version"] for c, s in done
+                        for a in valid_run(run_file(runs_dir, c, s), cfg, c, s)["agents"] if a.get("server_version")}
+            if recorded and now not in recorded:
+                raise SystemExit(f"Ollama is now {now}, but the completed runs used {', '.join(sorted(recorded))}; "
+                                 f"not resuming, since mixed versions would make the results inconsistent")
+
         key = json.loads((HARNESS / "bugs.json").read_text())
         expected = {b["flag"]: b["expected_rule"] for b in key["bugs"]}
         anomalies = key.get("known_anomalies", [])
         for c in conditions:
             for s in seeds:
-                data = load()
-                if any(r["condition"] == c and r["seed"] == s and not r.get("error") for r in data["runs"]):
-                    print(f"{c} seed {s}: already done, skipping", flush=True)
+                if (c, s) in done:
+                    print(f"{c} seed {s}: complete result found, skipping", flush=True)
                     continue
                 print(f"{time.strftime('%H:%M:%S')} {c} seed {s} ...", flush=True)
                 r = one_run(cfg, c, s, expected.get(c), anomalies, args.godot)
-                data = load()
-                data["config"] = cfg
-                data["runs"] = [x for x in data["runs"] if not (x["condition"] == c and x["seed"] == s)] + [r]
-                ex = next((p for p in r["agents"] if p.get("model")), {})
-                data["model"], data["server_version"] = ex.get("model"), ex.get("server_version")
-                save_json(args.out, data)
+                save_json(run_file(runs_dir, c, s), r)  # written in full to a temp file, then renamed
+                write_combined(args.out, runs_dir, cfg)
                 print(f"{time.strftime('%H:%M:%S')} {c} seed {s}: "
                       + ("clean" if c == "clean" else ("CAUGHT by " + ", ".join(f"{a} at shot {n}" for a, n in r["first_catch_shot"].items())
                                                          if r["caught"] else "not caught"))
                       + f", {len(r['unexplained'])} unexplained / {len(r['known_anomalies'])} anomaly violations, "
                         f"cells {r['combined_cell_coverage_overall']}%, walls {r['combined_wall_coverage_overall']}%, "
                         f"{r['seconds'] / 60:.1f} min" + (f", ERROR: {r['error']}" if r["error"] else ""), flush=True)
-    data = load()
-    if data.get("model"):
-        print(f"model {data['model']}, Ollama {data.get('server_version')}\n")
+    data = write_combined(args.out, runs_dir, cfg)
+    print(f"{data['complete_runs']}/{data['planned_runs']} runs complete"
+          + (f"; model {data['model']}, Ollama {data['server_version']}" if data.get("model") else "") + "\n")
     report(data["runs"], cfg, conditions, seeds)
 
 
