@@ -112,9 +112,10 @@ def finish_rule(cov: float, left: int, has_hole: bool) -> str:
 
 
 def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage | None = None,
-                 bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM) -> dict:
+                 bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM, walls=None) -> dict:
     """Play up to total_shots across the levels (scheduled by agents.common.run_levels:
-    leftover shots go to the least-covered level). Returns a result dict with the shot log."""
+    leftover shots go to the least-covered level). Returns a result dict with the shot log.
+    walls: optional extra observer (e.g. wall_coverage.WallCoverage), only measured, never used to choose."""
     coverage = coverage or Coverage()
     shooter = make_shooter(llm, temperature=0.0, timeout_s=60, log=log)
     frame = shooter.frame
@@ -194,7 +195,8 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
         return visit
 
     cell_cov = lambda lv: coverage.percent(f"{lv}.tscn") if f"{lv}.tscn" in coverage.levels else 0.0
-    with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor, observers=[coverage]) as env:
+    with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor,
+                 observers=[coverage] + ([walls] if walls is not None else [])) as env:
         sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after),
                            cell_cov, log)
 

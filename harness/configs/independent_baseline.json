@@ -1,0 +1,27 @@
+{
+  "name": "independent_baseline",
+  "description": "Independent multi-agent baseline, no Coordinator: the agents run one after the other, each on its own fresh game processes, with no shared information. The later Coordinator run reuses these agent settings.",
+  "total_shots": 50,
+  "agents": [
+    {
+      "name": "explorer",
+      "shots": 25,
+      "picker": "vlm",
+      "llm": "local",
+      "model": "qwen3-vl:4b",
+      "settings": "current agents/explorer.py defaults (temperature 0, candidate picking, finish rule)"
+    },
+    {
+      "name": "boundary_breaker",
+      "shots": 25,
+      "picker": "heuristic",
+      "settings": "current agents/boundary_breaker.py defaults (course-outline targets, random aim point, follow-up p 0.5, trigger 10-80 px)"
+    }
+  ],
+  "order": ["explorer", "boundary_breaker"],
+  "shared_information": false,
+  "level_schedule": "each agent spreads its own shots with agents.common.run_levels",
+  "conditions": ["clean", "wall_speedup", "power_overflow", "hole_offset", "fast_wall_shot", "wall_gap"],
+  "seeds": [12346, 12347, 12348],
+  "random_baseline": "harness/results/explorer_bug_eval_2026-10-13/random_bug_baseline.json"
+}
