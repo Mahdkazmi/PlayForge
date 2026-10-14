@@ -1,0 +1,147 @@
+{
+  "step": "22-23",
+  "date": "2026-10-14",
+  "agent": "boundary_breaker",
+  "picker": "heuristic",
+  "shots_per_run": 50,
+  "settings": {
+    "follow_up_trigger_px": "uniform 10-80 per follow-up (seeded)",
+    "heuristic_follow_up_p": 0.5,
+    "targets": "course outline (convex hull of border walls) in ~100 px pieces + obstacle edges + corners",
+    "aim_point": "uniform along each edge target, 10 px from each end (seeded); corners aimed at directly"
+  },
+  "summary": {
+    "wall_gap": "caught 1/3",
+    "fast_wall_shot": "caught 3/3"
+  },
+  "runs": [
+    {
+      "bug": "wall_gap",
+      "seed": 12346,
+      "shots": 50,
+      "turns": 34,
+      "follow_ups_fired": 16,
+      "caught": false,
+      "first_catch_shot": null,
+      "first_catch_level": null,
+      "wall_coverage_overall": 24.0,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 32.7,
+        "level_02.tscn": 22.0,
+        "level_03.tscn": 24.2,
+        "level_04.tscn": 15.2
+      },
+      "other_violations": [],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_195840.json"
+    },
+    {
+      "bug": "wall_gap",
+      "seed": 12347,
+      "shots": 50,
+      "turns": 34,
+      "follow_ups_fired": 16,
+      "caught": false,
+      "first_catch_shot": null,
+      "first_catch_level": null,
+      "wall_coverage_overall": 25.8,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 29.1,
+        "level_02.tscn": 26.0,
+        "level_03.tscn": 28.8,
+        "level_04.tscn": 17.4
+      },
+      "other_violations": [],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_195945.json"
+    },
+    {
+      "bug": "wall_gap",
+      "seed": 12348,
+      "shots": 50,
+      "turns": 33,
+      "follow_ups_fired": 17,
+      "caught": true,
+      "first_catch_shot": 11,
+      "first_catch_level": "level_01.tscn",
+      "wall_coverage_overall": 24.9,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 34.5,
+        "level_02.tscn": 4.0,
+        "level_03.tscn": 27.3,
+        "level_04.tscn": 32.6
+      },
+      "other_violations": [
+        {
+          "rule": "never_rests",
+          "level": "level_04.tscn",
+          "tick": 5965,
+          "shot": 37,
+          "detail": "ball has been moving for 37.8 s since its last shot (peak 2220 px/s); damping should stop it within 23.9 s (limit 37.8 s); now at 1.3 px/s",
+          "note": "Follow-up shot 37 left the ball at (1354.7, 215.0), against the top wall at the right edge of level 4's upward push zone (x 960-1355): the mechanism bugs.json known_anomalies level04_zone_bounce lists as 'related, not observed yet'. Pre-existing game behaviour, not the planted wall_gap bug."
+        }
+      ],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_200040.json"
+    },
+    {
+      "bug": "fast_wall_shot",
+      "seed": 12346,
+      "shots": 50,
+      "turns": 34,
+      "follow_ups_fired": 16,
+      "caught": true,
+      "first_catch_shot": 21,
+      "first_catch_level": "level_02.tscn",
+      "wall_coverage_overall": 17.4,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 19.6,
+        "level_02.tscn": 22.0,
+        "level_03.tscn": 16.7,
+        "level_04.tscn": 10.9
+      },
+      "other_violations": [],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_200135.json"
+    },
+    {
+      "bug": "fast_wall_shot",
+      "seed": 12347,
+      "shots": 50,
+      "turns": 34,
+      "follow_ups_fired": 16,
+      "caught": true,
+      "first_catch_shot": 16,
+      "first_catch_level": "level_02.tscn",
+      "wall_coverage_overall": 25.7,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 28.6,
+        "level_02.tscn": 24.0,
+        "level_03.tscn": 24.2,
+        "level_04.tscn": 26.1
+      },
+      "other_violations": [],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_200240.json"
+    },
+    {
+      "bug": "fast_wall_shot",
+      "seed": 12348,
+      "shots": 50,
+      "turns": 33,
+      "follow_ups_fired": 17,
+      "caught": true,
+      "first_catch_shot": 2,
+      "first_catch_level": "level_01.tscn",
+      "wall_coverage_overall": 24.3,
+      "wall_coverage_per_level": {
+        "level_01.tscn": 32.1,
+        "level_02.tscn": 12.0,
+        "level_03.tscn": 30.3,
+        "level_04.tscn": 19.6
+      },
+      "other_violations": [],
+      "run_log": "harness/out/boundary_breaker_heuristic_20261014_200344.json"
+    }
+  ],
+  "checks": {
+    "reference_traces": "all 5 replay 3/3 identical; final hashes 7719e1f6b5ec6549 (level01_4shots), 68ffe91fd2c40c93 (level01_mouse_sim), 850e8342e005c602 (level01_random_agent), dba3dd19e3d21875 (my_run) unchanged; all recorded checkpoints match (incl. anomaly_level04_zone_bounce 81/81)",
+    "monitor_tests": "8/8 ok",
+    "boundary_breaker_replay": "fast_wall_shot seed 12348, level_01 trace (13 shots, 5 follow-ups): 3/3 identical hash 0357e6dcd98d3be0, 221/221 checkpoints match"
+  }
+}

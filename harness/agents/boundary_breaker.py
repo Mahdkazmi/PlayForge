@@ -15,7 +15,8 @@ Each turn the code builds a menu of up to 8 targets from the geometry the game r
 Targets not yet hit hard come first, then those tried least often, then those the ball
 can reach in a clear straight line (push zones are ignored: a hard shot is only nudged
 by them); the menu is spread over different sides and obstacles. A picker chooses:
-- the target (shot straight at it),
+- the target (shot straight at it: for an edge, at a point drawn uniformly along it,
+  AIM_END_MARGIN_PX from each end, from the seeded generator; a corner is aimed at itself),
 - the power, from 0.8 / 0.9 / 1.0 (never a gentle stop-at-a-spot shot),
 - whether to fire a follow-up shot: a second shot fired while the ball is still moving
   faster than 400 px/s, at the moment its edge comes within a trigger distance of a wall
@@ -68,6 +69,7 @@ FOLLOW_UP_WALL_RANGE = (10.0, 80.0)  # follow-up fires when the ball's edge is t
                                      # face; drawn uniformly per follow-up from the seeded RNG
 FOLLOW_UP_MAX_TICKS = 360
 HEURISTIC_FOLLOW_UP_P = 0.5          # heuristic picker: chance of a follow-up on a turn
+AIM_END_MARGIN_PX = 10               # edge targets: aim point drawn uniformly along the edge, this far from each end
 HISTORY = 3
 
 CHOICE_SCHEMA = {
@@ -296,6 +298,19 @@ def nearest_wall(segments: list[dict], pos) -> tuple[dict, list, float]:
     return best, [ax + t * dx, ay + t * dy], best_d
 
 
+def aim_point(target: dict, rng: random.Random) -> list:
+    """Edge targets (outline pieces, obstacle segments): a point drawn uniformly along the edge,
+    AIM_END_MARGIN_PX from each end. Corners: the corner itself."""
+    if target["type"] == "corner":
+        return list(target["aim"])
+    (ax, ay), (bx, by) = target["a"], target["b"]
+    length = math.hypot(bx - ax, by - ay)
+    if length <= 2 * AIM_END_MARGIN_PX:
+        return list(target["aim"])
+    f = rng.uniform(AIM_END_MARGIN_PX, length - AIM_END_MARGIN_PX) / length
+    return [ax + f * (bx - ax), ay + f * (by - ay)]
+
+
 def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int, meta: dict,
               rng: random.Random) -> dict:
     """Fire at the target; optionally fire the follow-up; wait for rest. Returns the turn record."""
@@ -304,7 +319,9 @@ def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int,
     segments, radius = info["walls"]["segments"], info["ball_radius"]
     obs, _ = env.state()
     ball = tuple(obs["ball_position"])
-    env.step({"type": "shoot", "angle": target["angle"], "power": power,
+    aim = aim_point(target, rng)
+    angle = angle_to(ball, aim)
+    env.step({"type": "shoot", "angle": angle, "power": power,
               "meta": {**meta, "target": target["description"], "follow_up_shot": False}})
     fired = [env.last_info["fired"]]
     fu = None
@@ -336,7 +353,8 @@ def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int,
     elif follow_up:
         fu = {"fired": False, "reason": "no shot left in the budget for a follow-up"}
     obs, _ = env.wait_until_rest()
-    return {"ball_before": [round(v, 1) for v in ball], "angle": round(target["angle"], 2), "power": power,
+    return {"ball_before": [round(v, 1) for v in ball], "aim": [round(v, 1) for v in aim],
+            "angle": round(angle, 2), "power": power,
             "follow_up": fu, "shots_fired": sum(fired), "ball_after": [round(v, 1) for v in obs["ball_position"]],
             "in_hole": obs["in_hole"]}
 
