@@ -1,0 +1,5 @@
+{
+  "description": "Model settings shared by every agent that calls the vision-language model (Explorer, Boundary-Breaker with --picker vlm, later the Verifier), in baseline and coordinated runs. Read by llm.model_settings().",
+  "temperature": 0.7,
+  "seed_scheme": "each request carries a model seed derived from '<agent>/<run seed>' (llm.model_seed), so a run is reproducible and different runs and agents get different seeds"
+}

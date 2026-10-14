@@ -37,10 +37,17 @@ not matter for targets because the angle is computed in game pixels.
 
 The target must be two finite numbers inside the image and not on the ball; power
 must be in 0..1. An invalid reply is retried once with the problem explained, then
-ShotError.
+ShotError. Every invalid reply is kept in shooter.invalid_replies for the run log.
+
+Sampling: the temperature comes from harness/configs/model.json (model_settings()),
+shared by every agent. Each shooter can be given a seed key such as
+"explorer/12346"; model_seed() turns it into an integer seed sent with every request
+(Ollama options.seed, Gemini GenerateContentConfig.seed), so a run is reproducible
+while different runs and agents sample differently.
 """
 
 import base64
+import hashlib
 import json
 import math
 import os
@@ -61,6 +68,18 @@ OLLAMA_KEEP_ALIVE = "30m"
 # qwen3-vl:4b since Ollama 0.40).
 OLLAMA_NO_THINK_PREFILL = {"role": "assistant", "content": "<think>\n\n</think>\n\n"}
 TRANSIENT = {429, 500, 503}
+MODEL_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "configs", "model.json")
+
+
+def model_settings() -> dict:
+    """Shared model settings (temperature) from harness/configs/model.json."""
+    with open(MODEL_CONFIG, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def model_seed(key: str) -> int:
+    """Stable integer model seed from a key like "explorer/12346" (Python's hash() is salted per process)."""
+    return int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big") & 0x7FFFFFFF
 
 SHOT_SCHEMA = {
     "type": "object",
@@ -196,18 +215,24 @@ class Shooter:
     frame = PixelFrame()
     server_version: str | None = None  # e.g. the Ollama version, logged with each run
 
-    def __init__(self, model: str, temperature: float, timeout_s: float, max_retries: int, log):
+    def __init__(self, model: str, temperature: float, timeout_s: float, max_retries: int, log,
+                 seed_key: str | None = None):
         self.model = model
         self.temperature = temperature
+        self.seed_key = seed_key
+        self.seed = model_seed(seed_key) if seed_key else None
         self.timeout_s = timeout_s
         self.max_retries = max_retries
         self.log = log
         self.call_seconds: list[float] = []  # every request, including failed ones
         self.retry_waits: list[float] = []
+        self.questions = 0                    # ask() calls
+        self.invalid_replies: list[dict] = []  # every rejected reply: question no., attempt, problem, reply
 
     def ask(self, png: bytes, prompt: str, parse, schema: dict) -> dict:
         """Send screenshot + prompt; parse(text) validates the JSON reply (raising InvalidShot).
         An invalid reply is retried once with the problem explained, then ShotError."""
+        self.questions += 1
         problem = None
         for attempt in (1, 2):
             text = self._generate(png, prompt if attempt == 1 else
@@ -217,8 +242,17 @@ class Shooter:
                 return parse(text)
             except InvalidShot as e:
                 problem = str(e)
+                self.invalid_replies.append({"question": self.questions, "attempt": attempt, "problem": problem,
+                                             "reply": text[:300]})
                 self.log(f"  invalid reply (attempt {attempt}): {problem}")
         raise ShotError(f"no valid reply after 2 attempts; last problem: {problem}")
+
+    def sampling(self) -> dict:
+        """What to record in a run log about this shooter's sampling and reply quality."""
+        return {"temperature": self.temperature, "model_seed": self.seed, "model_seed_key": self.seed_key,
+                "questions": self.questions, "invalid_replies": len(self.invalid_replies),
+                "invalid_reply_log": self.invalid_replies,
+                "failed_questions": sum(1 for r in self.invalid_replies if r["attempt"] == 2)}
 
     def choose(self, png: bytes, prompt: str, ball: tuple[float, float] | None = None) -> dict:
         """Ask for one shot. Returns {"target" (model's frame), "target_game_xy" (game pixels),
@@ -252,9 +286,10 @@ class OllamaShooter(Shooter):
     frame = GridFrame()
 
     def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
-                 max_retries: int = 3, url: str | None = None, load_timeout_s: float = 600.0, log=print):
+                 max_retries: int = 3, url: str | None = None, load_timeout_s: float = 600.0, log=print,
+                 seed_key: str | None = None):
         super().__init__(model or os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
-                         temperature, timeout_s, max_retries, log)
+                         temperature, timeout_s, max_retries, log, seed_key)
         self.url = (url or os.environ.get("OLLAMA_URL") or DEFAULT_OLLAMA_URL).rstrip("/")
         # Load the model now and keep it loaded, so the slow first load is not a shot's call.
         t0 = time.perf_counter()
@@ -282,8 +317,11 @@ class OllamaShooter(Shooter):
             return json.loads(r.read())
 
     def _generate(self, png: bytes, prompt: str, schema: dict) -> str:
+        options = {"temperature": self.temperature}
+        if self.seed is not None:
+            options["seed"] = self.seed
         body = {"model": self.model, "stream": False, "format": "json", "think": False,
-                "keep_alive": OLLAMA_KEEP_ALIVE, "options": {"temperature": self.temperature},
+                "keep_alive": OLLAMA_KEEP_ALIVE, "options": options,
                 "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(png).decode()]},
                              OLLAMA_NO_THINK_PREFILL]}
         for attempt in range(self.max_retries + 1):
@@ -313,7 +351,7 @@ class GeminiShooter(Shooter):
     frame = PixelFrame()
 
     def __init__(self, model: str | None = None, temperature: float = 0.0, timeout_s: float = 60.0,
-                 max_retries: int = 6, max_wait_s: float = 300.0, log=print):
+                 max_retries: int = 6, max_wait_s: float = 300.0, log=print, seed_key: str | None = None):
         import httpx  # imported here so the local backend works without the Gemini packages
         from google import genai
         from google.genai import errors, types
@@ -321,7 +359,7 @@ class GeminiShooter(Shooter):
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
             raise ShotError("GEMINI_API_KEY is not set in this environment.")
-        super().__init__(resolve_model(model), temperature, timeout_s, max_retries, log)
+        super().__init__(resolve_model(model), temperature, timeout_s, max_retries, log, seed_key)
         self.max_wait_s = max_wait_s
         self._types = types
         self.server_version = f"google-genai {getattr(__import__('google.genai', fromlist=['x']), '__version__', '?')}"
@@ -330,7 +368,8 @@ class GeminiShooter(Shooter):
 
     def _generate(self, png: bytes, prompt: str, schema: dict) -> str:
         config = self._types.GenerateContentConfig(
-            response_mime_type="application/json", response_json_schema=schema, temperature=self.temperature)
+            response_mime_type="application/json", response_json_schema=schema, temperature=self.temperature,
+            seed=self.seed)  # Gemini documents the seed as best-effort: same seed usually, not always, same reply
         contents = [self._types.Part.from_bytes(data=png, mime_type="image/png"), prompt]
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
@@ -353,13 +392,16 @@ class GeminiShooter(Shooter):
         raise AssertionError("unreachable")
 
 
-def make_shooter(llm: str = DEFAULT_LLM, model: str | None = None, temperature: float = 0.0,
-                 timeout_s: float = 60.0, log=print) -> Shooter:
-    """Build the chosen backend. No automatic fallback to the other one."""
+def make_shooter(llm: str = DEFAULT_LLM, model: str | None = None, temperature: float | None = None,
+                 timeout_s: float = 60.0, log=print, seed_key: str | None = None) -> Shooter:
+    """Build the chosen backend. No automatic fallback to the other one. temperature None = the
+    shared setting in configs/model.json; seed_key (e.g. "explorer/12346") sets the model seed."""
+    if temperature is None:
+        temperature = float(model_settings()["temperature"])
     if llm == "local":
-        return OllamaShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log)
+        return OllamaShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log, seed_key=seed_key)
     if llm == "gemini":
-        return GeminiShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log)
+        return GeminiShooter(model=model, temperature=temperature, timeout_s=timeout_s, log=log, seed_key=seed_key)
     raise ShotError(f"unknown --llm {llm!r}; choose one of {', '.join(LLM_CHOICES)}")
 
 

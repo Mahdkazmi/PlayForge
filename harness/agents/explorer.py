@@ -117,14 +117,14 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     leftover shots go to the least-covered level). Returns a result dict with the shot log.
     walls: optional extra observer (e.g. wall_coverage.WallCoverage), only measured, never used to choose."""
     coverage = coverage or Coverage()
-    shooter = make_shooter(llm, temperature=0.0, timeout_s=60, log=log)
+    shooter = make_shooter(llm, timeout_s=60, log=log, seed_key=f"explorer/{seed}")  # temperature: configs/model.json
     frame = shooter.frame
     shots_log: list[dict] = []
     failed: dict[str, list] = {}   # level -> chosen spots where the ball did not stop (dropped)
     visit_no = [0]
     t_start = time.perf_counter()
     log(f"Explorer: backend {shooter.backend}, model {shooter.model}, server {shooter.server_version}, "
-        f"{total_shots} shots, seed {seed}")
+        f"{total_shots} shots, seed {seed}, temperature {shooter.temperature}, model seed {shooter.seed}")
 
     def play_level(env, level: str, budget: int, label: str, levels_after: int) -> dict:
         """One visit to a level (see agents.common.run_levels)."""
@@ -209,6 +209,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
               "levels_reached": list(dict.fromkeys(v["level"] for v in sched["visits"])), "visits": sched["visits"],
               "seconds": round(elapsed, 1), "api_calls": len(shooter.call_seconds),
               "api_seconds": [round(s, 2) for s in shooter.call_seconds], "retry_waits": shooter.retry_waits,
+              **shooter.sampling(),
               "stopped_within_60px": near,
               "coverage": {n: round(coverage.percent(n), 1) for n in coverage.levels}, "shot_log": shots_log}
     result["log_path"] = save_run_log(result, "explorer", log)

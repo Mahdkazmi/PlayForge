@@ -370,7 +370,8 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
                          godot: str | None = None, log=print, llm: str = DEFAULT_LLM) -> dict:
     coverage = coverage or Coverage()
     walls = walls or WallCoverage()
-    shooter = make_shooter(llm, temperature=0.0, timeout_s=60, log=log) if picker == "vlm" else None
+    shooter = (make_shooter(llm, timeout_s=60, log=log, seed_key=f"boundary_breaker/{seed}")  # temperature: configs/model.json
+               if picker == "vlm" else None)
     rng = random.Random(f"boundary_breaker/{seed}")  # every random choice of the run comes from here
     turns: list[dict] = []
     traces: list[str] = []
@@ -471,6 +472,8 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
     result = {"agent": "boundary_breaker", "picker": picker, "seed": seed, "bugs": list(bugs),
               "backend": shooter.backend if shooter else None, "model": shooter.model if shooter else None,
               "server_version": shooter.server_version if shooter else None,
+              **(shooter.sampling() if shooter else {"temperature": None, "model_seed": None, "questions": 0,
+                                                      "invalid_replies": 0}),
               "shots": total_shots - sched["shots_left"], "planned_shots": total_shots, "turns": len(turns),
               "follow_ups_fired": sum(1 for t in turns if t["follow_up"] and t["follow_up"]["fired"]),
               "stopped_early": sched["stopped"], "visits": sched["visits"],
