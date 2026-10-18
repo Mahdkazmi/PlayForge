@@ -1,0 +1,221 @@
+# CLAUDE.md: PLAY FORGE
+
+Context for Claude Code working in this repo. Read it fully before making changes.
+Facts below were checked against the code on 2026-10-18. If the code says otherwise, the code wins: fix this file.
+Many facts here (versions, settings, results, status, design choices) are **a snapshot as of mid-Oct 2026** and are expected to change. Treat them as the current state, not permanent truths, and update this file when they change.
+
+---
+
+## 1. What this project is
+
+**PLAY FORGE** is a Final Year Project (BS Data Science, FAST-NUCES Islamabad, School of Computing). It is a **coordinated multi-agent exploratory QA system for Godot games**: AI agents play a game, automatic invariant checks catch bugs, and the system produces minimal, replayable bug reports for indie developers.
+
+- **Stream B** (real-world product), so it must be a working, deployable system with systematic evaluation, not just results.
+- **Primary novelty:** closed-loop, budget-coordinated multi-agent testing. A Coordinator splits a limited exploration budget between agents every round, using live signals (coverage gain, a shared suspicion map), and redirects them. Comparison point: naive "parallel independent agents".
+- **Secondary novelty:** reproducibility-confidence scoring (replay each bug N times and report how often it comes back).
+- **Tertiary novelty:** save/load persistence invariant check.
+- **Also in scope:** a Verifier Agent that screens candidate violations for contextual validity before escalation (LLM false-positive filtering, borrowed from static security analysis), and delta-debug minimisation of bug traces.
+- **No training or fine-tuning in the committed scope.** Bug detection uses deterministic invariant rules. Models are used zero-shot for exploration decisions (and later the Verifier), and no bug dataset is needed. Fine-tuning (for example on our own run logs) is an optional future extension, only if zero-shot performance proves insufficient. The planned Coordinator's UCB1 bandit adapts online during a run; that is not training.
+- **Game-agnostic by design (goal):** ideally only the Engine Test Hook and the per-game config change when a new game is added. Keep game-specific logic out of the core.
+
+## 2. Test game
+
+- **Current test game: 2DGolf** by Sidremus. Made in Godot 4.2; currently run in **Godot 4.7.2**. Mouse-drag shots, 4 levels, par 2 each. The original game scripts were 279 lines of GDScript (commit `d60fd56`); with the planted bugs they are now 335 lines, plus our 563-line `test_hook.gd`.
+- **At the last check, the 2DGolf repo had no license.** The author gave permission for use in this FYP; keep that reply on record. Don't redistribute or publish a modified version beyond what that permission covers. (Not checkable from the code. Note that the PlayForge repo, which includes the modified game, is public on GitHub.)
+- Game facts below describe the current (modified) version and can change if the game is edited.
+- Physics: RigidBody2D, no gravity, bounce 1.0, continuous collision on, **120 physics ticks/s** (`project.godot`; the harness also starts Godot with `--fixed-fps 120`). Damping: the ball has `linear_damp = 0.3` (`scenes/ball.tscn`), which combines at runtime with the project default 0.1 to an **effective 0.4** (reported as `level_info["effective_linear_damp"]`, measured 0.408). On top of that, `ball.gd` `_integrate_forces` (~line 137) brakes the ball a little more each tick. A full-power shot takes about 10–20 s of game time to come to rest.
+- A shot is one vector: power = drag length / 450 px (max 1.0, `Game.max_mouse_line_length`), impulse = direction × 1578 × power (`Game.shot_power = 1998 - 420`). Shots add to the current velocity, so >1578 px/s can be legitimate after several quick shots.
+- **Shooting while moving is on by default** (`Game.can_shoot_while_moving = true`), so `can_shoot` is always true; only if that option is turned off is it `speed ≤ 50 px/s` (`Game.min_shooting_velocity`). The Boundary-Breaker's follow-up shots rely on this.
+- Scoring (`goal.gd`): the ball must stay in the goal area 0.6 s, be within 6 px of the hole centre and move ≤ 10 px/s. Then `Ball.score()` sets `freeze = true` (in hole = `Ball.freeze == true`).
+- Playable area x 204–1718, y 205–877 on every level (game resolution 1920×1080; the harness window is 1280×720). Ball node: `/root/Level/Ball`.
+- When the code was reviewed, the only gameplay randomness was the ball's random start offset of up to 15 px (`start_offset_range = 15` in `game.gd`, applied in `ball.gd` ~lines 169–170). Sound pitch is also random but doesn't affect play.
+- **Determinism rules:** use the same Godot build and the same machine for exact replays (physics isn't guaranteed to repeat across versions or computers); a fresh game process per run, and per level (the window closes and reopens at each level change); the seed is applied at startup and on every level load. Shots are fired between physics frames ("idle" phase), like mouse input, so traces replay exactly. A sleeping ball reports a shot's new velocity one tick late.
+- **Keyboard and mouse are NOT disabled in test mode.** `game.gd` `_input` (~lines 50–55) still handles Esc (`ui_cancel`: quits the game), R (`reload`: reloads the level) and Alt+Enter (`toggle_fullscreen`), and `ball.gd` still takes mouse shots (`shoot` action) and right-click (`cancel_shot`). Don't click or press keys in the game window during a run or a demo recording: it can end the run or add an unrecorded shot.
+
+## 3. Repo layout
+
+```
+PlayForge/
+├── CLAUDE.md
+├── README.md
+├── documents/                 # SRS.pdf (PLAY FORGE Software Requirements Specification)
+├── diagrams/                  # use case, ERD, sequence, architecture (PNG/PDF)
+├── forms/                     # FYP forms (Form10.pdf, Form13.pdf)
+├── games/2DGolf/              # the Godot project: 2DGolf + test hook
+│   ├── project.godot          # autoloads Game (game.gd) and TestHook (test_hook.gd); 120 ticks/s
+│   ├── test_hook.gd           # autoload; TCP command server on 127.0.0.1 only; record/replay;
+│   │                          #   stores Game.rng_seed on reset (~line 214); level_info incl. wall geometry
+│   ├── game.gd                # settings; seeds global RNG from rng_seed (~line 44); start_offset_range;
+│   │                          #   reads planted bugs from --bug=name[,name]
+│   ├── level.gd               # re-seeds RNG on every level load (~line 6); wall_gap bug
+│   ├── ball.gd                # start offset (~lines 169-170), shot logic, extra braking (~line 137);
+│   │                          #   wall_speedup, power_overflow, fast_wall_shot bugs
+│   ├── goal.gd                # hole check; hole_offset bug
+│   └── scenes/                # level_01..04.tscn, ball.tscn, goal.tscn, menus
+└── harness/                   # Python side (requirements.txt)
+    ├── golf_env.py            # gym-style env; starts Godot (needs $GODOT); reset(seed) sends the seed (~line 131)
+    ├── invariant_monitor.py   # the 6 invariant rules (see §4)
+    ├── test_invariant_monitor.py  # monitor unit tests (plain script, no pytest)
+    ├── bugs.json              # answer key: planted bugs + expected rule; known_anomalies
+    ├── coverage.py            # cell coverage (40 px grid)
+    ├── wall_coverage.py       # wall coverage (segments hit faster than 600 px/s)
+    ├── shot_planner.py        # builds candidate shots for the Explorer (deterministic)
+    ├── llm.py                 # Ollama + Gemini calls; model_settings() ~74, model_seed() ~80,
+    │                          #   one-retry logic in Shooter.ask() ~232-248, seed sent ~322 (Ollama), ~372 (Gemini)
+    ├── agents/
+    │   ├── explorer.py        # Explorer agent (VLM); temperature from configs/model.json (~line 120)
+    │   ├── boundary_breaker.py# Boundary-Breaker (heuristic by default; own seeded RNG; --picker vlm = ablation)
+    │   └── common.py          # LEVELS, shared level schedule (run_levels), save_run_log
+    ├── random_agent.py        # random agent (one level)
+    ├── monitored_agent.py     # random agent over all 4 levels under the monitor
+    ├── bug_baseline.py        # random-agent bug baseline (all planted bugs + clean)
+    ├── independent_baseline.py# crash-safe baseline runner, both agents, no Coordinator (~line 94 passes seed)
+    ├── explorer_bug_eval.py   # older Explorer-only bug evaluation (Step 20)
+    ├── compare_agents.py      # random vs Explorer coverage comparison
+    ├── demo_mid1.py           # Mid-1 screen-recording demo
+    ├── run_replays.py         # replay a trace N times, compare hashes and checkpoints
+    ├── monitor_trace.py       # replay a trace under the monitor
+    ├── replay.gd, sim_mouse_player.gd  # headless replay / simulated mouse player
+    ├── safe_io.py             # crash-safe JSON save (temp file + rename, keeps .bak)
+    ├── vlm_smoke_test.py, local_vlm_check.py  # old model diagnostics
+    ├── configs/
+    │   ├── model.json         # model settings, incl. "temperature": 0.7
+    │   └── independent_baseline.json  # agents, budgets, conditions, seeds for the baseline
+    ├── traces/                # committed reference traces (hashes tracked; never write test runs here)
+    ├── results/               # result JSON files (committed)
+    └── out/                   # logs and run outputs, e.g. demo_mid1_part1..3.log (git-ignored)
+```
+
+Line numbers are approximate and will drift.
+
+## 4. Architecture
+
+**Built so far:**
+- **Harness:** our own **TCP test hook** inside the game (autoload, listens on 127.0.0.1 only) plus a Python gym-style env. We currently don't use Open Godot MCP; older docs that mention it are outdated.
+- **Explorer Agent (VLM):** gets a screenshot and a numbered menu of candidate targets from the shot planner, picks one, and gives a short reason; the code computes angle and power. In the temp-0 runs it played gentle shots and headed for the hole early.
+- **Boundary-Breaker Agent:** currently a **rules-based heuristic** (full-power shots at course-outline pieces, obstacle edges and corners, random aim point along each target, follow-up shots with probability 0.5) that doesn't call the model. A VLM-picker version (`--picker vlm`) exists as an **ablation**. Its parameters must not be tuned to the planted bugs.
+- **Invariant Monitor** (`invariant_monitor.py`): deterministic checks on every physics tick. The full list of rules:
+  `invalid_state`, `impossible_speed`, `out_of_bounds`, `never_rests`, `hole_mismatch`, `stroke_mismatch`.
+- **Planted bugs** (`harness/bugs.json`, switched on with `--bug=`; the answer key for evaluation), with the rule expected to catch each:
+  `wall_speedup` → `impossible_speed`, `power_overflow` → `impossible_speed`, `fast_wall_shot` → `impossible_speed`, `wall_gap` → `out_of_bounds`, `hole_offset` → `hole_mismatch`; plus `clean` (no bug) as the false-alarm control.
+- **Known pre-existing anomaly** (original game behaviour, not a planted bug, not counted as a false alarm): `level04_zone_bounce` (`never_rests` near level 4's push zones), with an extra observed case in `observed_cases`.
+- **Random agent:** `random_agent.py` / `monitored_agent.py`; the bug baseline is `bug_baseline.py` (50 random shots over all 4 levels, game seed 12345+i, agent seed i). The committed random results are `harness/results/explorer_bug_eval_2026-10-13/random_bug_baseline.json`.
+- **Independent baseline runner:** both agents with no Coordinator, 25 shots each (50 total, the same as random). Crash-safe.
+
+**Planned (not built as of mid-Oct 2026):**
+- **Coordinator (as designed):** Budget Allocator (UCB1 bandit) + Shared Suspicion Map + Coverage Tracker; re-splits the budget every round. *This is the main novelty: highest priority after Mid-1.*
+- **Verifier Agent:** upholds or dismisses candidate violations, writes a dismissed log with reasons.
+- **Delta-Debug Minimiser**, **Reproducibility Scorer**, **Replay Engine**, **Bug Report Store**, **Dashboard** (coverage heatmap, suspicion map, budget split, bug reports with confidence %, dismissed candidates). Exact replay of a single trace already works (`run_replays.py`).
+- **Save/load persistence invariant.**
+- Decided against for now: a third exploration agent (it dilutes the budget and has no clean role). Revisit only with a clear reason.
+
+Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture (PLAY FORGE, 8 layers). Their names may still say "Open Godot MCP" or other old terms; see §8.
+
+## 5. Model setup
+
+- **Current local model:** `qwen3-vl:4b` via **Ollama 0.40.3** on the dev PC (Ryzen 5 3600, 16 GB RAM, GTX 1660 Super). The model and versions may change; check `configs/model.json` and the versions recorded in the results. On this setup an Explorer model call takes about 15 s with a new screenshot (about 2–3 s if the same image was sent before). Ollama doesn't start by itself after a reboot: run `ollama serve`. The harness loads the model at start and asks Ollama to keep it loaded for 30 min (`OLLAMA_KEEP_ALIVE` in `llm.py`); after that it unloads and the next first call is slow.
+- **Gemini** path exists in `llm.py` as an alternative; it's currently unused because of API costs. The key is read only from the `GEMINI_API_KEY` environment variable (the code doesn't load a `.env` file). **The API key must never be committed or written to a file.** Note: there is no `.gitignore` entry for `.env` at the moment (only `games/2DGolf/.gitignore`: `.godot/`, and `harness/.gitignore`: `out/`, `__pycache__/`); add one before ever creating a `.env` file.
+- **Temperature: one setting only**, in `configs/model.json` (currently `"temperature": 0.7`), read by `llm.model_settings()` and used by every agent that calls the model, in baseline and coordinated modes alike. Don't hard-code temperatures in agent code. (`vlm_smoke_test.py` and `local_vlm_check.py` are old diagnostics that set their own; leave them.)
+- **Model seed:** derived from `"<agent>/<run seed>"`, e.g. `explorer/12346` (`llm.model_seed`, a SHA-256 of the key), and sent in the Ollama request options and to Gemini (best effort there). In testing, the same seed gave identical runs and different seeds gave different runs. Ollama on a GPU isn't guaranteed to repeat exactly, so re-check after model or Ollama updates.
+- **Invalid model replies:** currently one retry; if both attempts fail, that agent's run stops. Every rejected reply is logged (question number, attempt, problem, reply text), and results count questions asked, invalid replies and failed questions.
+- Each run's results record temperature, model seed and how the seed was made.
+- Why temperature 0.7 was chosen: at temperature 0 with no seed sent, the Explorer was deterministic. Its three seeds were near-copies (only the 15 px start offset differed), which made the baseline effectively a single run.
+
+## 6. Evaluation
+
+- Current setup (may be extended, e.g. more seeds; set in `configs/independent_baseline.json`):
+- **Seeds:** 12346, 12347, 12348. **Conditions:** `clean`, `wall_speedup`, `power_overflow`, `hole_offset`, `fast_wall_shot`, `wall_gap` → 6 × 3 = 18 runs. About 8 min per run, so about 2.5 h for all 18.
+- **Budget (current):** 25 shots per agent (50 combined) vs random 50. Always compare **total** budget; don't say "half the shots per agent" as if it were a win.
+- **Metrics:** bug caught (y/n), shot of first catch, false alarms in clean runs, other/unexplained violations, coverage (% grid cells, % walls) per agent and combined, invalid replies.
+- **Shot-0 convention:** `power_overflow` is caught during the first shot, before the counter goes up, so results record it as shot 0 (the demo prints shot 1). Random results use the same convention.
+- **Bugs that separated the systems in the temp-0 results:** `hole_offset`, `fast_wall_shot` and `wall_gap`. `wall_speedup` and `power_overflow` were caught almost immediately by everything, random included; they prove the detectors work, not that the agents are smart.
+- **Results files: never overwrite or delete old results.**
+  - `b499af3`: temperature-0 baseline, `harness/results/independent_baseline.json` + `independent_baseline_runs/` (historic record; the Explorer seeds are near-duplicates).
+  - Temperature 0.7 writes to `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). The file name follows the temperature in `configs/model.json`.
+  - Currently the runner refuses to mix results made with different settings, never reuses runs from another temperature, and `--report` only reads. Keep these protections.
+  - Older results: `results/explorer_bug_eval_step20.json` (Explorer alone, Step 20), `results/explorer_bug_eval_2026-10-13/` (incl. the random baseline), `results/bb_quick_check_step23.json` (Boundary-Breaker quick check).
+- **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer shot 6 vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
+- The coordinated runs must use the **same** setup (seeds, budgets, temperature, conditions) so the comparison stays fair.
+
+## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
+
+Every script that starts the game needs the `GODOT` environment variable (or `--godot PATH`), pointing at the Godot 4.7.2 console exe:
+`C:/Users/PC/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`.
+
+```
+# Demo (~3 min; seed 12346; game window visible, real speed)
+python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2,3, --godot PATH
+
+# Independent baseline (18 runs, ~2.5 h)
+python independent_baseline.py           # fresh start; refuses if results already exist
+python independent_baseline.py --resume  # continue after an interruption (skips complete runs)
+python independent_baseline.py --report --out results/independent_baseline.json   # table only, read-only
+#   other flags: --conditions a,b  --seeds 12346,12347  --shots-per-agent N (dry runs)
+#                --out PATH  --config PATH  --godot PATH
+#   dry run example: --conditions fast_wall_shot --seeds 12346 --shots-per-agent 4 --out <scratch file>
+
+# Random agent
+python bug_baseline.py                   # random bug baseline; flags --runs 5 --shots 50 --jobs 4 (writes out/bug_baseline.json)
+python monitored_agent.py --bug hole_offset --seed 12346 --agent-seed 1 --shots 50   # one random run under the monitor
+python random_agent.py --seed 12345 --agent-seed 7 --shots 8   # random shots on one level, writes a trace
+
+# Single-agent quick checks
+python agents/explorer.py --bug hole_offset --seed 12346 --shots 6          # flags: --llm local|gemini
+python agents/boundary_breaker.py --picker heuristic --bug fast_wall_shot --seed 12346 --shots 50
+#   (--picker vlm = the VLM ablation; --llm local|gemini)
+
+# Tests and replays
+python test_invariant_monitor.py         # monitor unit tests (8 checks)
+python run_replays.py traces/level01_4shots.json -n 3   # exact-replay check (hashes + checkpoints)
+python monitor_trace.py traces/anomaly_level04_zone_bounce.json   # replay a trace under the monitor
+```
+
+Reference final hashes (must not change; replay each with `run_replays.py`): `level01_4shots` 7719e1f6b5ec6549, `level01_mouse_sim` 68ffe91fd2c40c93, `level01_random_agent` 850e8342e005c602, `my_run` dba3dd19e3d21875; `anomaly_level04_zone_bounce` must match all 81 recorded checkpoints.
+
+Demo details (from the test runs; recheck if agents or settings change): Part 1 Boundary-Breaker catches power_overflow on shot 1 (~26 s); Part 2 Explorer catches hole_offset on shot 2 (~36 s); Part 3 Boundary-Breaker on clean, 5 shots, no false alarms (~2 min). In two test runs, the same seed gave the same shots. Committed as `d7116cc`. (Its docstring mentions a `--no-pause` flag that doesn't exist.)
+
+## 8. Outdated terms: fix wherever they appear (docs, slides, diagrams, comments)
+
+| Old | Correct |
+|---|---|
+| racing game | golf test game (2DGolf) |
+| Open Godot MCP | our own TCP test hook / harness |
+| Qwen2.5-VL-7B | qwen3-vl:4b |
+| Boundary-Breaker (VLM) | rules-based; VLM picker is an ablation |
+| Anthropic API in `vlm_agent.py` (old scaffold) | Ollama (local), Gemini optional |
+
+## 9. Status and next steps (snapshot as of mid-Oct 2026; update as work progresses)
+
+FYP stages: Proposal ✅ → **Mid-1 (current)** → Final-1 → Mid-2 → Final-2.
+
+Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest subsystem prototyped). Done: SRS (in `documents/`), 4 diagrams, harness + both agents + invariants + planted bugs + random agent + baseline runner, temperature/seed fix, demo script.
+
+Left for Mid-1:
+1. Record and edit the demo video (OBS Display Capture, because the game window reopens per level; speed Part 3 up 4× with a label; warm up Ollama first; don't touch the game window while recording). Postponed for now.
+2. Rerun the full 18-run baseline at temperature 0.7; compare temp 0 vs 0.7 on hole_offset / fast_wall_shot / wall_gap.
+3. Mid-1 report and slides, using the temp-0.7 numbers and the §8 wording fixes. Check with the supervisor whether a separate SDS (design spec) is required.
+4. Team ownership split (who owns what; each member must be able to defend their part).
+5. Optional: Coordinator skeleton.
+
+Planned after Mid-1, toward Final-1 (working core end to end); the order may change: Coordinator → coordinated-vs-independent comparison → delta-debug → basic bug report/dashboard → then Verifier, reproducibility scoring, persistence invariant.
+
+Open issue as of the temp-0 baseline: `wall_gap` wasn't caught by any agent or by random (it was caught 1/3 in an earlier 50-shot quick check). It's a key test for the Coordinator.
+
+## 10. Rules for working in this repo
+
+- **Don't push unless asked.** Committing is fine when the task says so. End commit messages with the attribution lines the session provides. Teammates also push to the repo, so fetch before pushing.
+- **Never commit secrets** (`.env`, API keys).
+- **Never overwrite or delete results or logs**; new settings get new result files. Never write test runs into `harness/traces/`.
+- **Read-only first** for investigations: report findings with file paths and lines, then wait before changing code.
+- Keep the agents and baseline code unchanged when building demos or tools around them; wrap, don't edit.
+- Keep the core game-agnostic: game specifics go in the test hook and per-game config.
+- Determinism matters: any new randomness must come from the run seed; log seeds and settings in every result.
+- One config source for shared settings (temperature, model, budgets). No hidden per-file overrides.
+- Before a long run, say roughly how long it will take (use earlier logged timestamps).
+
+## 11. How to talk to Mahd (owner)
+
+- Direct, concise and in plain language. Avoid jargon, or explain it.
+- Give **one step at a time** for implementation work and wait for him to finish it.
+- Act as a partner: when he proposes something, give pros and cons and recommend the best option instead of just doing it. He's a beginner, so he wants honest critique.
+- Flag anything that would weaken the evaluation in front of an FYP panel (unfair comparisons, duplicate runs, cherry-picking).
