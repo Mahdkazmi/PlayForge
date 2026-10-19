@@ -1,7 +1,7 @@
 # CLAUDE.md: PLAY FORGE
 
 Context for Claude Code working in this repo. Read it fully before making changes.
-Facts below were checked against the code on 2026-10-18. If the code says otherwise, the code wins: fix this file.
+Facts below were checked against the code on 2026-10-18; results and status updated 2026-10-19. If the code says otherwise, the code wins: fix this file.
 Many facts here (versions, settings, results, status, design choices) are **a snapshot as of mid-Oct 2026** and are expected to change. Treat them as the current state, not permanent truths, and update this file when they change.
 
 ---
@@ -38,7 +38,7 @@ Many facts here (versions, settings, results, status, design choices) are **a sn
 PlayForge/
 ├── CLAUDE.md
 ├── README.md
-├── documents/                 # SRS.pdf (PLAY FORGE Software Requirements Specification)
+├── documents/                 # SRS.pdf (PLAY FORGE Software Requirements Specification, 16 pages, updated 2026-10-18)
 ├── diagrams/                  # use case, ERD, sequence, architecture (PNG/PDF)
 ├── forms/                     # FYP forms (Form10.pdf, Form13.pdf)
 ├── games/2DGolf/              # the Godot project: 2DGolf + test hook
@@ -113,27 +113,36 @@ Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture
 
 ## 5. Model setup
 
-- **Current local model:** `qwen3-vl:4b` via **Ollama 0.40.3** on the dev PC (Ryzen 5 3600, 16 GB RAM, GTX 1660 Super). The model and versions may change; check `configs/model.json` and the versions recorded in the results. On this setup an Explorer model call takes about 15 s with a new screenshot (about 2–3 s if the same image was sent before). Ollama doesn't start by itself after a reboot: run `ollama serve`. The harness loads the model at start and asks Ollama to keep it loaded for 30 min (`OLLAMA_KEEP_ALIVE` in `llm.py`); after that it unloads and the next first call is slow.
+- **Current local model:** `qwen3-vl:4b` via **Ollama 0.40.3** on the dev PC (Ryzen 5 3600, 16 GB RAM, GTX 1660 Super). The model and versions may change; check `configs/model.json` and the versions recorded in the results. On this setup an Explorer model call takes about 15–17 s with a new screenshot (17 s on average in the temp-0.7 baseline; about 2–3 s if the same image was sent before). Ollama doesn't start by itself after a reboot: run `ollama serve`. The harness loads the model at start and asks Ollama to keep it loaded for 30 min (`OLLAMA_KEEP_ALIVE` in `llm.py`); after that it unloads and the next first call is slow.
 - **Gemini** path exists in `llm.py` as an alternative; it's currently unused because of API costs. The key is read only from the `GEMINI_API_KEY` environment variable (the code doesn't load a `.env` file). **The API key must never be committed or written to a file.** Note: there is no `.gitignore` entry for `.env` at the moment (only `games/2DGolf/.gitignore`: `.godot/`, and `harness/.gitignore`: `out/`, `__pycache__/`); add one before ever creating a `.env` file.
 - **Temperature: one setting only**, in `configs/model.json` (currently `"temperature": 0.7`), read by `llm.model_settings()` and used by every agent that calls the model, in baseline and coordinated modes alike. Don't hard-code temperatures in agent code. (`vlm_smoke_test.py` and `local_vlm_check.py` are old diagnostics that set their own; leave them.)
 - **Model seed:** derived from `"<agent>/<run seed>"`, e.g. `explorer/12346` (`llm.model_seed`, a SHA-256 of the key), and sent in the Ollama request options and to Gemini (best effort there). In testing, the same seed gave identical runs and different seeds gave different runs. Ollama on a GPU isn't guaranteed to repeat exactly, so re-check after model or Ollama updates.
-- **Invalid model replies:** currently one retry; if both attempts fail, that agent's run stops. Every rejected reply is logged (question number, attempt, problem, reply text), and results count questions asked, invalid replies and failed questions.
+- **Invalid model replies:** currently one retry; if both attempts fail, that agent's run stops. Every rejected reply is logged (question number, attempt, problem, reply text), and results count questions asked, invalid replies and failed questions. In the temp-0.7 baseline there were 0 invalid replies in 450 Explorer questions.
 - Each run's results record temperature, model seed and how the seed was made.
 - Why temperature 0.7 was chosen: at temperature 0 with no seed sent, the Explorer was deterministic. Its three seeds were near-copies (only the 15 px start offset differed), which made the baseline effectively a single run.
 
 ## 6. Evaluation
 
 - Current setup (may be extended, e.g. more seeds; set in `configs/independent_baseline.json`):
-- **Seeds:** 12346, 12347, 12348. **Conditions:** `clean`, `wall_speedup`, `power_overflow`, `hole_offset`, `fast_wall_shot`, `wall_gap` → 6 × 3 = 18 runs. About 8 min per run, so about 2.5 h for all 18.
+- **Seeds:** 12346, 12347, 12348. **Conditions:** `clean`, `wall_speedup`, `power_overflow`, `hole_offset`, `fast_wall_shot`, `wall_gap` → 6 × 3 = 18 runs. About 9 min per run at temp 0.7 (8 min at temp 0), so about 2 h 45 min for all 18.
 - **Budget (current):** 25 shots per agent (50 combined) vs random 50. Always compare **total** budget; don't say "half the shots per agent" as if it were a win.
 - **Metrics:** bug caught (y/n), shot of first catch, false alarms in clean runs, other/unexplained violations, coverage (% grid cells, % walls) per agent and combined, invalid replies.
 - **Shot-0 convention:** `power_overflow` is caught during the first shot, before the counter goes up, so results record it as shot 0 (the demo prints shot 1). Random results use the same convention.
 - **Bugs that separated the systems in the temp-0 results:** `hole_offset`, `fast_wall_shot` and `wall_gap`. `wall_speedup` and `power_overflow` were caught almost immediately by everything, random included; they prove the detectors work, not that the agents are smart.
 - **Results files: never overwrite or delete old results.**
   - `b499af3`: temperature-0 baseline, `harness/results/independent_baseline.json` + `independent_baseline_runs/` (historic record; the Explorer seeds are near-duplicates).
-  - Temperature 0.7 writes to `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). The file name follows the temperature in `configs/model.json`.
+  - Temperature 0.7: `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). Complete (18/18, finished 2026-10-19 on Ollama 0.40.3); **not committed yet** as of 2026-10-19. The file name follows the temperature in `configs/model.json`.
   - Currently the runner refuses to mix results made with different settings, never reuses runs from another temperature, and `--report` only reads. Keep these protections.
   - Older results: `results/explorer_bug_eval_step20.json` (Explorer alone, Step 20), `results/explorer_bug_eval_2026-10-13/` (incl. the random baseline), `results/bb_quick_check_step23.json` (Boundary-Breaker quick check).
+- **Temp-0.7 findings (current numbers; use these in the report):** 4/5 planted bugs caught in all 3 seeds, 0 false alarms in clean runs, no other violations, 0 invalid model replies.
+  - `wall_speedup` 3/3 (Boundary-Breaker, shots 1, 2, 1); random 3/3.
+  - `power_overflow` 3/3 (Boundary-Breaker, shot 0 each); random 3/3.
+  - `hole_offset` 3/3 (Explorer, shots 5, 5, 6; Boundary-Breaker also at 20 and 23 in two runs); random 3/3, avg shot 18.
+  - `fast_wall_shot` 3/3 (Boundary-Breaker, shots 11, 16, 2); random 2/3, avg shot 18.5.
+  - `wall_gap` 0/3; random 0/3.
+  - Coverage combined 48–58% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer 13–16% cells, 0% walls.
+- **Temp 0 vs temp 0.7:** at temp 0, 6–9 of the Explorer's 25 shots were identical across the 3 seeds; at 0.7, none were, so the seeds are now real independent samples. Catch results are the same apart from `hole_offset` (Explorer shot 6, 6, 6 → 5, 5, 6; with 3 runs, call that "about the same"). The Boundary-Breaker's results are identical in all 18 runs at both temperatures: it doesn't use the model and its own randomness comes from the run seed.
+- **How to describe the samples:** the model seed depends on the agent and the run seed, not on the condition, so for one seed the Explorer plays nearly the same game in every condition until the planted bug changes what happens (e.g. seed 12346 gives 13.1% Explorer coverage in four conditions). That keeps the conditions comparable, but it means **3 independent samples per condition, not 18**. The random agent uses the same seeds across conditions too.
 - **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer shot 6 vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
 - The coordinated runs must use the **same** setup (seeds, budgets, temperature, conditions) so the comparison stays fair.
 
@@ -147,7 +156,7 @@ Every script that starts the game needs the `GODOT` environment variable (or `--
 python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2,3, --godot PATH
 
 # Independent baseline (18 runs, ~2.5 h)
-python independent_baseline.py           # fresh start; refuses if results already exist
+python independent_baseline.py           # fresh start; refuses if results already exist (temp-0.7 results now exist)
 python independent_baseline.py --resume  # continue after an interruption (skips complete runs)
 python independent_baseline.py --report --out results/independent_baseline.json   # table only, read-only
 #   other flags: --conditions a,b  --seeds 12346,12347  --shots-per-agent N (dry runs)
@@ -188,18 +197,18 @@ Demo details (from the test runs; recheck if agents or settings change): Part 1 
 
 FYP stages: Proposal ✅ → **Mid-1 (current)** → Final-1 → Mid-2 → Final-2.
 
-Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest subsystem prototyped). Done: SRS (in `documents/`), 4 diagrams, harness + both agents + invariants + planted bugs + random agent + baseline runner, temperature/seed fix, demo script.
+Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest subsystem prototyped). Done: SRS (in `documents/`), 4 diagrams, harness + both agents + invariants + planted bugs + random agent + baseline runner, temperature/seed fix, demo script, full 18-run baseline at temperature 0.7 (2026-10-19; see §6).
 
 Left for Mid-1:
 1. Record and edit the demo video (OBS Display Capture, because the game window reopens per level; speed Part 3 up 4× with a label; warm up Ollama first; don't touch the game window while recording). Postponed for now.
-2. Rerun the full 18-run baseline at temperature 0.7; compare temp 0 vs 0.7 on hole_offset / fast_wall_shot / wall_gap.
+2. ~~Rerun the full 18-run baseline at temperature 0.7~~ Done 2026-10-19 (results in §6). Still to do: commit and push the temp-0.7 results.
 3. Mid-1 report and slides, using the temp-0.7 numbers and the §8 wording fixes. Check with the supervisor whether a separate SDS (design spec) is required.
 4. Team ownership split (who owns what; each member must be able to defend their part).
 5. Optional: Coordinator skeleton.
 
 Planned after Mid-1, toward Final-1 (working core end to end); the order may change: Coordinator → coordinated-vs-independent comparison → delta-debug → basic bug report/dashboard → then Verifier, reproducibility scoring, persistence invariant.
 
-Open issue as of the temp-0 baseline: `wall_gap` wasn't caught by any agent or by random (it was caught 1/3 in an earlier 50-shot quick check). It's a key test for the Coordinator.
+Open issue in both baselines (temp 0 and temp 0.7): `wall_gap` wasn't caught by any agent or by random (it was caught 1/3 in an earlier 50-shot Boundary-Breaker-only quick check). It's a key test for the Coordinator.
 
 ## 10. Rules for working in this repo
 
