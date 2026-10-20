@@ -41,6 +41,11 @@ PlayForge/
 ├── documents/                 # SRS.pdf (PLAY FORGE Software Requirements Specification, 16 pages, updated 2026-10-18)
 ├── diagrams/                  # use case, ERD, sequence, architecture (PNG/PDF)
 ├── forms/                     # FYP forms (Form10.pdf, Form13.pdf)
+├── dashboard/                 # local web dashboard (FastAPI + one static page, no build step)
+│   ├── app.py                 # Results tab API (read-only, from harness/results) + serves the page
+│   ├── live.py                # Live Run tab: runs harness/demo_mid1.py --events, streams events (SSE), stop, replay
+│   ├── static/                # index.html, style.css, app.js, live.js, Chart.js + Inter bundled (offline)
+│   └── recordings/            # one .jsonl per live run (complete runs are replayable); .log ignored
 ├── games/2DGolf/              # the Godot project: 2DGolf + test hook
 │   ├── project.godot          # autoloads Game (game.gd) and TestHook (test_hook.gd); 120 ticks/s
 │   ├── test_hook.gd           # autoload; TCP command server on 127.0.0.1 only; record/replay;
@@ -72,7 +77,7 @@ PlayForge/
     ├── independent_baseline.py# crash-safe baseline runner, both agents, no Coordinator (~line 94 passes seed)
     ├── explorer_bug_eval.py   # older Explorer-only bug evaluation (Step 20)
     ├── compare_agents.py      # random vs Explorer coverage comparison
-    ├── demo_mid1.py           # Mid-1 screen-recording demo
+    ├── demo_mid1.py           # Mid-1 demo (game window, real speed); --events FILE writes JSON-line events for the dashboard
     ├── wall_gap_check.py      # standalone check: is wall_gap hard to reach or undetectable? (see §9)
     ├── run_replays.py         # replay a trace N times, compare hashes and checkpoints
     ├── monitor_trace.py       # replay a trace under the monitor
@@ -129,22 +134,24 @@ Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture
 - **Budget (current):** 25 shots per agent (50 combined) vs random 50. Always compare **total** budget; don't say "half the shots per agent" as if it were a win.
 - **Metrics:** bug caught (y/n), shot of first catch, false alarms in clean runs, other/unexplained violations, coverage (% grid cells, % walls) per agent and combined, invalid replies.
 - **Shot-0 convention:** `power_overflow` is caught during the first shot, before the counter goes up, so results record it as shot 0 (the demo prints shot 1). Random results use the same convention.
+- **Comparing shot of first catch with random: use parallel-equivalent total shots.** The design runs the agents in parallel on separate game instances with equal budgets, so a catch on an agent's own shot k costs about 2k system shots (shot 0 stays 0). The results files record each agent's **own** shot; the baseline executed the agents one after another, which doesn't change any agent's own shots (separate processes and monitors, nothing shared). When both agents catch a bug, the first catch is the one with the lower own shot. Never compare an agent's own shot directly with random's shot number (that flatters us), and don't add the Explorer's 25 shots in front of the Boundary-Breaker's (that is the sequential execution order, not the design). The dashboard's Results tab uses this convention.
 - **Bugs that separated the systems in the temp-0 results:** `hole_offset`, `fast_wall_shot` and `wall_gap`. `wall_speedup` and `power_overflow` were caught almost immediately by everything, random included; they prove the detectors work, not that the agents are smart.
 - **Results files: never overwrite or delete old results.**
   - `b499af3`: temperature-0 baseline, `harness/results/independent_baseline.json` + `independent_baseline_runs/` (historic record; the Explorer seeds are near-duplicates).
   - Temperature 0.7: `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). Complete (18/18, finished 2026-10-19 on Ollama 0.40.3); committed and pushed (`0098419`). The file name follows the temperature in `configs/model.json`.
   - Currently the runner refuses to mix results made with different settings, never reuses runs from another temperature, and `--report` only reads. Keep these protections.
   - Older results: `results/explorer_bug_eval_step20.json` (Explorer alone, Step 20), `results/explorer_bug_eval_2026-10-13/` (incl. the random baseline), `results/bb_quick_check_step23.json` (Boundary-Breaker quick check).
-- **Temp-0.7 findings (current numbers; use these in the report):** 4/5 planted bugs caught in all 3 seeds, 0 false alarms in clean runs, no other violations, 0 invalid model replies.
-  - `wall_speedup` 3/3 (Boundary-Breaker, shots 1, 2, 1); random 3/3.
-  - `power_overflow` 3/3 (Boundary-Breaker, shot 0 each); random 3/3.
-  - `hole_offset` 3/3 (Explorer, shots 5, 5, 6; Boundary-Breaker also at 20 and 23 in two runs); random 3/3, avg shot 18.
-  - `fast_wall_shot` 3/3 (Boundary-Breaker, shots 11, 16, 2); random 2/3, avg shot 18.5.
+- **Temp-0.7 findings (current numbers; use these in the report):** 4/5 planted bugs caught in all 3 seeds, 0 false alarms in clean runs, no other violations, 0 invalid model replies. Own shots per seed, then the parallel-equivalent average against random:
+  - `wall_speedup` 3/3 (Boundary-Breaker, own shots 1, 2, 1 → **2.7** parallel-equivalent); random 3/3, avg shot **1.0**.
+  - `power_overflow` 3/3 (Boundary-Breaker, own shot 0 each → **0**); random 3/3, avg shot **1.0**.
+  - `hole_offset` 3/3 (Explorer, own shots 5, 5, 6 → **10.7**; Boundary-Breaker also at 20 and 23 in two runs); random 3/3, avg shot **18.0** (individual catches 8, 15, 31).
+  - `fast_wall_shot` 3/3 (Boundary-Breaker, own shots 11, 16, 2 → **19.3**); random 2/3, avg shot **18.5**.
   - `wall_gap` 0/3; random 0/3.
+  - How to say it: the easy bugs (`wall_speedup`, `power_overflow`) are caught within a few shots by everyone, which shows the detectors work, not that one approach is faster. `hole_offset` is found about 1.7× sooner than by random (10.7 vs 18.0), the only speed advantage, and a modest one with 3 seeds. `fast_wall_shot` takes about the same number of shots (19.3 vs 18.5); the gain there is reliability (3/3 vs 2/3), not speed.
   - Coverage combined 48–58% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer 13–16% cells, 0% walls.
 - **Temp 0 vs temp 0.7:** at temp 0, 6–9 of the Explorer's 25 shots were identical across the 3 seeds; at 0.7, none were, so the seeds are now real independent samples. Catch results are the same apart from `hole_offset` (Explorer shot 6, 6, 6 → 5, 5, 6; with 3 runs, call that "about the same"). The Boundary-Breaker's results are identical in all 18 runs at both temperatures: it doesn't use the model and its own randomness comes from the run seed.
 - **How to describe the samples:** the model seed depends on the agent and the run seed, not on the condition, so for one seed the Explorer plays nearly the same game in every condition until the planted bug changes what happens (e.g. seed 12346 gives 13.1% Explorer coverage in four conditions). That keeps the conditions comparable, but it means **3 independent samples per condition, not 18**. The random agent uses the same seeds across conditions too.
-- **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer shot 6 vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
+- **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer own shot 6 in every seed (parallel-equivalent 12) vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
 - The coordinated runs must use the **same** setup (seeds, budgets, temperature, conditions) so the comparison stays fair.
 
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
@@ -153,8 +160,13 @@ Every script that starts the game needs the `GODOT` environment variable (or `--
 `C:/Users/PC/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`.
 
 ```
-# Demo (~3 min; seed 12346; game window visible, real speed)
-python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2,3, --godot PATH
+# Demo (~3-4 min; seed 12346; game window visible, real speed)
+python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2,3, --godot PATH, --events FILE
+
+# Dashboard (from the repo root; needs: pip install fastapi uvicorn)
+python dashboard/app.py                  # http://127.0.0.1:8000 · Results / Live Run tabs · /#replay plays the last run
+#   Live Run needs Ollama (ollama serve) and Godot ($GODOT, or the default path in dashboard/live.py).
+#   Keys: 1-4 tabs, P present mode. Only one live run at a time; Stop closes the game.
 
 # Independent baseline (18 runs, ~2.5 h)
 python independent_baseline.py           # fresh start; refuses if results already exist (temp-0.7 results now exist)
@@ -186,7 +198,7 @@ python monitor_trace.py traces/anomaly_level04_zone_bounce.json   # replay a tra
 
 Reference final hashes (must not change; replay each with `run_replays.py`): `level01_4shots` 7719e1f6b5ec6549, `level01_mouse_sim` 68ffe91fd2c40c93, `level01_random_agent` 850e8342e005c602, `my_run` dba3dd19e3d21875; `anomaly_level04_zone_bounce` must match all 81 recorded checkpoints.
 
-Demo details (from the test runs; recheck if agents or settings change): Part 1 Boundary-Breaker catches power_overflow on shot 1 (~26 s); Part 2 Explorer catches hole_offset on shot 2 (~36 s); Part 3 Boundary-Breaker on clean, 5 shots, no false alarms (~2 min). In two test runs, the same seed gave the same shots. Committed as `d7116cc`. (Its docstring mentions a `--no-pause` flag that doesn't exist.)
+Demo details (from the test runs; recheck if agents or settings change): Part 1 Boundary-Breaker catches power_overflow on shot 1 (~26 s); Part 2 Explorer catches hole_offset on shot 2 (two runs on 2026-10-15, ~36 s) or on shot 3 (two runs on 2026-10-21, identical to each other, ~90 s with fresh model calls); Part 3 Boundary-Breaker on clean, 5 shots, no false alarms (~2 min). Parts 1 and 3 don't use the model and repeat exactly. Part 2's shots changed between those days with no code change (same seed, model seed and Ollama 0.40.3), so the Explorer's exact shots aren't guaranteed across sessions; within a session they repeated. The full run takes ~3-4 min. For a guaranteed-identical showing, use the dashboard's replay of a recorded run.
 
 ## 8. Outdated terms: fix wherever they appear (docs, slides, diagrams, comments)
 

@@ -1,0 +1,282 @@
+"""Live Run: start, stream and stop the Mid-1 demo, and replay saved runs.
+
+The demo itself is harness/demo_mid1.py, run unchanged as a subprocess with
+--events <file>: it writes one JSON line per event (shot, violation, ...). This module
+only starts it, follows that file and serves it to the page as Server-Sent Events.
+
+- One run at a time. Events go to dashboard/recordings/<YYYYmmdd_HHMMSS>.jsonl and the
+  demo's console output to the matching .log file.
+- Stop sends Ctrl+Break: the demo ends the part, closes its game windows and writes
+  run_end "stopped". If it has not exited after STOP_GRACE_S, the whole process tree
+  (the demo and its Godot processes) is killed.
+- A recording counts as complete when it ends with run_end "complete"; only complete
+  recordings are offered for replay. Stopped or failed runs stay on disk, unused.
+- Replay needs no game and no model: the page fetches a recording and plays it back
+  with the recorded timing.
+"""
+
+import asyncio
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+
+ROOT = Path(__file__).resolve().parent.parent
+HARNESS = ROOT / "harness"
+DEMO = HARNESS / "demo_mid1.py"
+RECORDINGS = Path(__file__).resolve().parent / "recordings"
+# Used when $GODOT is not set: the console exe documented in CLAUDE.md §7.
+DEFAULT_GODOT = "C:/Users/PC/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+STOP_GRACE_S = 10.0
+NAME_RE = re.compile(r"^\d{8}_\d{6}\.jsonl$")
+
+sys.path.insert(0, str(HARNESS))
+import llm  # noqa: E402  (constants only: Ollama URL, model, keep-alive)
+
+router = APIRouter(prefix="/api/live")
+
+
+class Run:
+    def __init__(self, proc: subprocess.Popen, name: str, log):
+        self.proc, self.name, self.log = proc, name, log
+        self.started = datetime.now().isoformat(timespec="seconds")
+        self.stopping = False
+
+    @property
+    def events(self) -> Path:
+        return RECORDINGS / self.name
+
+    def running(self) -> bool:
+        return self.proc.poll() is None
+
+
+LOCK = threading.Lock()
+RUN: Run | None = None
+
+
+# --- Checks -----------------------------------------------------------------
+
+def ollama_url() -> str:
+    return (os.environ.get("OLLAMA_URL") or llm.DEFAULT_OLLAMA_URL).rstrip("/")
+
+
+def model_name() -> str:
+    return os.environ.get("OLLAMA_MODEL") or llm.DEFAULT_OLLAMA_MODEL
+
+
+def _get_json(path: str, timeout: float = 3.0):
+    with urllib.request.urlopen(ollama_url() + path, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def godot_path() -> tuple[str | None, str]:
+    env = os.environ.get("GODOT")
+    if env and Path(env).exists():
+        return env, "GODOT environment variable"
+    if Path(DEFAULT_GODOT).exists():
+        return DEFAULT_GODOT, "default path (GODOT not set)"
+    return None, "not found: set GODOT to the Godot 4.7.2 console exe"
+
+
+def last_event(path: Path) -> dict | None:
+    try:
+        lines = path.read_text(encoding="utf-8").strip().splitlines()
+        return json.loads(lines[-1]) if lines else None
+    except (OSError, ValueError):
+        return None
+
+
+def run_state() -> dict:
+    run = RUN
+    if run is None:
+        return {"running": False}
+    end = last_event(run.events)
+    status = "running" if run.running() else (end.get("status") if end and end.get("type") == "run_end" else "failed")
+    return {"running": run.running(), "name": run.name, "started": run.started, "status": status}
+
+
+@router.get("/status")
+def status():
+    out = {"ollama": {"ok": False}, "model": {"name": model_name(), "loaded": False}, "run": run_state()}
+    try:
+        out["ollama"] = {"ok": True, "version": _get_json("/api/version").get("version"), "url": ollama_url()}
+        loaded = [m.get("name") or m.get("model") for m in _get_json("/api/ps").get("models", [])]
+        out["model"]["loaded"] = model_name() in loaded
+    except (OSError, ValueError) as e:
+        out["ollama"] = {"ok": False, "error": f"not reachable at {ollama_url()} ({e.__class__.__name__}); run: ollama serve"}
+    path, how = godot_path()
+    out["godot"] = {"ok": path is not None, "path": path, "source": how}
+    return out
+
+
+@router.post("/warmup")
+def warmup():
+    """One small model call, so the first Explorer shot doesn't wait for the model to load."""
+    body = {"model": model_name(), "prompt": "Reply with OK.", "stream": False, "think": False,
+            "keep_alive": llm.OLLAMA_KEEP_ALIVE, "options": {"num_predict": 8}}
+    t0 = time.perf_counter()
+    try:
+        req = urllib.request.Request(ollama_url() + "/api/generate", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise HTTPException(502, f"Ollama error {e.code}: {e.read().decode(errors='replace')[:200]}")
+    except (OSError, ValueError) as e:
+        raise HTTPException(503, f"Ollama not reachable: {e}")
+    return {"ok": True, "model": model_name(), "seconds": round(time.perf_counter() - t0, 1)}
+
+
+# --- Run control --------------------------------------------------------------
+
+@router.post("/start")
+def start():
+    global RUN
+    with LOCK:
+        if RUN is not None and RUN.running():
+            raise HTTPException(409, "a live run is already in progress")
+        godot, how = godot_path()
+        if godot is None:
+            raise HTTPException(400, f"Godot {how}")
+        try:
+            _get_json("/api/version")
+        except (OSError, ValueError):
+            raise HTTPException(400, f"Ollama is not reachable at {ollama_url()}: start it with 'ollama serve'")
+        if RUN is not None and not RUN.log.closed:
+            RUN.log.close()
+        RECORDINGS.mkdir(exist_ok=True)
+        name = datetime.now().strftime("%Y%m%d_%H%M%S") + ".jsonl"
+        log = open(RECORDINGS / name.replace(".jsonl", ".log"), "w", encoding="utf-8")
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+        proc = subprocess.Popen(
+            [sys.executable, "-u", str(DEMO), "--events", str(RECORDINGS / name)],
+            cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
+            env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
+        RUN = Run(proc, name, log)
+        return {"ok": True, "name": name}
+
+
+def stop_run() -> str:
+    run = RUN
+    if run is None or not run.running():
+        return "not running"
+    run.stopping = True
+    try:
+        if os.name == "nt":
+            os.kill(run.proc.pid, signal.CTRL_BREAK_EVENT)
+        else:
+            run.proc.send_signal(signal.SIGINT)
+        run.proc.wait(timeout=STOP_GRACE_S)
+        how = "stopped"
+    except (subprocess.TimeoutExpired, OSError):
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(run.proc.pid)], capture_output=True)
+        else:
+            run.proc.kill()
+        run.proc.wait(timeout=10)
+        how = "killed"
+    if not run.log.closed:
+        run.log.close()
+    return how
+
+
+@router.post("/stop")
+def stop():
+    with LOCK:
+        return {"ok": True, "result": stop_run()}
+
+
+@router.get("/stream")
+async def stream(name: str | None = None):
+    """Server-Sent Events: every line of the run's event file, from the start, then new
+    lines as they are written; a final 'end' event when the run has finished."""
+    run = RUN
+    if name is None:
+        if run is None:
+            raise HTTPException(404, "no live run")
+        name = run.name
+    if not NAME_RE.match(name):
+        raise HTTPException(400, "bad name")
+    path = RECORDINGS / name
+
+    async def gen():
+        pos, buf, idle = 0, "", 0.0
+        while True:
+            chunk = ""
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    f.seek(pos)
+                    chunk = f.read()
+                    pos = f.tell()
+            if chunk:
+                buf += chunk
+                *lines, buf = buf.split("\n")
+                for line in lines:
+                    if line.strip():
+                        yield f"data: {line}\n\n"
+                idle = 0.0
+                continue
+            current = RUN
+            finished = current is None or current.name != name or not current.running()
+            if finished:
+                yield f"event: end\ndata: {json.dumps(run_state())}\n\n"
+                return
+            await asyncio.sleep(0.1)
+            idle += 0.1
+            if idle >= 15:
+                idle = 0.0
+                yield ": keep-alive\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# --- Recordings ----------------------------------------------------------------
+
+def _summary(path: Path) -> dict | None:
+    try:
+        events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return None
+    if not events or events[-1].get("type") != "run_end" or events[-1].get("status") != "complete":
+        return None
+    first = next((e for e in events if e["type"] == "run_start"), {})
+    summ = next((e for e in events if e["type"] == "summary"), {})
+    return {"name": path.name, "recorded": first.get("recorded"), "seconds": summ.get("seconds"),
+            "results": summ.get("results", []), "events": len(events)}
+
+
+@router.get("/recordings")
+def recordings():
+    if not RECORDINGS.exists():
+        return []
+    current = RUN.name if RUN is not None and RUN.running() else None
+    out = [s for p in sorted(RECORDINGS.glob("*.jsonl"), reverse=True)
+           if p.name != current and NAME_RE.match(p.name) and (s := _summary(p))]
+    return out
+
+
+@router.get("/recordings/{name}")
+def recording(name: str):
+    if not NAME_RE.match(name) or not (RECORDINGS / name).exists():
+        raise HTTPException(404, "no such recording")
+    if _summary(RECORDINGS / name) is None:
+        raise HTTPException(409, "that run did not complete")
+    return [json.loads(line) for line in (RECORDINGS / name).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def shutdown() -> None:
+    """Called when the dashboard stops: don't leave a demo or game windows running."""
+    with LOCK:
+        stop_run()

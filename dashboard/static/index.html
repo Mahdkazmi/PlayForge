@@ -73,10 +73,51 @@
     <footer class="source"><span id="source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
   </section>
 
-  <section id="tab-live" class="view empty">
-    <h2>Live Run</h2>
-    <p>Start a run and watch shots and invariant checks as they happen.</p>
-    <span class="pill">Planned</span>
+  <section id="tab-live" class="view">
+    <div class="intro live-intro">
+      <div>
+        <p class="eyebrow">Mid-1 demo · three short runs, game window on screen</p>
+        <h1>Live Run</h1>
+      </div>
+      <div class="mode" id="mode" hidden></div>
+    </div>
+
+    <section class="card control">
+      <div class="checks" id="checks">
+        <div class="check"><span class="dot"></span><span class="what">Ollama</span><span class="val" id="chk-ollama">checking…</span></div>
+        <div class="check"><span class="dot"></span><span class="what">Model</span><span class="val" id="chk-model">checking…</span></div>
+        <div class="check"><span class="dot"></span><span class="what">Godot</span><span class="val" id="chk-godot">checking…</span></div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="btn-warmup">Warm up model</button>
+        <button class="ghost" id="btn-replay" disabled>Replay last run</button>
+        <button class="ghost" id="btn-stop" disabled>Stop</button>
+        <button class="primary" id="btn-start" disabled>Start live run</button>
+      </div>
+      <p class="control-msg" id="control-msg"></p>
+    </section>
+
+    <ol class="steps" id="steps"></ol>
+
+    <div class="live-grid">
+      <section class="card feed-card">
+        <div class="card-head"><h2>Shots</h2><p class="hint">newest first</p></div>
+        <div class="thinking" id="thinking" hidden>
+          <span class="pulse"></span><span id="thinking-text">The Explorer is asking the model to choose a target</span>
+          <span class="timer" id="thinking-timer">0 s</span>
+        </div>
+        <ol class="feed" id="feed"><li class="feed-empty">Start a live run or replay the last one.</li></ol>
+      </section>
+
+      <div class="side">
+        <section class="card alert" id="alert" hidden></section>
+        <section class="card">
+          <div class="card-head"><h2>Ball path</h2><p class="hint" id="path-hint">current shot</p></div>
+          <canvas id="court" width="760" height="360"></canvas>
+        </section>
+        <section class="card summary" id="summary" hidden></section>
+      </div>
+    </div>
   </section>
   <section id="tab-reports" class="view empty">
     <h2>Bug Reports</h2>
@@ -91,5 +132,6 @@
 </main>
 
 <script src="/static/app.js"></script>
+<script src="/static/live.js"></script>
 </body>
 </html>

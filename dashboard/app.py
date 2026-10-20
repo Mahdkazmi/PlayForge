@@ -1,6 +1,9 @@
-"""PLAY FORGE dashboard: a local, read-only web view of the evaluation results.
+"""PLAY FORGE dashboard: a local web view of the evaluation results and a live demo runner.
 
-    python dashboard/app.py          # then open http://127.0.0.1:8000
+    python dashboard/app.py          # then open http://127.0.0.1:8000  (or /#replay)
+
+Results tab: read-only, computed from the results files (below). Live Run tab: see live.py
+(runs harness/demo_mid1.py --events as a subprocess and streams its events; replays saved runs).
 
 FastAPI serves one static page (dashboard/static/index.html, Chart.js bundled locally so
 it works offline) and a small JSON API. Everything shown comes from files the harness
@@ -23,6 +26,8 @@ bug, the one with the lower own shot is the first catch.
 
 import json
 import re
+import sys
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from statistics import mean
@@ -32,6 +37,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import live  # noqa: E402  Live Run tab: start/stream/stop the demo, recordings
+
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "harness"
 STATIC = Path(__file__).resolve().parent / "static"
@@ -39,8 +47,15 @@ RESULTS = HARNESS / "results" / "independent_baseline_temp0.7.json"
 WALL_GAP_LOG = HARNESS / "out" / "wall_gap_check.log"
 WALL_GAP_COMMIT = "f53c017"
 
-app = FastAPI(title="PLAY FORGE dashboard")
+@asynccontextmanager
+async def lifespan(_app):
+    yield
+    live.shutdown()  # never leave a demo or game windows running after the dashboard stops
+
+
+app = FastAPI(title="PLAY FORGE dashboard", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(live.router)
 
 
 def load_json(path: Path):

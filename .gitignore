@@ -1,2 +1,4 @@
 __pycache__/
 *.bak
+DESIGN.md
+dashboard/recordings/*.log
