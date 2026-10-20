@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAY FORGE Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>PLAY FORGE</h1>
+    <p class="tagline">Coordinated multi-agent exploratory QA for Godot games</p>
+  </div>
+  <div class="chips" id="meta-chips"><span class="chip muted">Loading results…</span></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="results" role="tab">Results</button>
+  <button class="tab" data-tab="live" role="tab">Live Run</button>
+  <button class="tab" data-tab="reports" role="tab">Bug Reports</button>
+  <button class="tab" data-tab="overview" role="tab">Overview</button>
+</nav>
+
+<main>
+  <section id="tab-results" class="panel-tab active">
+    <div id="error" class="error" hidden></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card">
+      <h2>Bugs caught per condition</h2>
+      <p class="sub" id="table-sub"></p>
+      <div class="table-wrap"><table id="results-table"></table></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Shot of first catch: system vs random agent</h2>
+        <p class="sub">Average over the seeds where the bug was caught. Lower is better.</p>
+        <div class="chart-box"><canvas id="catch-chart"></canvas></div>
+        <p class="note" id="chart-note"></p>
+      </section>
+      <section class="card">
+        <h2>Coverage per agent</h2>
+        <p class="sub">Average over all runs (range in brackets). Cells: share of the course the ball passed through. Walls: share of wall segments hit faster than 600 px/s.</p>
+        <div id="coverage"></div>
+      </section>
+    </div>
+
+    <section class="card wallgap" id="wallgap"></section>
+
+    <footer class="source" id="source"></footer>
+  </section>
+
+  <section id="tab-live" class="panel-tab placeholder">
+    <h2>Live Run</h2>
+    <p>Planned: start a run from here and watch shots and invariant checks as they happen.</p>
+  </section>
+  <section id="tab-reports" class="panel-tab placeholder">
+    <h2>Bug Reports</h2>
+    <p>Planned: one report per caught bug, with the replayable trace and its reproducibility.</p>
+  </section>
+  <section id="tab-overview" class="panel-tab placeholder">
+    <h2>Overview</h2>
+    <p>Planned: what PLAY FORGE does, its agents and the invariant checks.</p>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
