@@ -11,10 +11,14 @@ already wrote; the dashboard never runs the agents and never writes to the repo:
 - harness/out/wall_gap_check.log                       the wall_gap check, if it is present
   (out/ is git-ignored, so on another machine this part falls back to the commit note)
 
-Shot counting: the agents run one after the other (the Explorer's 25 shots, then the
-Boundary-Breaker's 25). "Own shot" is the shot within the catching agent's budget, as in
-the results file; "system total" adds the shots spent by the agents that ran before it,
-which is the fair number to put next to the random agent's 50-shot runs.
+Shot counting: the design runs the agents in parallel on separate game instances with
+equal budgets (the baseline executed them one after another, which does not change any
+agent's own shots: separate processes, separate monitors, nothing shared). "Own shot" is
+the shot within the catching agent's budget, as in the results file. "Parallel-equivalent
+total" is own shot x number of agents (2 x own shot here; shot 0 stays 0): when the
+catching agent is on its shot k, the whole system has fired about 2k shots, which is the
+number to put next to the random agent's single 50-shot runs. When both agents catch a
+bug, the one with the lower own shot is the first catch.
 """
 
 import json
@@ -93,7 +97,7 @@ def results():
     seeds, conditions = cfg["seeds"], cfg["conditions"]
     order = cfg.get("order") or [a["name"] for a in cfg["agents"]]
     budget = {a["name"]: a["shots"] for a in cfg["agents"]}
-    before = {name: sum(budget[n] for n in order[:i]) for i, name in enumerate(order)}  # shots spent earlier
+    factor = len(order)  # agents in parallel, equal budgets: a catch on an agent's shot k costs ~factor * k system shots
 
     rnd = load_json(ROOT / cfg["random_baseline"]) if cfg.get("random_baseline") else []
     rnd_by = {(r["bug"], r["seed"]): r for r in rnd}
@@ -109,15 +113,15 @@ def results():
             rr = rnd_by.get((c, s))
             row = {"seed": s, "present": r is not None}
             if r:
-                catches = [{"agent": a, "own_shot": k, "system_shot": before.get(a, 0) + k}
+                catches = [{"agent": a, "own_shot": k, "parallel_shot": factor * k}
                            for a, k in r["first_catch_shot"].items()]
-                catches.sort(key=lambda x: x["system_shot"])
+                catches.sort(key=lambda x: (x["own_shot"], order.index(x["agent"])))  # first catch = fewest own shots
                 row.update(caught=r["caught"], catches=catches, error=r["error"],
                            false_alarms=len(r.get("false_alarms") or []) if c == "clean" else None,
                            other_violations=len(r["unexplained"]), known_anomalies=len(r["known_anomalies"]))
                 if catches:
                     own.append(catches[0]["own_shot"])
-                    total.append(catches[0]["system_shot"])
+                    total.append(catches[0]["parallel_shot"])
             if rr is None:
                 row["random"] = None
             elif c == "clean":
@@ -136,7 +140,7 @@ def results():
             "random_caught": sum(1 for x in rows if x["random"] and x["random"].get("caught")),
             "random_runs": sum(1 for x in rows if x["random"] is not None),
             "avg_own_shot": round(mean(own), 1) if own else None,
-            "avg_system_shot": round(mean(total), 1) if total else None,
+            "avg_parallel_shot": round(mean(total), 1) if total else None,
             "avg_random_shot": round(mean(rnd_hits), 1) if rnd_hits else None,
         })
 
@@ -160,6 +164,7 @@ def results():
             "agents": [{"name": n, "shots": budget[n],
                         "picker": next(a.get("picker") for a in cfg["agents"] if a["name"] == n)} for n in order],
             "total_shots": cfg.get("total_shots"),
+            "parallel_factor": factor,
             "random_shots": max((r["shots"] for r in rnd), default=None),
             "source": str(RESULTS.relative_to(ROOT)).replace("\\", "/"),
             "updated": datetime.fromtimestamp(RESULTS.stat().st_mtime).isoformat(timespec="minutes"),

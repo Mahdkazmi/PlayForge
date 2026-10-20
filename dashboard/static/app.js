@@ -79,22 +79,37 @@ function renderFindings(d) {
   items.push(`<b>${full.length} of ${bugs.length}</b> planted bugs caught in all ${d.meta.seeds.length} seeds, with ` +
     `<b>${d.false_alarms.count}</b> false alarms in ${d.false_alarms.clean_runs} clean runs and ` +
     `<b>${d.model_replies.invalid}</b> invalid model replies.`);
-  const both = bugs.filter((t) => t.avg_system_shot !== null && t.avg_random_shot !== null);
-  both.filter((t) => t.avg_system_shot < t.avg_random_shot).forEach((t) => {
-    const x = t.avg_random_shot / Math.max(t.avg_system_shot, 1);
-    items.push(`<b>${esc(t.condition)}</b> is found sooner than by the random agent: system shot ${fmt(t.avg_system_shot)} vs ` +
-      `${fmt(t.avg_random_shot)} on average (${fmt(x)}× sooner)` + (firstCatcher(t) ? `, by the ${firstCatcher(t)}.` : "."));
+  // Speed is compared as parallel-equivalent total shots (factor × the catching agent's own shot) against the
+  // random agent's shot number. Presentation thresholds only: "a few shots" = at most 5 on both sides,
+  // "about the same" = within 20% either way.
+  const k = d.meta.parallel_factor;
+  const both = bugs.filter((t) => t.avg_parallel_shot !== null && t.avg_random_shot !== null);
+  const pair = (t) => `${fmt(t.avg_parallel_shot)} vs ${fmt(t.avg_random_shot)}`;
+  const easy = both.filter((t) => t.avg_parallel_shot <= 5 && t.avg_random_shot <= 5);
+  const rest = both.filter((t) => !easy.includes(t));
+  const faster = rest.filter((t) => t.avg_parallel_shot < 0.8 * t.avg_random_shot);
+  const slower = rest.filter((t) => t.avg_parallel_shot > 1.2 * t.avg_random_shot);
+  const similar = rest.filter((t) => !faster.includes(t) && !slower.includes(t));
+
+  faster.forEach((t) => {
+    const x = t.avg_random_shot / Math.max(t.avg_parallel_shot, 1);
+    items.push(`<b>${esc(t.condition)}</b> is found sooner than by the random agent: ${pair(t)} shots on average ` +
+      `(${fmt(x)}× sooner, parallel-equivalent)` + (firstCatcher(t) ? `, by the ${firstCatcher(t)}.` : "."));
   });
   bugs.filter((t) => t.random_runs && t.caught > t.random_caught && t.caught === t.runs).forEach((t) => {
     items.push(`<b>${esc(t.condition)}</b> is caught more reliably: ${t.caught}/${t.runs} seeds vs ${t.random_caught}/${t.random_runs} for the random agent.`);
   });
-  const later = both.filter((t) => t.avg_system_shot > t.avg_random_shot);
-  if (later.length) {
-    const first = d.meta.agents[0];
-    items.push(`${list(later)} ${later.length > 1 ? "are" : "is"} caught later than by the random agent when counting all system shots ` +
-      `<span class="muted">(${later.map((t) => `${fmt(t.avg_system_shot)} vs ${fmt(t.avg_random_shot)}`).join("; ")})</span>: ` +
-      `the agent that finds ${later.length > 1 ? "them" : "it"} only starts after the ${agent(first.name).name}'s ${first.shots} shots. ` +
-      `A fixed split wastes budget; this is what the Coordinator is meant to fix.`);
+  const parts = [];
+  const are = (ts) => (ts.length > 1 ? "are" : "is");
+  if (easy.length) parts.push(`${list(easy)} ${are(easy)} caught within a few shots by everyone, our system and the random agent alike ` +
+    `<span class="muted">(${easy.map(pair).join("; ")})</span>: they show the detectors work, not that one approach is faster`);
+  if (similar.length) parts.push(`${list(similar)} takes about the same number of shots as random ` +
+    `<span class="muted">(${similar.map(pair).join("; ")})</span>, so there the gain is reliability, not speed`);
+  if (slower.length) parts.push(`${list(slower)} ${slower.length > 1 ? "take" : "takes"} more shots than random ` +
+    `<span class="muted">(${slower.map(pair).join("; ")})</span>`);
+  if (parts.length) {
+    items.push(parts.join(". ") + `. With ${d.meta.seeds.length} seeds per bug, differences of a few shots are within noise. ` +
+      `<span class="muted">Shots are parallel-equivalent (${k} × the catching agent's own shot).</span>`);
   }
   const never = bugs.filter((t) => t.caught === 0 && t.random_caught === 0);
   if (never.length) {
@@ -152,7 +167,7 @@ function renderTable(d) {
       } else if (r.catches.length) {
         main = r.catches.map((c) => {
           const a = agent(c.agent);
-          return `<div class="hit"><span class="tag ${a.cls}" title="${a.name}">${a.tag}</span>shot ${c.own_shot}<span class="sys">(${c.system_shot})</span></div>`;
+          return `<div class="hit"><span class="tag ${a.cls}" title="${a.name}">${a.tag}</span>shot ${c.own_shot}<span class="sys" title="parallel-equivalent total shots">(${c.parallel_shot})</span></div>`;
         }).join("");
       } else {
         main = `<span class="none">Not caught</span>`;
@@ -173,7 +188,6 @@ function renderTable(d) {
 
 function renderChart(d) {
   const bugs = d.table.filter((t) => t.condition !== "clean");
-  const first = d.meta.agents[0];
   Chart.defaults.color = "#8a8f98";
   Chart.defaults.font.family = "'Inter Variable', Inter, system-ui, sans-serif";
   Chart.defaults.font.size = 13;
@@ -182,15 +196,14 @@ function renderChart(d) {
     data: {
       labels: bugs.map((t) => t.condition),
       datasets: [
-        { label: "System, total shots", data: bugs.map((t) => t.avg_system_shot), backgroundColor: "#d0d6e0" },
-        { label: "Catching agent's own shot", data: bugs.map((t) => t.avg_own_shot), backgroundColor: "#62666d" },
-        { label: `Random agent (${d.meta.random_shots}-shot runs)`, data: bugs.map((t) => t.avg_random_shot), backgroundColor: "#383b3f" },
+        { label: `System, parallel-equivalent total shots (${d.meta.parallel_factor} × own shot)`, data: bugs.map((t) => t.avg_parallel_shot), backgroundColor: "#d0d6e0" },
+        { label: `Random agent (${d.meta.random_shots}-shot runs)`, data: bugs.map((t) => t.avg_random_shot), backgroundColor: "#4a4e55" },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      datasets: { bar: { borderRadius: 2, categoryPercentage: 0.7, barPercentage: 0.9 } },
+      datasets: { bar: { borderRadius: 2, categoryPercentage: 0.6, barPercentage: 0.9 } },
       scales: {
         x: { grid: { display: false }, border: { color: "#23252a" }, ticks: { color: "#d0d6e0" } },
         y: { beginAtZero: true, grid: { color: "#1a1c1f" }, border: { display: false }, ticks: { precision: 0 } },
@@ -203,7 +216,8 @@ function renderChart(d) {
           callbacks: {
             afterLabel: (ctx) => {
               const t = bugs[ctx.dataIndex];
-              return ctx.datasetIndex === 2 ? `caught ${t.random_caught}/${t.random_runs}` : `caught ${t.caught}/${t.runs}`;
+              return ctx.datasetIndex === 1 ? `caught ${t.random_caught}/${t.random_runs}`
+                : [`catching agent's own shot: ${fmt(t.avg_own_shot)} on average`, `caught ${t.caught}/${t.runs}`];
             },
           },
         },
@@ -211,10 +225,11 @@ function renderChart(d) {
     },
   });
   const never = bugs.filter((t) => t.avg_own_shot === null && t.avg_random_shot === null).map((t) => t.condition);
+  const k = d.meta.parallel_factor;
   $("chart-note").textContent =
-    `Agents run one after the other: ${agent(first.name).name}'s ${first.shots} shots first, so a later agent's catch at its shot k ` +
-    `is system shot ${first.shots} + k. Total shots is the fair comparison with the random agent. Shot 0 = caught during the first shot.` +
-    (never.length ? ` ${never.join(", ")}: never caught.` : "");
+    `Agents run in parallel with equal budgets, so a catch on an agent's shot k costs about ${k}k system shots. ` +
+    "The baseline executed them one after another, which doesn't change any agent's own shots." +
+    (never.length ? ` No bars for ${never.join(", ")}: never caught.` : "");
 }
 
 function renderCoverage(cov, meta) {

@@ -44,7 +44,7 @@
       <div class="card-head">
         <h2>Catches per condition</h2>
         <p class="legend"><span class="tag e">E</span> Explorer <span class="tag b">BB</span> Boundary-Breaker · own shot,
-          <span class="dim term" title="Shots the whole system fired before the catch. The Explorer's 25 shots come first, so a Boundary-Breaker catch at its shot k is system shot 25 + k.">system total in brackets</span></p>
+          <span class="dim term" title="Parallel-equivalent total shots = 2 × the catching agent's own shot (shot 0 stays 0). The agents run in parallel with equal budgets, so a catch on an agent's shot k costs about 2k system shots.">parallel-equivalent total in brackets</span></p>
       </div>
       <div class="table-wrap"><table id="results-table"></table></div>
     </section>
@@ -53,7 +53,7 @@
       <section class="card">
         <div class="card-head">
           <h2>Shot of first catch</h2>
-          <p class="hint">Average over caught seeds · lower is better</p>
+          <p class="hint">Average over caught seeds · lower is better · shot 0 = during the first shot</p>
         </div>
         <div class="chart-box"><canvas id="catch-chart"></canvas></div>
         <p class="note" id="chart-note"></p>
