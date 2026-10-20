@@ -11,12 +11,15 @@
 <header class="bar">
   <div class="bar-inner">
     <span class="logo"><span class="glyph" aria-hidden="true"></span>PLAY FORGE</span>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="results" role="tab">Results</button>
-      <button class="tab" data-tab="live" role="tab">Live Run</button>
-      <button class="tab" data-tab="reports" role="tab">Bug Reports</button>
-      <button class="tab" data-tab="overview" role="tab">Overview</button>
-    </nav>
+    <div class="bar-right">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="results" role="tab" title="Shortcut: 1">Results</button>
+        <button class="tab" data-tab="live" role="tab" title="Shortcut: 2">Live Run</button>
+        <button class="tab" data-tab="reports" role="tab" title="Shortcut: 3">Bug Reports</button>
+        <button class="tab" data-tab="overview" role="tab" title="Shortcut: 4">Overview</button>
+      </nav>
+      <button class="ghost" id="present" title="Larger text for a projector (shortcut: P)">Present <kbd>P</kbd></button>
+    </div>
   </div>
 </header>
 
@@ -30,12 +33,18 @@
 
     <div id="error" class="error" hidden></div>
 
-    <div class="stats card" id="stats"></div>
+    <div class="stats card" id="stats"><div class="stat"><div class="label">Loading results…</div></div></div>
+
+    <section class="card findings" id="findings" hidden>
+      <h2>Key findings</h2>
+      <ol id="findings-list"></ol>
+    </section>
 
     <section class="card">
       <div class="card-head">
         <h2>Catches per condition</h2>
-        <p class="legend"><span class="tag e">E</span> Explorer <span class="tag b">BB</span> Boundary-Breaker · own shot, <span class="dim">system total in brackets</span></p>
+        <p class="legend"><span class="tag e">E</span> Explorer <span class="tag b">BB</span> Boundary-Breaker · own shot,
+          <span class="dim term" title="Shots the whole system fired before the catch. The Explorer's 25 shots come first, so a Boundary-Breaker catch at its shot k is system shot 25 + k.">system total in brackets</span></p>
       </div>
       <div class="table-wrap"><table id="results-table"></table></div>
     </section>
@@ -55,13 +64,13 @@
           <p class="hint">Average over all runs · range in brackets</p>
         </div>
         <div id="coverage"></div>
-        <p class="note">Cells: share of the course the ball passed through. Walls: share of wall segments hit faster than 600 px/s.</p>
+        <p class="note"><b>Cells</b>: share of the course the ball passed through (40 px grid). <b>Walls</b>: share of wall segments hit faster than 600 px/s.</p>
       </section>
     </div>
 
     <section class="card issue" id="wallgap"></section>
 
-    <footer class="source" id="source"></footer>
+    <footer class="source"><span id="source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
   </section>
 
   <section id="tab-live" class="view empty">

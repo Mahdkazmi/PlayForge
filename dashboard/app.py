@@ -19,6 +19,7 @@ which is the fair number to put next to the random agent's 50-shot runs.
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 
@@ -161,6 +162,7 @@ def results():
             "total_shots": cfg.get("total_shots"),
             "random_shots": max((r["shots"] for r in rnd), default=None),
             "source": str(RESULTS.relative_to(ROOT)).replace("\\", "/"),
+            "updated": datetime.fromtimestamp(RESULTS.stat().st_mtime).isoformat(timespec="minutes"),
         },
         "table": table,
         "coverage": coverage,

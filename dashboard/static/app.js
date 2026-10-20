@@ -9,12 +9,34 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const fmt = (x, d = 1) => (x === null || x === undefined ? "–" : Number(x).toFixed(d));
 const $ = (id) => document.getElementById(id);
 
-// Tabs
-document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "tab-" + btn.dataset.tab));
-  });
+// Tabs: click, keys 1-4, and the address bar (#results, #live, ...) so a reload keeps the tab.
+const TABS = [...document.querySelectorAll(".tab")].map((b) => b.dataset.tab);
+
+function showTab(name, push = true) {
+  if (!TABS.includes(name)) name = TABS[0];
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "tab-" + name));
+  if (push && location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+}
+
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1), false));
+showTab(location.hash.slice(1), false);
+
+// Present mode: a step larger for a projector; remembered in this browser.
+function setPresent(on) {
+  document.documentElement.classList.toggle("present", on);
+  $("present").classList.toggle("on", on);
+  try { localStorage.setItem("pf-present", on ? "1" : "0"); } catch (e) { /* storage blocked: still works */ }
+  if (window.catchChart) window.catchChart.resize();
+}
+$("present").addEventListener("click", () => setPresent(!document.documentElement.classList.contains("present")));
+try { setPresent(localStorage.getItem("pf-present") === "1"); } catch (e) { setPresent(false); }
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key >= "1" && e.key <= String(TABS.length)) showTab(TABS[Number(e.key) - 1]);
+  else if (e.key === "p" || e.key === "P") setPresent(!document.documentElement.classList.contains("present"));
 });
 
 async function load() {
@@ -32,12 +54,56 @@ async function load() {
 function render(d) {
   renderMeta(d.meta);
   renderStats(d);
+  renderFindings(d);
   renderTable(d);
   renderChart(d);
   renderCoverage(d.coverage, d.meta);
   renderWallGap(d.wall_gap);
-  $("source").innerHTML = `Source: <code>${esc(d.meta.source)}</code> and the random agent's results named in its config. ` +
-    "Read-only view: nothing here runs the agents.";
+  const when = d.meta.updated ? new Date(d.meta.updated).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
+  $("source").innerHTML = `Source: <code>${esc(d.meta.source)}</code>${when ? ` · results from ${esc(when)}` : ""}` +
+    " · read-only view, nothing here runs the agents";
+}
+
+// Key findings, worded from the numbers (nothing typed in by hand).
+function renderFindings(d) {
+  const bugs = d.table.filter((t) => t.condition !== "clean");
+  const full = bugs.filter((t) => t.runs && t.caught === t.runs);
+  const list = (ts) => ts.map((t) => `<b>${esc(t.condition)}</b>`).join(", ");
+  const firstCatcher = (t) => {
+    const n = {};
+    t.rows.forEach((r) => r.catches && r.catches[0] && (n[r.catches[0].agent] = (n[r.catches[0].agent] || 0) + 1));
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    return top ? agent(top[0]).name : null;
+  };
+  const items = [];
+  items.push(`<b>${full.length} of ${bugs.length}</b> planted bugs caught in all ${d.meta.seeds.length} seeds, with ` +
+    `<b>${d.false_alarms.count}</b> false alarms in ${d.false_alarms.clean_runs} clean runs and ` +
+    `<b>${d.model_replies.invalid}</b> invalid model replies.`);
+  const both = bugs.filter((t) => t.avg_system_shot !== null && t.avg_random_shot !== null);
+  both.filter((t) => t.avg_system_shot < t.avg_random_shot).forEach((t) => {
+    const x = t.avg_random_shot / Math.max(t.avg_system_shot, 1);
+    items.push(`<b>${esc(t.condition)}</b> is found sooner than by the random agent: system shot ${fmt(t.avg_system_shot)} vs ` +
+      `${fmt(t.avg_random_shot)} on average (${fmt(x)}× sooner)` + (firstCatcher(t) ? `, by the ${firstCatcher(t)}.` : "."));
+  });
+  bugs.filter((t) => t.random_runs && t.caught > t.random_caught && t.caught === t.runs).forEach((t) => {
+    items.push(`<b>${esc(t.condition)}</b> is caught more reliably: ${t.caught}/${t.runs} seeds vs ${t.random_caught}/${t.random_runs} for the random agent.`);
+  });
+  const later = both.filter((t) => t.avg_system_shot > t.avg_random_shot);
+  if (later.length) {
+    const first = d.meta.agents[0];
+    items.push(`${list(later)} ${later.length > 1 ? "are" : "is"} caught later than by the random agent when counting all system shots ` +
+      `<span class="muted">(${later.map((t) => `${fmt(t.avg_system_shot)} vs ${fmt(t.avg_random_shot)}`).join("; ")})</span>: ` +
+      `the agent that finds ${later.length > 1 ? "them" : "it"} only starts after the ${agent(first.name).name}'s ${first.shots} shots. ` +
+      `A fixed split wastes budget; this is what the Coordinator is meant to fix.`);
+  }
+  const never = bugs.filter((t) => t.caught === 0 && t.random_caught === 0);
+  if (never.length) {
+    items.push(`${list(never)} was never caught, by any agent or by random` +
+      (never.some((t) => t.condition === "wall_gap") && d.wall_gap.check.log_found
+        ? `. A scripted test shows the check works; the gap is just hard to reach (see below).` : "."));
+  }
+  $("findings-list").innerHTML = items.map((s) => `<li><span>${s}</span></li>`).join("");
+  $("findings").hidden = false;
 }
 
 function renderMeta(m) {
@@ -111,7 +177,7 @@ function renderChart(d) {
   Chart.defaults.color = "#8a8f98";
   Chart.defaults.font.family = "'Inter Variable', Inter, system-ui, sans-serif";
   Chart.defaults.font.size = 13;
-  new Chart($("catch-chart"), {
+  window.catchChart = new Chart($("catch-chart"), {
     type: "bar",
     data: {
       labels: bugs.map((t) => t.condition),

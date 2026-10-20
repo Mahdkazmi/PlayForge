@@ -74,7 +74,42 @@ body {
   background: var(--lime);
 }
 
+.bar-right { display: flex; align-items: center; gap: 16px; height: 100%; }
+
 .tabs { display: flex; gap: 4px; height: 100%; }
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: var(--hairline);
+  background: transparent;
+  color: var(--mist);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ghost:hover { background: rgba(255, 255, 255, 0.04); }
+.ghost.on { color: var(--paper); box-shadow: inset 0 0 0 1px var(--smoke); background: rgba(255, 255, 255, 0.05); }
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fog);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tab:focus-visible, .ghost:focus-visible { outline: 1px solid var(--mist); outline-offset: -4px; border-radius: 6px; }
 
 .tab {
   position: relative;
@@ -204,6 +239,26 @@ h2 {
 .dot.bad { background: var(--red); }
 .dot.mid { background: var(--fog); }
 
+/* Key findings */
+.findings h2 { margin-bottom: 12px; }
+.findings ol { margin: 0; padding: 0; list-style: none; counter-reset: f; }
+.findings li {
+  counter-increment: f;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--graphite);
+  color: var(--mist);
+  font-size: 15px;
+}
+.findings li:first-child { border-top: 0; padding-top: 0; }
+.findings li::before { content: counter(f, decimal-leading-zero); color: var(--ash); font-family: var(--mono); font-size: 12px; line-height: 23px; }
+.findings b { color: var(--paper); font-weight: 510; }
+.findings .muted { color: var(--fog); }
+
+.term { text-decoration: underline dotted var(--smoke); text-underline-offset: 3px; cursor: help; }
+
 /* Table */
 .table-wrap { overflow-x: auto; }
 
@@ -223,6 +278,9 @@ td {
   border-top: 1px solid var(--graphite);
   vertical-align: top;
 }
+
+tbody tr { transition: background 0.12s; }
+tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; }
@@ -287,8 +345,13 @@ th:last-child, td:last-child { padding-right: 0; }
 .issue li { padding: 8px 0; border-top: 1px solid var(--graphite); color: var(--fog); font-size: 14px; }
 .issue li b { color: var(--mist); font-weight: 510; }
 
-.source { margin-top: 24px; color: var(--ash); font-size: 12.5px; }
+.source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 24px; color: var(--ash); font-size: 12.5px; }
 .source code { font-family: var(--mono); font-size: 12px; }
+.note b { color: var(--fog); font-weight: 510; }
+
+/* Present mode: everything a step larger for a projector */
+html.present { zoom: 1.25; }
+html.present .bar { position: static; }
 
 /* Placeholder tabs */
 .empty { padding: 96px 24px; text-align: center; }
