@@ -73,6 +73,7 @@ PlayForge/
     ├── explorer_bug_eval.py   # older Explorer-only bug evaluation (Step 20)
     ├── compare_agents.py      # random vs Explorer coverage comparison
     ├── demo_mid1.py           # Mid-1 screen-recording demo
+    ├── wall_gap_check.py      # standalone check: is wall_gap hard to reach or undetectable? (see §9)
     ├── run_replays.py         # replay a trace N times, compare hashes and checkpoints
     ├── monitor_trace.py       # replay a trace under the monitor
     ├── replay.gd, sim_mouse_player.gd  # headless replay / simulated mouse player
@@ -131,7 +132,7 @@ Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture
 - **Bugs that separated the systems in the temp-0 results:** `hole_offset`, `fast_wall_shot` and `wall_gap`. `wall_speedup` and `power_overflow` were caught almost immediately by everything, random included; they prove the detectors work, not that the agents are smart.
 - **Results files: never overwrite or delete old results.**
   - `b499af3`: temperature-0 baseline, `harness/results/independent_baseline.json` + `independent_baseline_runs/` (historic record; the Explorer seeds are near-duplicates).
-  - Temperature 0.7: `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). Complete (18/18, finished 2026-10-19 on Ollama 0.40.3); **not committed yet** as of 2026-10-19. The file name follows the temperature in `configs/model.json`.
+  - Temperature 0.7: `results/independent_baseline_temp0.7.json` and its own runs folder (`independent_baseline_temp0.7_runs/`). Complete (18/18, finished 2026-10-19 on Ollama 0.40.3); committed and pushed (`0098419`). The file name follows the temperature in `configs/model.json`.
   - Currently the runner refuses to mix results made with different settings, never reuses runs from another temperature, and `--report` only reads. Keep these protections.
   - Older results: `results/explorer_bug_eval_step20.json` (Explorer alone, Step 20), `results/explorer_bug_eval_2026-10-13/` (incl. the random baseline), `results/bb_quick_check_step23.json` (Boundary-Breaker quick check).
 - **Temp-0.7 findings (current numbers; use these in the report):** 4/5 planted bugs caught in all 3 seeds, 0 false alarms in clean runs, no other violations, 0 invalid model replies.
@@ -173,6 +174,10 @@ python agents/explorer.py --bug hole_offset --seed 12346 --shots 6          # fl
 python agents/boundary_breaker.py --picker heuristic --bug fast_wall_shot --seed 12346 --shots 50
 #   (--picker vlm = the VLM ablation; --llm local|gemini)
 
+# wall_gap reachability check (agents untouched)
+python wall_gap_check.py                 # ~30 s: bank shot with and without the bug; flags --seed --angle --power
+python wall_gap_check.py --scan --random 1000   # adds the 360-degree scan and 1000 random shots, ~1 h 20 min
+
 # Tests and replays
 python test_invariant_monitor.py         # monitor unit tests (8 checks)
 python run_replays.py traces/level01_4shots.json -n 3   # exact-replay check (hashes + checkpoints)
@@ -201,7 +206,7 @@ Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest 
 
 Left for Mid-1:
 1. Record and edit the demo video (OBS Display Capture, because the game window reopens per level; speed Part 3 up 4× with a label; warm up Ollama first; don't touch the game window while recording). Postponed for now.
-2. ~~Rerun the full 18-run baseline at temperature 0.7~~ Done 2026-10-19 (results in §6). Still to do: commit and push the temp-0.7 results.
+2. ~~Rerun the full 18-run baseline at temperature 0.7~~ Done 2026-10-19 (results in §6, committed and pushed).
 3. Mid-1 report and slides, using the temp-0.7 numbers and the §8 wording fixes. Check with the supervisor whether a separate SDS (design spec) is required.
 4. Team ownership split (who owns what; each member must be able to defend their part).
 5. Optional: Coordinator skeleton.
@@ -209,6 +214,8 @@ Left for Mid-1:
 Planned after Mid-1, toward Final-1 (working core end to end); the order may change: Coordinator → coordinated-vs-independent comparison → delta-debug → basic bug report/dashboard → then Verifier, reproducibility scoring, persistence invariant.
 
 Open issue in both baselines (temp 0 and temp 0.7): `wall_gap` wasn't caught by any agent or by random (it was caught 1/3 in an earlier 50-shot Boundary-Breaker-only quick check). It's a key test for the Coordinator.
+
+Why `wall_gap` is missed (checked 2026-10-19 with `harness/wall_gap_check.py`, level 1, game seed 12346): **detection works, the gap is just hard to reach.** The gap is x 1600–1650 in the bottom wall (the ball's centre must cross between x 1610 and 1640). From the level-1 start the straight line to it is blocked by an obstacle, so only bank shots get there. A full-power shot at 32.2° bounces 5 times and goes through: `out_of_bounds` fires with the bug planted, and nothing fires on the clean game. Over all 360° at full power (0.05° steps) only 50 of 7,200 angles go through, in six windows 0.1–0.7° wide (around −39°, −35.5°, 32°, 34.5°, 134.5°, 137.3°); the widest need power ≥ 0.45, the 32°/34.5° ones power 0.9–1.0. About 0.3% of random first shots from the start go through (1 in ~370; 1 of 1,000 in a direct test). These numbers are for one start position only.
 
 ## 10. Rules for working in this repo
 
