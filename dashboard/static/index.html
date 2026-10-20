@@ -3,68 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLAY FORGE Dashboard</title>
+<title>PLAY FORGE</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/chart.umd.min.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>PLAY FORGE</h1>
-    <p class="tagline">Coordinated multi-agent exploratory QA for Godot games</p>
+<header class="bar">
+  <div class="bar-inner">
+    <span class="logo"><span class="glyph" aria-hidden="true"></span>PLAY FORGE</span>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="results" role="tab">Results</button>
+      <button class="tab" data-tab="live" role="tab">Live Run</button>
+      <button class="tab" data-tab="reports" role="tab">Bug Reports</button>
+      <button class="tab" data-tab="overview" role="tab">Overview</button>
+    </nav>
   </div>
-  <div class="chips" id="meta-chips"><span class="chip muted">Loading results…</span></div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="results" role="tab">Results</button>
-  <button class="tab" data-tab="live" role="tab">Live Run</button>
-  <button class="tab" data-tab="reports" role="tab">Bug Reports</button>
-  <button class="tab" data-tab="overview" role="tab">Overview</button>
-</nav>
-
 <main>
-  <section id="tab-results" class="panel-tab active">
+  <section id="tab-results" class="view active">
+    <div class="intro">
+      <p class="eyebrow">Independent baseline · no Coordinator</p>
+      <h1>Results</h1>
+      <div class="meta" id="meta"><span class="pill">Loading…</span></div>
+    </div>
+
     <div id="error" class="error" hidden></div>
 
-    <div class="kpis" id="kpis"></div>
+    <div class="stats card" id="stats"></div>
 
     <section class="card">
-      <h2>Bugs caught per condition</h2>
-      <p class="sub" id="table-sub"></p>
+      <div class="card-head">
+        <h2>Catches per condition</h2>
+        <p class="legend"><span class="tag e">E</span> Explorer <span class="tag b">BB</span> Boundary-Breaker · own shot, <span class="dim">system total in brackets</span></p>
+      </div>
       <div class="table-wrap"><table id="results-table"></table></div>
     </section>
 
-    <div class="grid-2">
+    <div class="split">
       <section class="card">
-        <h2>Shot of first catch: system vs random agent</h2>
-        <p class="sub">Average over the seeds where the bug was caught. Lower is better.</p>
+        <div class="card-head">
+          <h2>Shot of first catch</h2>
+          <p class="hint">Average over caught seeds · lower is better</p>
+        </div>
         <div class="chart-box"><canvas id="catch-chart"></canvas></div>
         <p class="note" id="chart-note"></p>
       </section>
       <section class="card">
-        <h2>Coverage per agent</h2>
-        <p class="sub">Average over all runs (range in brackets). Cells: share of the course the ball passed through. Walls: share of wall segments hit faster than 600 px/s.</p>
+        <div class="card-head">
+          <h2>Coverage</h2>
+          <p class="hint">Average over all runs · range in brackets</p>
+        </div>
         <div id="coverage"></div>
+        <p class="note">Cells: share of the course the ball passed through. Walls: share of wall segments hit faster than 600 px/s.</p>
       </section>
     </div>
 
-    <section class="card wallgap" id="wallgap"></section>
+    <section class="card issue" id="wallgap"></section>
 
     <footer class="source" id="source"></footer>
   </section>
 
-  <section id="tab-live" class="panel-tab placeholder">
+  <section id="tab-live" class="view empty">
     <h2>Live Run</h2>
-    <p>Planned: start a run from here and watch shots and invariant checks as they happen.</p>
+    <p>Start a run and watch shots and invariant checks as they happen.</p>
+    <span class="pill">Planned</span>
   </section>
-  <section id="tab-reports" class="panel-tab placeholder">
+  <section id="tab-reports" class="view empty">
     <h2>Bug Reports</h2>
-    <p>Planned: one report per caught bug, with the replayable trace and its reproducibility.</p>
+    <p>One report per caught bug, with its replayable trace and reproducibility.</p>
+    <span class="pill">Planned</span>
   </section>
-  <section id="tab-overview" class="panel-tab placeholder">
+  <section id="tab-overview" class="view empty">
     <h2>Overview</h2>
-    <p>Planned: what PLAY FORGE does, its agents and the invariant checks.</p>
+    <p>What PLAY FORGE does, its agents and its invariant checks.</p>
+    <span class="pill">Planned</span>
   </section>
 </main>
 
