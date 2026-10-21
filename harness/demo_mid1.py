@@ -1,11 +1,12 @@
 """FYP Mid-1 demo: three short runs with the game window visible at normal speed.
 
-    python harness/demo_mid1.py [--explorer-seed 12346] [--parts 1,2,3] [--events FILE]
+    python harness/demo_mid1.py [--explorer-seed 12346] [--parts 1,2,3] [--clean-shots 5] [--events FILE]
 
 Part 1  Boundary-Breaker (heuristic) on power_overflow, seed 12346, until the bug is caught.
 Part 2  Explorer (VLM, temperature from configs/model.json) on hole_offset, at most 10 shots,
         until the bug is caught.
-Part 3  Boundary-Breaker (heuristic) on the clean game, seed 12346, 5 shots: no false alarms.
+Part 3  Boundary-Breaker (heuristic) on the clean game, seed 12346, --clean-shots shots
+        (default 5): no false alarms.
 
 The agents and the baseline code are used unchanged. This script only wraps the game
 environment (DemoEnv) so that it:
@@ -275,6 +276,7 @@ def main() -> None:
     ap.add_argument("--explorer-seed", type=int, default=12346)
     ap.add_argument("--godot", default=None)
     ap.add_argument("--parts", default="1,2,3", help="which parts to run, e.g. 2")
+    ap.add_argument("--clean-shots", type=int, default=5, metavar="N", help="shots in Part 3, the clean game (default 5)")
     ap.add_argument("--events", default=None, metavar="FILE", help="also write JSON-line events to FILE")
     args = ap.parse_args()
     parts = [int(p) for p in args.parts.split(",")]
@@ -316,7 +318,7 @@ def main() -> None:
             first = False
             results.append(run_part(3, "Boundary-Breaker", "clean", None,
                                     lambda m, log: bb_module.run_boundary_breaker(
-                                        5, 12346, "heuristic", m, bugs=[], godot=args.godot, log=log),
+                                        args.clean_shots, 12346, "heuristic", m, bugs=[], godot=args.godot, log=log),
                                     titles[3]))
 
         print(f"\n{'=' * 70}\nDemo finished in {time.perf_counter() - t_start:.0f} s", flush=True)

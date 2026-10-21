@@ -39,6 +39,7 @@ RECORDINGS = Path(__file__).resolve().parent / "recordings"
 # Used when $GODOT is not set: the console exe documented in CLAUDE.md §7.
 DEFAULT_GODOT = "C:/Users/PC/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 STOP_GRACE_S = 10.0
+CLEAN_SHOTS = 2  # Part 3 (clean game) in the live demo: 2 shots instead of the script's default 5, to keep the run short
 NAME_RE = re.compile(r"^\d{8}_\d{6}\.jsonl$")
 
 sys.path.insert(0, str(HARNESS))
@@ -160,7 +161,7 @@ def start():
         log = open(RECORDINGS / name.replace(".jsonl", ".log"), "w", encoding="utf-8")
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         proc = subprocess.Popen(
-            [sys.executable, "-u", str(DEMO), "--events", str(RECORDINGS / name)],
+            [sys.executable, "-u", str(DEMO), "--clean-shots", str(CLEAN_SHOTS), "--events", str(RECORDINGS / name)],
             cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
             env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
         RUN = Run(proc, name, log)
