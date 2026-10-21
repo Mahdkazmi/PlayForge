@@ -1,0 +1,63 @@
+clean seed 12346: complete result found, skipping
+clean seed 12347: complete result found, skipping
+22:41:03 clean seed 12348 ...
+22:50:55 clean seed 12348: clean, 0 unexplained / 0 anomaly violations, cells 55.4%, walls 10.1%, 9.2 min
+22:50:55 wall_speedup seed 12346 ...
+22:59:42 wall_speedup seed 12346: CAUGHT by boundary_breaker at shot 1, 0 unexplained / 0 anomaly violations, cells 56.9%, walls 13.8%, 8.1 min
+22:59:42 wall_speedup seed 12347 ...
+23:07:39 wall_speedup seed 12347: CAUGHT by boundary_breaker at shot 2, 0 unexplained / 0 anomaly violations, cells 59.5%, walls 15.1%, 7.2 min
+23:07:39 wall_speedup seed 12348 ...
+23:16:35 wall_speedup seed 12348: CAUGHT by boundary_breaker at shot 1, 0 unexplained / 0 anomaly violations, cells 55.3%, walls 12.8%, 8.2 min
+23:16:35 power_overflow seed 12346 ...
+23:26:20 power_overflow seed 12346: CAUGHT by boundary_breaker at shot 0, 0 unexplained / 0 anomaly violations, cells 51.4%, walls 14.2%, 9.0 min
+23:26:20 power_overflow seed 12347 ...
+23:35:51 power_overflow seed 12347: CAUGHT by boundary_breaker at shot 0, 0 unexplained / 0 anomaly violations, cells 58.3%, walls 17.0%, 8.8 min
+23:35:51 power_overflow seed 12348 ...
+23:44:01 power_overflow seed 12348: CAUGHT by boundary_breaker at shot 0, 0 unexplained / 0 anomaly violations, cells 57.5%, walls 17.4%, 7.5 min
+23:44:01 hole_offset seed 12346 ...
+23:52:55 hole_offset seed 12346: CAUGHT by explorer at shot 6, boundary_breaker at shot 20, 0 unexplained / 0 anomaly violations, cells 50.2%, walls 12.4%, 8.2 min
+23:52:55 hole_offset seed 12347 ...
+00:01:01 hole_offset seed 12347: CAUGHT by explorer at shot 6, boundary_breaker at shot 23, 0 unexplained / 0 anomaly violations, cells 53.3%, walls 8.7%, 7.4 min
+00:01:01 hole_offset seed 12348 ...
+00:09:06 hole_offset seed 12348: CAUGHT by explorer at shot 6, 0 unexplained / 0 anomaly violations, cells 55.5%, walls 10.1%, 7.4 min
+00:09:06 fast_wall_shot seed 12346 ...
+00:18:10 fast_wall_shot seed 12346: CAUGHT by boundary_breaker at shot 11, 0 unexplained / 0 anomaly violations, cells 52.7%, walls 12.8%, 8.4 min
+00:18:10 fast_wall_shot seed 12347 ...
+00:26:06 fast_wall_shot seed 12347: CAUGHT by boundary_breaker at shot 16, 0 unexplained / 0 anomaly violations, cells 54.6%, walls 9.2%, 7.2 min
+00:26:06 fast_wall_shot seed 12348 ...
+00:34:21 fast_wall_shot seed 12348: CAUGHT by boundary_breaker at shot 2, 0 unexplained / 0 anomaly violations, cells 53.3%, walls 13.8%, 7.6 min
+00:34:21 wall_gap seed 12346 ...
+00:43:15 wall_gap seed 12346: not caught, 0 unexplained / 0 anomaly violations, cells 52.1%, walls 13.4%, 8.2 min
+00:43:15 wall_gap seed 12347 ...
+00:51:20 wall_gap seed 12347: not caught, 0 unexplained / 0 anomaly violations, cells 52.7%, walls 9.2%, 7.4 min
+00:51:20 wall_gap seed 12348 ...
+01:00:54 wall_gap seed 12348: not caught, 0 unexplained / 0 anomaly violations, cells 55.0%, walls 9.7%, 8.9 min
+18/18 runs complete; model qwen3-vl:4b, Ollama 0.40.3
+
+condition         seed caught by (shot of first catch)          cells  walls E cells/walls BB cells/walls other violations         | random (50 shots) 
+clean            12346      - -                                 49.3%  12.4%  13.7/0.0      41.1/12.4   none                     | false alarms: 0
+clean            12347      - -                                 53.0%   8.7%  15.3/0.0      45.4/8.7    none                     | false alarms: 0
+clean            12348      - -                                 55.4%  10.1%  15.7/0.0      48.2/10.1   none                     | false alarms: 0
+wall_speedup     12346    yes boundary_breaker 1                56.9%  13.8%  15.0/0.0      50.8/13.8   none                     | caught at 1
+wall_speedup     12347    yes boundary_breaker 2                59.5%  15.1%  15.5/0.0      51.9/15.1   none                     | caught at 1
+wall_speedup     12348    yes boundary_breaker 1                55.3%  12.8%  15.6/0.0      47.2/12.8   none                     | caught at 1
+power_overflow   12346    yes boundary_breaker 0                51.4%  14.2%  15.1/0.0      42.8/14.2   none                     | caught at 0
+power_overflow   12347    yes boundary_breaker 0                58.3%  17.0%  15.5/0.0      51.4/17.0   none                     | caught at 0
+power_overflow   12348    yes boundary_breaker 0                57.5%  17.4%  15.7/0.0      51.0/17.4   none                     | caught at 3
+hole_offset      12346    yes explorer 6, boundary_breaker 20   50.2%  12.4%  15.2/0.0      41.1/12.4   none                     | caught at 8
+hole_offset      12347    yes explorer 6, boundary_breaker 23   53.3%   8.7%  15.7/0.0      45.5/8.7    none                     | caught at 15
+hole_offset      12348    yes explorer 6                        55.5%  10.1%  15.8/0.0      48.2/10.1   none                     | caught at 31
+fast_wall_shot   12346    yes boundary_breaker 11               52.7%  12.8%  15.0/0.0      44.1/12.8   none                     | not caught
+fast_wall_shot   12347    yes boundary_breaker 16               54.6%   9.2%  15.5/0.0      46.8/9.2    none                     | caught at 29
+fast_wall_shot   12348    yes boundary_breaker 2                53.3%  13.8%  15.7/0.0      45.7/13.8   none                     | caught at 8
+wall_gap         12346     no -                                 52.1%  13.4%  15.0/0.0      43.8/13.4   none                     | not caught
+wall_gap         12347     no -                                 52.7%   9.2%  15.5/0.0      45.4/9.2    none                     | not caught
+wall_gap         12348     no -                                 55.0%   9.7%  15.4/0.0      47.2/9.7    none                     | not caught
+(* = known pre-existing anomaly; (E)/(B) = agent; in clean runs every non-anomaly violation is a false alarm)
+
+condition       system caught  avg shot (own 25)   random caught avg shot (of 50)
+wall_speedup              3/3                1.3             3/3              1.0
+power_overflow            3/3                0.0             3/3              1.0
+hole_offset               3/3                6.0             3/3             18.0
+fast_wall_shot            3/3                9.7             2/3             18.5
+wall_gap                  0/3                  -             0/3                -

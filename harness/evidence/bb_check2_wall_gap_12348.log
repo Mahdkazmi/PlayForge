@@ -1,0 +1,50 @@
+Boundary-Breaker: picker heuristic, 50 shots, seed 12348, bugs ['wall_gap']
+[level_01 (1 of 4) turn 1, shots 1/13] course boundary, bottom side, x 1213-1314 | angle 21.1, power 1.0 | wall coverage 0% -> 7%, cells 20%
+[level_01 (1 of 4) turn 2, shots 3/13] course boundary, right side, y 205-301 | angle -33.9, power 1.0 | follow-up (trigger 24 px) fired after 1 ticks at 1569 px/s, 18 px from a border wall | wall coverage 7% -> 11%, cells 31%
+[level_01 (1 of 4) turn 3, shots 4/13] course boundary, left side, y 781-877 | angle 175.2, power 1.0 | wall coverage 11% -> 11%, cells 36%
+[level_01 (1 of 4) turn 4, shots 5/13] course boundary, right side, y 397-493 | angle -23.0, power 1.0 | wall coverage 11% -> 11%, cells 40%
+[level_01 (1 of 4) turn 5, shots 7/13] course boundary, bottom side, x 204-305 | angle 141.4, power 1.0 | follow-up (trigger 25 px) fired after 5 ticks at 1548 px/s, 18 px from an obstacle | wall coverage 11% -> 16%, cells 48%
+[level_01 (1 of 4) turn 6, shots 9/13] course boundary, left side, y 685-781 | angle 152.2, power 1.0 | follow-up (trigger 16 px) fired after 45 ticks at 1354 px/s, 16 px from a border wall | wall coverage 16% -> 18%, cells 53%
+[level_01 (1 of 4) turn 7, shots 11/13] course boundary, bottom side, x 709-810 | angle 149.1, power 1.0 | follow-up (trigger 38 px) fired after 17 ticks at 1487 px/s, 38 px from an obstacle | wall coverage 18% -> 22%, cells 55%
+[level_01 (1 of 4) turn 8, shots 13/13] course boundary, right side, y 781-877 | angle 31.0, power 1.0 | follow-up (trigger 27 px) fired after 1 ticks at 1566 px/s, 8 px from an obstacle | wall coverage 22% -> 24%, cells 56%
+[level_01] visit done (budget used): wall coverage 23.6% (13/55 segments hit hard), cell coverage 56.0%
+[level_02 (2 of 4) turn 1, shots 2/13] obstacle edge facing up-left | angle 6.6, power 1.0 | follow-up (trigger 53 px) fired after 20 ticks at 1476 px/s, 50 px from an obstacle | wall coverage 0% -> 0%, cells 5%
+[level_02 (2 of 4) turn 2, shots 3/13] course boundary, right side, y 205-301 | angle -20.4, power 1.0 | wall coverage 0% -> 4%, cells 23%
+[level_02 (2 of 4) turn 3, shots 4/13] course boundary, bottom side, x 911-1011 | angle 47.2, power 1.0 | wall coverage 4% -> 6%, cells 32%
+[level_02 (2 of 4) turn 4, shots 6/13] course boundary, top side, x 1617-1718 | angle -31.4, power 1.0 | follow-up (trigger 26 px) fired after 83 ticks at 1193 px/s, 23 px from a border wall | wall coverage 6% -> 8%, cells 44%
+[level_02 (2 of 4) turn 5, shots 7/13] course boundary, left side, y 781-877 | angle 152.7, power 1.0 | wall coverage 8% -> 12%, cells 53%
+[level_02 (2 of 4) turn 6, shots 9/13] course boundary, top side, x 1415-1516 | angle -36.1, power 1.0 | follow-up (trigger 17 px) fired after 73 ticks at 1232 px/s, 16 px from a border wall | wall coverage 12% -> 16%, cells 58%
+[level_02 (2 of 4) turn 7, shots 11/13] course boundary, left side, y 685-781 | angle 167.3, power 1.0 | follow-up (trigger 22 px) fired after 125 ticks at 1035 px/s, 22 px from a border wall | wall coverage 16% -> 18%, cells 65%
+[level_02 (2 of 4) turn 8, shots 12/13] course boundary, bottom side, x 204-305 | angle 157.5, power 1.0 | wall coverage 18% -> 18%, cells 66%
+[level_02 (2 of 4) turn 9, shots 13/13] course boundary, right side, y 493-589 | angle 5.0, power 1.0 | wall coverage 18% -> 22%, cells 69%
+[level_02] visit done (budget used): wall coverage 22.0% (11/50 segments hit hard), cell coverage 68.8%
+[level_03 (3 of 4) turn 1, shots 2/12] course boundary, right side, y 493-589 | angle 0.1, power 1.0 | follow-up (trigger 43 px) fired after 93 ticks at 1025 px/s, 42 px from an obstacle | wall coverage 0% -> 5%, cells 11%
+[level_03 (3 of 4) turn 2, shots 3/12] course boundary, right side, y 205-301 | angle -7.2, power 1.0 | wall coverage 5% -> 8%, cells 26%
+[level_03 (3 of 4) turn 3, shots 4/12] course boundary, top side, x 1617-1718 | angle -7.5, power 1.0 | wall coverage 8% -> 8%, cells 28%
+[level_03 (3 of 4) turn 4, shots 5/12] course boundary, right side, y 301-397 | angle 1.0, power 1.0 | wall coverage 8% -> 8%, cells 30%
+[level_03 (3 of 4) turn 5, shots 7/12] course boundary, top side, x 1516-1617 | angle -6.3, power 1.0 | follow-up (trigger 31 px) fired after 84 ticks at 1095 px/s, 31 px from a border wall | wall coverage 8% -> 8%, cells 33%
+[level_03 (3 of 4) turn 6, shots 9/12] obstacle edge facing up | angle 0.9, power 1.0 | follow-up (trigger 79 px) fired after 53 ticks at 1237 px/s, 77 px from an obstacle | wall coverage 8% -> 14%, cells 42%
+[level_03 (3 of 4) turn 7, shots 11/12] course boundary, bottom side, x 1314-1415 | angle 20.9, power 1.0 | follow-up (trigger 77 px) fired after 36 ticks at 1356 px/s, 74 px from an obstacle | wall coverage 14% -> 23%, cells 57%
+[level_03 (3 of 4) turn 8, shots 12/12] course boundary, top side, x 1314-1415 | angle -19.2, power 1.0 | wall coverage 23% -> 24%, cells 64%
+[level_03] visit done (budget used): wall coverage 24.2% (16/66 segments hit hard), cell coverage 63.9%
+[level_04 (4 of 4) turn 1, shots 2/12] course boundary, right side, y 205-301 | angle -18.2, power 1.0 | follow-up (trigger 24 px) fired after 131 ticks at 900 px/s, 22 px from a border wall | wall coverage 0% -> 7%, cells 14%
+[level_04 (4 of 4) turn 2, shots 3/12] course boundary, top side, x 1617-1718 | angle -20.3, power 1.0 | wall coverage 7% -> 9%, cells 19% | HOLED
+[level_04] visit done (holed): wall coverage 8.7% (4/46 segments hit hard), cell coverage 19.3%
+9 shots left: revisiting the lowest-scoring level, level_04
+[level_04 (revisit) turn 1, shots 1/9] course boundary, right side, y 301-397 | angle -14.4, power 1.0 | wall coverage 9% -> 11%, cells 27%
+[level_04 (revisit) turn 2, shots 3/9] course boundary, left side, y 781-877 | angle 164.4, power 1.0 | follow-up (trigger 34 px) fired after 116 ticks at 1072 px/s, 31 px from a border wall | wall coverage 11% -> 11%, cells 34%
+[level_04 (revisit) turn 3, shots 4/9] course boundary, right side, y 397-493 | angle -13.7, power 1.0 | wall coverage 11% -> 15%, cells 41%
+[level_04 (revisit) turn 4, shots 6/9] course boundary, right side, y 589-685 | angle -2.4, power 1.0 | follow-up (trigger 35 px) fired after 1 ticks at 1566 px/s, 31 px from a border wall | wall coverage 15% -> 15%, cells 42%
+[level_04 (revisit) turn 5, shots 8/9] course boundary, right side, y 781-877 | angle 10.3, power 1.0 | follow-up (trigger 14 px) fired after 60 ticks at 1300 px/s, 11 px from an obstacle | wall coverage 15% -> 15%, cells 47%
+[level_04 (revisit) turn 6, shots 9/9] course boundary, top side, x 1516-1617 | angle -28.9, power 1.0 | wall coverage 15% -> 17%, cells 52%
+[level_04] visit done (budget used): wall coverage 17.4% (8/46 segments hit hard), cell coverage 52.1%
+boundary_breaker_heuristic log saved: C:\Users\PC\Downloads\PlayForge\harness\out\boundary_breaker_heuristic_20261014_194810.json
+
+Boundary-Breaker (heuristic), bugs ['wall_gap'], seed 12348: 50 shots in 33 turns (17 follow-ups fired), 4 levels, 65 s
+  level_01.tscn: wall coverage 23.6% (13/55 segments hit hard), cell coverage 56.0%
+  level_02.tscn: wall coverage 22.0% (11/50 segments hit hard), cell coverage 68.8%
+  level_03.tscn: wall coverage 24.2% (16/66 segments hit hard), cell coverage 63.9%
+  level_04.tscn: wall coverage 17.4% (8/46 segments hit hard), cell coverage 52.1%
+  overall: wall coverage 22.1%, cell coverage 59.9%
+bug wall_gap (expected rule out_of_bounds): not caught
+other violations: 0

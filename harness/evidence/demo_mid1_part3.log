@@ -1,0 +1,6 @@
+Boundary-Breaker: picker heuristic, 2 shots, seed 12346, bugs none
+[level_01 (1 of 4) turn 1, shots 1/1] course boundary, bottom side, x 1213-1314 | angle 22.3, power 1.0 | wall coverage 0% -> 5%, cells 19%
+[level_01] visit done (budget used): wall coverage 5.4% (3/56 segments hit hard), cell coverage 18.6%
+[level_02 (2 of 4) turn 1, shots 1/1] obstacle edge facing up-left | angle 4.5, power 1.0 | wall coverage 0% -> 2%, cells 10%
+[level_02] visit done (budget used): wall coverage 2.0% (1/50 segments hit hard), cell coverage 10.1%
+boundary_breaker_heuristic log saved: C:\Users\PC\Downloads\PlayForge\harness\out\boundary_breaker_heuristic_20261021_192015.json

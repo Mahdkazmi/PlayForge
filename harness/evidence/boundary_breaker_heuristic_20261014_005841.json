@@ -1,0 +1,3677 @@
+{
+  "agent": "boundary_breaker",
+  "picker": "heuristic",
+  "seed": 12346,
+  "bugs": [
+    "wall_gap"
+  ],
+  "backend": null,
+  "model": null,
+  "server_version": null,
+  "shots": 50,
+  "planned_shots": 50,
+  "turns": 26,
+  "follow_ups_fired": 24,
+  "stopped_early": null,
+  "visits": [
+    {
+      "level": "level_01",
+      "label": "1 of 4",
+      "budget": 13,
+      "shots": 13,
+      "ended": "budget used"
+    },
+    {
+      "level": "level_02",
+      "label": "2 of 4",
+      "budget": 13,
+      "shots": 13,
+      "ended": "budget used"
+    },
+    {
+      "level": "level_03",
+      "label": "3 of 4",
+      "budget": 12,
+      "shots": 12,
+      "ended": "budget used"
+    },
+    {
+      "level": "level_04",
+      "label": "4 of 4",
+      "budget": 12,
+      "shots": 12,
+      "ended": "budget used"
+    }
+  ],
+  "levels_reached": [
+    "level_01",
+    "level_02",
+    "level_03",
+    "level_04"
+  ],
+  "seconds": 52.6,
+  "api_seconds": [],
+  "wall_coverage": {
+    "level_01.tscn": {
+      "segments": 55,
+      "hit_fast": 15,
+      "hit_at_all": 25,
+      "wall_coverage": 27.3,
+      "unmatched_contacts": 1
+    },
+    "level_02.tscn": {
+      "segments": 50,
+      "hit_fast": 9,
+      "hit_at_all": 22,
+      "wall_coverage": 18.0,
+      "unmatched_contacts": 2
+    },
+    "level_03.tscn": {
+      "segments": 66,
+      "hit_fast": 9,
+      "hit_at_all": 27,
+      "wall_coverage": 13.6,
+      "unmatched_contacts": 0
+    },
+    "level_04.tscn": {
+      "segments": 46,
+      "hit_fast": 10,
+      "hit_at_all": 22,
+      "wall_coverage": 21.7,
+      "unmatched_contacts": 0
+    }
+  },
+  "wall_coverage_overall": 19.8,
+  "cell_coverage": {
+    "level_01.tscn": 64.3,
+    "level_02.tscn": 62.4,
+    "level_03.tscn": 58.7,
+    "level_04.tscn": 62.4
+  },
+  "traces": [
+    "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\env_traces\\bb_heuristic_level_01_1.json",
+    "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\env_traces\\bb_heuristic_level_02_2.json",
+    "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\env_traces\\bb_heuristic_level_03_3.json",
+    "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\env_traces\\bb_heuristic_level_04_4.json"
+  ],
+  "turn_log": [
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 1,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 1189-1291",
+          "aim": [
+            1240.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 888.7541949265963
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 1160-1260",
+          "aim": [
+            1210.0,
+            204.99844360351562
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 860.3836876382862
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            927.5909423828125,
+            702.5452880859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 534.5017678339714
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            927.5909423828125,
+            378.4547119140625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 534.3732980110651
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 319.11552255848966
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1332.3473695246341
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            734.954345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 584.3131320529226
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            346.045654296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 584.1709571603592
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 1189-1291",
+      "target_aim": [
+        1240.0,
+        876.9949951171875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        413.1,
+        540.3
+      ],
+      "angle": 22.15,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 46,
+        "speed": 1353.3,
+        "wall_gap_px": 21.8,
+        "segment": 6,
+        "angle": -45.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1463.8,
+        571.3
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 9.1,
+      "wall_gain": 9.1,
+      "cell_coverage_after": 20.0,
+      "cell_gain": 19.8
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 2,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 571-674",
+          "aim": [
+            622.857177734375,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 891.0975071191156
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 660-760",
+          "aim": [
+            710.0,
+            205.00155639648438
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 833.3525097315011
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            992.4090576171875,
+            702.5452880859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 484.02283051877714
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            1057.2271728515625,
+            443.2728271484375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 421.2995349808923
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 380.80666804514715
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 371.4681837732187
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            734.954345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 533.2292609855159
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 436.49985026389993
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 571-674",
+      "target_aim": [
+        622.857177734375,
+        876.9949951171875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1463.8,
+        571.3
+      ],
+      "angle": 160.02,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 39,
+        "speed": 1379.7,
+        "wall_gap_px": 22.8,
+        "segment": 5,
+        "angle": -135.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1196.5,
+        608.9
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 9.1,
+      "wall_coverage_after": 9.1,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 20.6,
+      "cell_gain": 0.7
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 3,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 646.5806574776448
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 601.6679461750246
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 569.8498276835651
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "bottom wall, x 777-880",
+          "aim": [
+            828.5714111328125,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 448.8431725544612
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            992.4090576171875,
+            702.5452880859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 220.94768102353478
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1031.8046557987175
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 648.9515777885377
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            1650.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 517.1350705331951
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        204.99530029296875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1196.5,
+        608.9
+      ],
+      "angle": -38.18,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 49,
+        "speed": 1336.3,
+        "wall_gap_px": 20.0,
+        "segment": 24,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1453.6,
+        378.0
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 9.1,
+      "wall_coverage_after": 14.5,
+      "wall_gain": 5.5,
+      "cell_coverage_after": 32.9,
+      "cell_gain": 12.2
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 4,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 160-260",
+          "aim": [
+            210.0,
+            205.00469970703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1254.1217664682658
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "bottom wall, x 777-880",
+          "aim": [
+            828.5714111328125,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 792.9711268016031
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            992.4090576171875,
+            702.5452880859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 562.161060965385
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 548.9268830742922
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 484.0965814503195
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            1057.2271728515625,
+            443.2728271484375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 392.83629499676186
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-right)",
+          "aim": [
+            1718.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 556.0834941978101
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            1650.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 531.7497946529031
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 160-260",
+      "target_aim": [
+        210.0,
+        205.00469970703125
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1453.6,
+        378.0
+      ],
+      "angle": -172.08,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 88,
+        "speed": 1173.0,
+        "wall_gap_px": 24.0,
+        "segment": 37,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        739.8,
+        809.4
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 14.5,
+      "wall_coverage_after": 18.2,
+      "wall_gain": 3.6,
+      "cell_coverage_after": 49.2,
+      "cell_gain": 16.3
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 5,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "right wall, y 640-740",
+          "aim": [
+            1718.0,
+            690.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 974.5231816888705
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 966.9082003147856
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "bottom wall, x 1497-1600",
+          "aim": [
+            1548.5714111328125,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 810.7999936375188
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "top wall, x 160-260",
+          "aim": [
+            210.0,
+            205.00469970703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 795.426694871216
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 737.9545229470865
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            797.9547119140625,
+            572.9090576171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 234.1629588624921
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 797.6400658290532
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            765.545654296875,
+            540.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 269.2632611544007
+        }
+      ],
+      "choice": 1,
+      "target": "right wall, y 640-740",
+      "target_aim": [
+        1718.0,
+        690.5
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        739.8,
+        809.4
+      ],
+      "angle": -6.93,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 82,
+        "speed": 1196.8,
+        "wall_gap_px": 22.9,
+        "segment": 19,
+        "angle": 0.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1367.0,
+        582.6
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 18.2,
+      "wall_coverage_after": 21.8,
+      "wall_gain": 3.6,
+      "cell_coverage_after": 54.5,
+      "cell_gain": 5.4
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 6,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 674-777",
+          "aim": [
+            725.7142944335938,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 701.0899990787326
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 760-860",
+          "aim": [
+            810.0,
+            205.00094604492188
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 666.7663327859274
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 441.1358243296611
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 398.57495235753765
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            992.4090576171875,
+            702.5452880859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 388.3863426363454
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            1057.2271728515625,
+            443.2728271484375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 335.86890544665795
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            734.954345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 438.5336328419441
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            1650.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 400.4346350993354
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 674-777",
+      "target_aim": [
+        725.7142944335938,
+        876.9949951171875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1367.0,
+        582.6
+      ],
+      "angle": 155.34,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 33,
+        "speed": 1409.6,
+        "wall_gap_px": 23.1,
+        "segment": 5,
+        "angle": -134.42,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        927.2,
+        329.6
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 21.8,
+      "wall_coverage_after": 23.6,
+      "wall_gain": 1.8,
+      "cell_coverage_after": 57.7,
+      "cell_gain": 3.2
+    },
+    {
+      "level": "level_01",
+      "visit": 1,
+      "turn": 7,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 160-263",
+          "aim": [
+            211.42857360839844,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 894.4493141671499
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 848.3251330067058
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "right wall, y 340-440",
+          "aim": [
+            1718.0,
+            390.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 782.1432175350992
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "top wall, x 160-260",
+          "aim": [
+            210.0,
+            205.00469970703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 726.1747481319944
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            797.9547119140625,
+            508.0909423828125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 218.88456177934714
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1705.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 944.7754698227376
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 896.2901037462535
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (bottom-right)",
+          "aim": [
+            1718.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 950.9178907120205
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 160-263",
+      "target_aim": [
+        211.42857360839844,
+        876.9949951171875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        927.2,
+        329.6
+      ],
+      "angle": 142.6,
+      "power": 1.0,
+      "follow_up": {
+        "fired": false,
+        "reason": "no shot left in the budget for a follow-up"
+      },
+      "shots_fired": 1,
+      "ball_after": [
+        1163.0,
+        620.6
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 23.6,
+      "wall_coverage_after": 27.3,
+      "wall_gain": 3.6,
+      "cell_coverage_after": 64.3,
+      "cell_gain": 6.5
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 1,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            1205.0,
+            632.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 788.6253159855604
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "bottom wall, x 860-960",
+          "aim": [
+            910.0,
+            877.0003051757812
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 594.1521155040464
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "top wall, x 260-360",
+          "aim": [
+            310.0,
+            205.00408935546875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 340.2805188330451
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 319.11552255848966
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            395.0000915527344,
+            240.00079345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 293.65907623708136
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1317.8936603125742
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 387.2740899063611
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 386.0840315541456
+        }
+      ],
+      "choice": 1,
+      "target": "obstacle edge facing up-left",
+      "target_aim": [
+        1205.0,
+        632.0
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        413.1,
+        540.3
+      ],
+      "angle": 6.61,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 21,
+        "speed": 1471.1,
+        "wall_gap_px": 24.2,
+        "segment": 45,
+        "angle": -45.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        416.1,
+        836.9
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 2.0,
+      "wall_gain": 2.0,
+      "cell_coverage_after": 12.4,
+      "cell_gain": 12.2
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 2,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1435.1484532227907
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1401.7594575893365
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            1275.0,
+            562.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 896.8208655631535
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            395.0000915527344,
+            240.00079345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 589.8107927684948
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 582.2186030571668
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "bottom wall, x 860-960",
+          "aim": [
+            910.0,
+            877.0003051757812
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 494.74732857529125
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1436.1371154319606
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            1310.0,
+            527.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 949.7389713091067
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        204.99530029296875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        416.1,
+        836.9
+      ],
+      "angle": -26.03,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 127,
+        "speed": 1028.3,
+        "wall_gap_px": 22.0,
+        "segment": 13,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1704.4,
+        649.8
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 2.0,
+      "wall_coverage_after": 2.0,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 24.8,
+      "cell_gain": 12.4
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 3,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            955.000244140625,
+            309.9993896484375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 812.5069443171961
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            204.99905395507812
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 735.8136453592311
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            1345.0,
+            562.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 364.3392072951994
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 359.26916051208855
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1532.0852768417865
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "bottom wall, x 160-260",
+          "aim": [
+            210.0,
+            877.0046997070312
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1509.933361900574
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 440.32245590559097
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            1310.0,
+            527.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 416.43481446087196
+        }
+      ],
+      "choice": 1,
+      "target": "obstacle edge facing down-right",
+      "target_aim": [
+        955.000244140625,
+        309.9993896484375
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1704.4,
+        649.8
+      ],
+      "angle": -155.61,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 66,
+        "speed": 1262.6,
+        "wall_gap_px": 21.9,
+        "segment": 41,
+        "angle": -135.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1069.1,
+        621.2
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 2.0,
+      "wall_coverage_after": 4.0,
+      "wall_gain": 2.0,
+      "cell_coverage_after": 32.4,
+      "cell_gain": 7.6
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 4,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 160-260",
+          "aim": [
+            210.0,
+            877.0046997070312
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 893.310065826978
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 870.7318451296264
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 758.248561933671
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 718.5206810329557
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            1025.0001220703125,
+            239.99920654296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 375.21482261461966
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            995.0,
+            842.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 228.19649920618872
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 760.0324626861799
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            710.0009155273438,
+            555.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 363.34093411707096
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 160-260",
+      "target_aim": [
+        210.0,
+        877.0046997070312
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1069.1,
+        621.2
+      ],
+      "angle": 163.42,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 65,
+        "speed": 1266.4,
+        "wall_gap_px": 24.3,
+        "segment": 22,
+        "angle": 90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1301.2,
+        420.3
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 4.0,
+      "wall_coverage_after": 10.0,
+      "wall_gain": 6.0,
+      "cell_coverage_after": 47.1,
+      "cell_gain": 14.7
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 5,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 160-260",
+          "aim": [
+            210.0,
+            877.0046997070312
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1178.7707568300914
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1147.6071703453229
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            745.0008544921875,
+            519.9998779296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 558.9035432156987
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 549.2870393589187
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            1625.0,
+            842.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 530.3582451157523
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            995.0,
+            842.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 519.5901882223965
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1177.5108146152143
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            710.0009155273438,
+            555.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 608.9398058176847
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 160-260",
+      "target_aim": [
+        210.0,
+        877.0046997070312
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1301.2,
+        420.3
+      ],
+      "angle": 157.29,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 97,
+        "speed": 1136.8,
+        "wall_gap_px": 23.8,
+        "segment": 22,
+        "angle": 90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        782.5,
+        709.9
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 10.0,
+      "wall_coverage_after": 10.0,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 52.9,
+      "cell_gain": 5.8
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 6,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1050.8129236031677
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1015.1858103576233
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 705.6809115226242
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            395.0000915527344,
+            240.00079345703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 608.1386839807434
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "bottom wall, x 160-260",
+          "aim": [
+            210.0,
+            877.0046997070312
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 593.4029807052491
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "obstacle edge facing down-right",
+          "aim": [
+            1025.0001220703125,
+            239.99920654296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 525.5633460720363
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1052.0910253181426
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 757.3662954071898
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        204.99530029296875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        782.5,
+        709.9
+      ],
+      "angle": -28.56,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 86,
+        "speed": 1180.6,
+        "wall_gap_px": 21.3,
+        "segment": 13,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        282.7,
+        425.4
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 10.0,
+      "wall_coverage_after": 16.0,
+      "wall_gain": 6.0,
+      "cell_coverage_after": 59.7,
+      "cell_gain": 6.8
+    },
+    {
+      "level": "level_02",
+      "visit": 2,
+      "turn": 7,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "obstacle edge facing up-left",
+          "aim": [
+            1065.0,
+            772.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 845.3793123052994
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "bottom wall, x 860-960",
+          "aim": [
+            910.0,
+            877.0003051757812
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 766.5683209002692
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            675.0008544921875,
+            520.0001220703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 397.90317839477
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 371.35086260680725
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "top wall, x 260-360",
+          "aim": [
+            310.0,
+            205.00408935546875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 211.14186106323356
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1470.3343362401588
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 452.3830263721231
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            710.0009155273438,
+            555.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 449.8247301094848
+        }
+      ],
+      "choice": 1,
+      "target": "obstacle edge facing up-left",
+      "target_aim": [
+        1065.0,
+        772.0
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        282.7,
+        425.4
+      ],
+      "angle": 23.9,
+      "power": 1.0,
+      "follow_up": {
+        "fired": false,
+        "reason": "no shot left in the budget for a follow-up"
+      },
+      "shots_fired": 1,
+      "ball_after": [
+        1062.8,
+        474.5
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 16.0,
+      "wall_coverage_after": 18.0,
+      "wall_gain": 2.0,
+      "cell_coverage_after": 62.4,
+      "cell_gain": 2.7
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 1,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1050.6952685196852
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "bottom wall, x 1360-1460",
+          "aim": [
+            1410.0,
+            876.9971923828125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1048.7801973307094
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "top wall, x 1360-1460",
+          "aim": [
+            1410.0,
+            204.99717712402344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1048.346814744055
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1042.7368355511878
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 319.11552255848966
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1317.8936603125742
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 387.2740899063611
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 386.0840315541456
+        }
+      ],
+      "choice": 1,
+      "target": "obstacle edge facing down",
+      "target_aim": [
+        1466.3408203125,
+        505.58551025390625
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        413.1,
+        540.3
+      ],
+      "angle": -1.89,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 85,
+        "speed": 1066.1,
+        "wall_gap_px": 22.9,
+        "segment": 8,
+        "angle": -75.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        262.8,
+        681.7
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 3.0,
+      "wall_gain": 3.0,
+      "cell_coverage_after": 9.3,
+      "cell_gain": 9.1
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 2,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            876.9953002929688
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1458.8668854046773
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1448.2706658395555
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1212.018206889214
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1197.8969045957233
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "top wall, x 1260-1360",
+          "aim": [
+            1310.0,
+            204.997802734375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1146.0521552653138
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 394.0893919849904
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 474.7269477588255
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1520.3139755441698
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        876.9953002929688
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        262.8,
+        681.7
+      ],
+      "angle": 7.69,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 108,
+        "speed": 957.0,
+        "wall_gap_px": 24.9,
+        "segment": 62,
+        "angle": 90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        585.6,
+        414.4
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 3.0,
+      "wall_coverage_after": 7.6,
+      "wall_gain": 4.5,
+      "cell_coverage_after": 29.7,
+      "cell_gain": 20.4
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 3,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1560-1660",
+          "aim": [
+            1610.0,
+            204.99591064453125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1043.40566678871
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 883.7343972797952
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 883.4120415564408
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "bottom wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            876.9990844726562
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 691.9973928781912
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 528.0102135028908
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1182.7391495655036
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 589.8432811153189
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (bottom-right)",
+          "aim": [
+            1718.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1212.1972782417943
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1560-1660",
+      "target_aim": [
+        1610.0,
+        204.99591064453125
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        585.6,
+        414.4
+      ],
+      "angle": -11.56,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 75,
+        "speed": 1099.2,
+        "wall_gap_px": 23.3,
+        "segment": 37,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        581.9,
+        534.6
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 7.6,
+      "wall_coverage_after": 12.1,
+      "wall_gain": 4.5,
+      "cell_coverage_after": 44.6,
+      "cell_gain": 14.9
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 4,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 881.7486591320041
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 874.1600542898137
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "top wall, x 1260-1360",
+          "aim": [
+            1310.0,
+            204.997802734375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 794.7045598111525
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "bottom wall, x 1160-1260",
+          "aim": [
+            1210.0,
+            876.9984130859375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 710.1546347924353
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 447.38168192330664
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 640-740",
+          "aim": [
+            1718.0,
+            690.5
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 1135.8204329223718
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 499.56069328759156
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 490.9382183894581
+        }
+      ],
+      "choice": 1,
+      "target": "obstacle edge facing down",
+      "target_aim": [
+        1466.3408203125,
+        505.58551025390625
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        581.9,
+        534.6
+      ],
+      "angle": -1.88,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 67,
+        "speed": 1141.5,
+        "wall_gap_px": 22.9,
+        "segment": 8,
+        "angle": -75.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        409.7,
+        809.5
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 12.1,
+      "wall_coverage_after": 12.1,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 50.0,
+      "cell_gain": 5.4
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 5,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "right wall, y 440-540",
+          "aim": [
+            1718.0,
+            490.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1335.975080017942
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "bottom wall, x 1560-1660",
+          "aim": [
+            1610.0,
+            876.9959106445312
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1201.658774210593
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1093.8767371136942
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1073.0318282407009
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "top wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            204.99905395507812
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 917.9928652653101
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 554.3119072796411
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 631.122654230815
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 205.52080858008242
+        }
+      ],
+      "choice": 1,
+      "target": "right wall, y 440-540",
+      "target_aim": [
+        1718.0,
+        490.5
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        409.7,
+        809.5
+      ],
+      "angle": -13.7,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 102,
+        "speed": 973.1,
+        "wall_gap_px": 21.7,
+        "segment": 10,
+        "angle": -75.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        439.6,
+        355.0
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 12.1,
+      "wall_coverage_after": 12.1,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 55.6,
+      "cell_gain": 5.6
+    },
+    {
+      "level": "level_03",
+      "visit": 3,
+      "turn": 6,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "right wall, y 540-640",
+          "aim": [
+            1718.0,
+            590.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1289.0645082280616
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 1560-1660",
+          "aim": [
+            1610.0,
+            204.99591064453125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1178.5907646070943
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            1458.261962890625,
+            579.6829833984375
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1038.094803726029
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1466.3408203125,
+            505.58551025390625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1036.477393881898
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "bottom wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            876.9990844726562
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 842.9291106019728
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 490.0360925963337
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-left)",
+          "aim": [
+            204.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 564.5620217537293
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": false,
+          "distance": 268.4419292940891
+        }
+      ],
+      "choice": 1,
+      "target": "right wall, y 540-640",
+      "target_aim": [
+        1718.0,
+        590.5
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        439.6,
+        355.0
+      ],
+      "angle": 10.44,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 94,
+        "speed": 1009.1,
+        "wall_gap_px": 24.3,
+        "segment": 20,
+        "angle": 75.0,
+        "kind": "obstacle"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        216.3,
+        451.6
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 12.1,
+      "wall_coverage_after": 13.6,
+      "wall_gain": 1.5,
+      "cell_coverage_after": 58.7,
+      "cell_gain": 3.1
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 1,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1382.3127887640226
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1355.4686605509642
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1302.875,
+            226.62413024902344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1004.5169852729211
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            860.0001220703125,
+            248.25025939941406
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 620.5258789643628
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            910.875,
+            725.625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 493.82624738533906
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 449.7625001948561
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1382.6600421971077
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            959.0004272460938,
+            378.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 620.8157110602697
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        204.99530029296875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        413.1,
+        694.3
+      ],
+      "angle": -20.67,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 125,
+        "speed": 1044.7,
+        "wall_gap_px": 21.9,
+        "segment": 24,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1497.1,
+        736.8
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 0.0,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 16.7,
+      "cell_gain": 16.5
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 2,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 160-260",
+          "aim": [
+            210.0,
+            205.00469970703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1388.4741698580474
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1357.5627132309583
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1008.1253662109375,
+            356.3748779296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 609.8643972068055
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            993.0,
+            747.25
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 495.3886270556227
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 493.1504526894542
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "bottom wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            876.9990844726562
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 408.12267218853697
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1387.1883502299966
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            959.0004272460938,
+            378.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 647.4790610539897
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 160-260",
+      "target_aim": [
+        210.0,
+        205.00469970703125
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1497.1,
+        736.8
+      ],
+      "angle": -157.55,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 116,
+        "speed": 1061.0,
+        "wall_gap_px": 21.8,
+        "segment": 33,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        320.4,
+        467.0
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 0.0,
+      "wall_gain": 0.0,
+      "cell_coverage_after": 30.3,
+      "cell_gain": 13.6
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 3,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "bottom wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            876.9953002929688
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1445.752378978509
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 740-840",
+          "aim": [
+            1718.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1423.8438364277613
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            910.875,
+            725.625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 636.5755176447999
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            926.0003662109375,
+            334.7500915527344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 609.943593018559
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "top wall, x 760-860",
+          "aim": [
+            810.0,
+            205.00094604492188
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 550.2171972367529
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 740-840",
+          "aim": [
+            204.0,
+            790.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 340.2024217574785
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (bottom-right)",
+          "aim": [
+            1718.0,
+            876.9949951171875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1445.5991582414958
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            704.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 685.3419674446606
+        }
+      ],
+      "choice": 1,
+      "target": "bottom wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        876.9953002929688
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        320.4,
+        467.0
+      ],
+      "angle": 16.44,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 116,
+        "speed": 1062.8,
+        "wall_gap_px": 24.5,
+        "segment": 43,
+        "angle": 90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        373.7,
+        706.1
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 0.0,
+      "wall_coverage_after": 6.5,
+      "wall_gain": 6.5,
+      "cell_coverage_after": 46.8,
+      "cell_gain": 16.5
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 4,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 1660-1760",
+          "aim": [
+            1710.0,
+            204.99530029296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1423.366896959778
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "right wall, y 240-340",
+          "aim": [
+            1718.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1396.596632347607
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1302.875,
+            226.62413024902344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1044.9983168192073
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            860.0001220703125,
+            248.25025939941406
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 657.0053731240272
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            910.875,
+            725.625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 532.847101011632
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 444.8800399211273
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-right)",
+          "aim": [
+            1718.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1423.701431648622
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            959.0004272460938,
+            378.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 660.9582315374139
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 1660-1760",
+      "target_aim": [
+        1710.0,
+        204.99530029296875
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        373.7,
+        706.1
+      ],
+      "angle": -20.56,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 127,
+        "speed": 1036.3,
+        "wall_gap_px": 24.9,
+        "segment": 25,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        1556.2,
+        734.0
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 6.5,
+      "wall_coverage_after": 10.9,
+      "wall_gain": 4.3,
+      "cell_coverage_after": 51.8,
+      "cell_gain": 4.9
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 5,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "top wall, x 160-260",
+          "aim": [
+            210.0,
+            205.00469970703125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1442.4507822497294
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1412.6584240742234
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1008.1253662109375,
+            356.3748779296875
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 656.2581566866239
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing up-right",
+          "aim": [
+            993.0,
+            747.25
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 554.5374841177693
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "bottom wall, x 1060-1160",
+          "aim": [
+            1110.0,
+            876.9990844726562
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 465.3637638444601
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "right wall, y 340-440",
+          "aim": [
+            1718.0,
+            390.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 375.1037367745667
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "course corner (top-left)",
+          "aim": [
+            204.0,
+            205.00502014160156
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1441.0340424656358
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            959.0004272460938,
+            378.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 696.5622011712833
+        }
+      ],
+      "choice": 1,
+      "target": "top wall, x 160-260",
+      "target_aim": [
+        210.0,
+        205.00469970703125
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        1556.2,
+        734.0
+      ],
+      "angle": -158.55,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 120,
+        "speed": 1047.9,
+        "wall_gap_px": 23.6,
+        "segment": 33,
+        "angle": -90.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        298.9,
+        681.8
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 10.9,
+      "wall_coverage_after": 15.2,
+      "wall_gain": 4.3,
+      "cell_coverage_after": 57.1,
+      "cell_gain": 5.3
+    },
+    {
+      "level": "level_04",
+      "visit": 4,
+      "turn": 6,
+      "picker": "heuristic",
+      "menu": [
+        {
+          "n": 1,
+          "type": "segment",
+          "description": "right wall, y 340-440",
+          "aim": [
+            1718.0,
+            390.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1437.8920223731511
+        },
+        {
+          "n": 2,
+          "type": "segment",
+          "description": "top wall, x 1560-1660",
+          "aim": [
+            1610.0,
+            204.99591064453125
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1391.3660794569487
+        },
+        {
+          "n": 3,
+          "type": "segment",
+          "description": "obstacle edge facing down",
+          "aim": [
+            1302.875,
+            226.62413024902344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 1102.254176709909
+        },
+        {
+          "n": 4,
+          "type": "segment",
+          "description": "obstacle edge facing down-left",
+          "aim": [
+            926.0003662109375,
+            334.7500915527344
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 705.8304393957384
+        },
+        {
+          "n": 5,
+          "type": "segment",
+          "description": "obstacle edge facing up",
+          "aim": [
+            910.875,
+            725.625
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 608.4522616945613
+        },
+        {
+          "n": 6,
+          "type": "segment",
+          "description": "left wall, y 240-340",
+          "aim": [
+            204.0,
+            290.5
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 400.2140729484549
+        },
+        {
+          "n": 7,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            959.0004272460938,
+            378.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 716.9659494352038
+        },
+        {
+          "n": 8,
+          "type": "corner",
+          "description": "obstacle corner",
+          "aim": [
+            960.0,
+            704.0
+          ],
+          "fast_hits": 0,
+          "clear": true,
+          "distance": 667.8316356009724
+        }
+      ],
+      "choice": 1,
+      "target": "right wall, y 340-440",
+      "target_aim": [
+        1718.0,
+        390.5
+      ],
+      "reasoning": "heuristic: least-hit target (0 hard hits), full power, follow-up",
+      "api_seconds": 0.0,
+      "ball_before": [
+        298.9,
+        681.8
+      ],
+      "angle": -11.6,
+      "power": 1.0,
+      "follow_up": {
+        "fired": true,
+        "after_ticks": 133,
+        "speed": 1011.7,
+        "wall_gap_px": 20.5,
+        "segment": 22,
+        "angle": 0.0,
+        "kind": "border"
+      },
+      "shots_fired": 2,
+      "ball_after": [
+        422.9,
+        714.2
+      ],
+      "in_hole": false,
+      "wall_coverage_before": 15.2,
+      "wall_coverage_after": 21.7,
+      "wall_gain": 6.5,
+      "cell_coverage_after": 62.4,
+      "cell_gain": 5.3
+    }
+  ]
+}

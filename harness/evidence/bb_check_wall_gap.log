@@ -1,0 +1,41 @@
+Boundary-Breaker: picker heuristic, 50 shots, seed 12346, bugs ['wall_gap']
+[level_01 (1 of 4) turn 1, shots 2/13] bottom wall, x 1189-1291 | angle 22.1, power 1.0 | follow-up fired after 46 ticks at 1353 px/s, 22 px from an obstacle | wall coverage 0% -> 9%, cells 20%
+[level_01 (1 of 4) turn 2, shots 4/13] bottom wall, x 571-674 | angle 160.0, power 1.0 | follow-up fired after 39 ticks at 1380 px/s, 23 px from an obstacle | wall coverage 9% -> 9%, cells 21%
+[level_01 (1 of 4) turn 3, shots 6/13] top wall, x 1660-1760 | angle -38.2, power 1.0 | follow-up fired after 49 ticks at 1336 px/s, 20 px from a border wall | wall coverage 9% -> 15%, cells 33%
+[level_01 (1 of 4) turn 4, shots 8/13] top wall, x 160-260 | angle -172.1, power 1.0 | follow-up fired after 88 ticks at 1173 px/s, 24 px from a border wall | wall coverage 15% -> 18%, cells 49%
+[level_01 (1 of 4) turn 5, shots 10/13] right wall, y 640-740 | angle -6.9, power 1.0 | follow-up fired after 82 ticks at 1197 px/s, 23 px from a border wall | wall coverage 18% -> 22%, cells 55%
+[level_01 (1 of 4) turn 6, shots 12/13] bottom wall, x 674-777 | angle 155.3, power 1.0 | follow-up fired after 33 ticks at 1410 px/s, 23 px from an obstacle | wall coverage 22% -> 24%, cells 58%
+[level_01 (1 of 4) turn 7, shots 13/13] bottom wall, x 160-263 | angle 142.6, power 1.0 | follow-up not fired: no shot left in the budget for a follow-up | wall coverage 24% -> 27%, cells 64%
+[level_01] visit done (budget used): wall coverage 27.3% (15/55 segments hit hard), cell coverage 64.3%
+[level_02 (2 of 4) turn 1, shots 2/13] obstacle edge facing up-left | angle 6.6, power 1.0 | follow-up fired after 21 ticks at 1471 px/s, 24 px from an obstacle | wall coverage 0% -> 2%, cells 12%
+[level_02 (2 of 4) turn 2, shots 4/13] top wall, x 1660-1760 | angle -26.0, power 1.0 | follow-up fired after 127 ticks at 1028 px/s, 22 px from a border wall | wall coverage 2% -> 2%, cells 25%
+[level_02 (2 of 4) turn 3, shots 6/13] obstacle edge facing down-right | angle -155.6, power 1.0 | follow-up fired after 66 ticks at 1263 px/s, 22 px from an obstacle | wall coverage 2% -> 4%, cells 32%
+[level_02 (2 of 4) turn 4, shots 8/13] bottom wall, x 160-260 | angle 163.4, power 1.0 | follow-up fired after 65 ticks at 1266 px/s, 24 px from a border wall | wall coverage 4% -> 10%, cells 47%
+[level_02 (2 of 4) turn 5, shots 10/13] bottom wall, x 160-260 | angle 157.3, power 1.0 | follow-up fired after 97 ticks at 1137 px/s, 24 px from a border wall | wall coverage 10% -> 10%, cells 53%
+[level_02 (2 of 4) turn 6, shots 12/13] top wall, x 1660-1760 | angle -28.6, power 1.0 | follow-up fired after 86 ticks at 1181 px/s, 21 px from a border wall | wall coverage 10% -> 16%, cells 60%
+[level_02 (2 of 4) turn 7, shots 13/13] obstacle edge facing up-left | angle 23.9, power 1.0 | follow-up not fired: no shot left in the budget for a follow-up | wall coverage 16% -> 18%, cells 62%
+[level_02] visit done (budget used): wall coverage 18.0% (9/50 segments hit hard), cell coverage 62.4%
+[level_03 (3 of 4) turn 1, shots 2/12] obstacle edge facing down | angle -1.9, power 1.0 | follow-up fired after 85 ticks at 1066 px/s, 23 px from an obstacle | wall coverage 0% -> 3%, cells 9%
+[level_03 (3 of 4) turn 2, shots 4/12] bottom wall, x 1660-1760 | angle 7.7, power 1.0 | follow-up fired after 108 ticks at 957 px/s, 25 px from a border wall | wall coverage 3% -> 8%, cells 30%
+[level_03 (3 of 4) turn 3, shots 6/12] top wall, x 1560-1660 | angle -11.6, power 1.0 | follow-up fired after 75 ticks at 1099 px/s, 23 px from a border wall | wall coverage 8% -> 12%, cells 45%
+[level_03 (3 of 4) turn 4, shots 8/12] obstacle edge facing down | angle -1.9, power 1.0 | follow-up fired after 67 ticks at 1142 px/s, 23 px from an obstacle | wall coverage 12% -> 12%, cells 50%
+[level_03 (3 of 4) turn 5, shots 10/12] right wall, y 440-540 | angle -13.7, power 1.0 | follow-up fired after 102 ticks at 973 px/s, 22 px from an obstacle | wall coverage 12% -> 12%, cells 56%
+[level_03 (3 of 4) turn 6, shots 12/12] right wall, y 540-640 | angle 10.4, power 1.0 | follow-up fired after 94 ticks at 1009 px/s, 24 px from an obstacle | wall coverage 12% -> 14%, cells 59%
+[level_03] visit done (budget used): wall coverage 13.6% (9/66 segments hit hard), cell coverage 58.7%
+[level_04 (4 of 4) turn 1, shots 2/12] top wall, x 1660-1760 | angle -20.7, power 1.0 | follow-up fired after 125 ticks at 1045 px/s, 22 px from a border wall | wall coverage 0% -> 0%, cells 17%
+[level_04 (4 of 4) turn 2, shots 4/12] top wall, x 160-260 | angle -157.6, power 1.0 | follow-up fired after 116 ticks at 1061 px/s, 22 px from a border wall | wall coverage 0% -> 0%, cells 30%
+[level_04 (4 of 4) turn 3, shots 6/12] bottom wall, x 1660-1760 | angle 16.4, power 1.0 | follow-up fired after 116 ticks at 1063 px/s, 24 px from a border wall | wall coverage 0% -> 7%, cells 47%
+[level_04 (4 of 4) turn 4, shots 8/12] top wall, x 1660-1760 | angle -20.6, power 1.0 | follow-up fired after 127 ticks at 1036 px/s, 25 px from a border wall | wall coverage 7% -> 11%, cells 52%
+[level_04 (4 of 4) turn 5, shots 10/12] top wall, x 160-260 | angle -158.6, power 1.0 | follow-up fired after 120 ticks at 1048 px/s, 24 px from a border wall | wall coverage 11% -> 15%, cells 57%
+[level_04 (4 of 4) turn 6, shots 12/12] right wall, y 340-440 | angle -11.6, power 1.0 | follow-up fired after 133 ticks at 1012 px/s, 20 px from a border wall | wall coverage 15% -> 22%, cells 62%
+[level_04] visit done (budget used): wall coverage 21.7% (10/46 segments hit hard), cell coverage 62.4%
+boundary_breaker_heuristic log saved: C:\Users\PC\Downloads\PlayForge\harness\out\boundary_breaker_heuristic_20261014_005841.json
+
+Boundary-Breaker (heuristic), bugs ['wall_gap'], seed 12346: 50 shots in 26 turns (24 follow-ups fired), 4 levels, 53 s
+  level_01.tscn: wall coverage 27.3% (15/55 segments hit hard), cell coverage 64.3%
+  level_02.tscn: wall coverage 18.0% (9/50 segments hit hard), cell coverage 62.4%
+  level_03.tscn: wall coverage 13.6% (9/66 segments hit hard), cell coverage 58.7%
+  level_04.tscn: wall coverage 21.7% (10/46 segments hit hard), cell coverage 62.4%
+  overall: wall coverage 19.8%, cell coverage 61.8%
+bug wall_gap (expected rule out_of_bounds): not caught
+other violations: 0

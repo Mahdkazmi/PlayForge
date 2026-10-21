@@ -1,0 +1,64 @@
+wall_gap: level 1, bottom border wall (inner face y 877), no collision for x 1600-1650 (50 px); ball radius 10 px, so its centre must cross between x 1610 and 1640 (30 px)
+course bounds: x 204-1718, y 205-877; expected rule: out_of_bounds
+start (seed 12346): (413.1, 540.3); aim at (1625, 887): angle 15.96 deg, 1261 px away; straight path clear of walls: 0.39, also of push zones: 0.39
+the ball meets the wall at 16.0 deg, so the 30 px window looks 8.3 px wide from the start: about 0.38 deg of aim; but the straight line is blocked 492 px out, so a direct shot cannot work and the ball must arrive off a bounce
+
+WITH wall_gap: angle 32.20 deg, power 1.0; bounced at [(943, 862), (1702, 373), (1443, 218), (1079, 445), (1227, 218), (1640, 875), (1608, 890)]
+  VIOLATION out_of_bounds at tick 665, ball at (1633.5, 877.4): ball centre (1633.5, 877.4) is outside the course (x 204-1718, y 205-877): it has passed through a wall
+  ball ended at (1590.8, 1229.1)
+CLEAN game, same shot: 0 violation(s); bounced at [(943, 862), (1702, 373), (1441, 218), (1078, 444), (1226, 218), (1636, 866)]; ball ended at (1566.7, 527.0)
+
+scan at full power: 50/7200 angles went through (2783 s): [-39.5, -39.45, -39.4, -39.35, -39.3, -39.25, -39.2, -39.15, -39.1, -39.05, -39.0, -38.95, -38.9, -38.85, -38.8, -35.75, -35.7, -35.65, -35.6, -35.55, -35.5, -35.45, -35.4, -35.35, -35.3, 31.85, 32.15, 32.2, 32.25, 34.4, 34.45, 34.5, 34.55, 134.3, 134.35, 134.4, 134.45, 134.5, 134.55, 134.6, 134.7, 134.75, 134.8, 137.15, 137.25, 137.3, 137.35, 137.4, 137.45, 137.5]
+  angle -39.50: goes through at powers [1.0]
+  angle -39.45: goes through at powers [1.0]
+  angle -39.40: goes through at powers [0.7, 0.75, 0.8, 1.0]
+  angle -39.35: goes through at powers [0.75, 0.8, 0.95, 1.0]
+  angle -39.30: goes through at powers [0.55, 0.95, 1.0]
+  angle -39.25: goes through at powers [0.65, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -39.20: goes through at powers [0.45, 0.55, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -39.15: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -39.10: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -39.05: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -39.00: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -38.95: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -38.90: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -38.85: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -38.80: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.75: goes through at powers [0.45, 0.5, 0.55, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.70: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.65: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.60: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.55: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.50: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.45: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.40: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.35: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle -35.30: goes through at powers [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle +31.85: goes through at powers [0.9, 1.0]
+  angle +32.15: goes through at powers [0.95, 1.0]
+  angle +32.20: goes through at powers [0.95, 1.0]
+  angle +32.25: goes through at powers [1.0]
+  angle +34.40: goes through at powers [1.0]
+  angle +34.45: goes through at powers [0.9, 1.0]
+  angle +34.50: goes through at powers [0.9, 1.0]
+  angle +34.55: goes through at powers [1.0]
+  angle +134.30: goes through at powers [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 1.0]
+  angle +134.35: goes through at powers [0.6, 0.65, 0.7, 0.8, 1.0]
+  angle +134.40: goes through at powers [0.6, 0.65, 0.7, 0.75, 1.0]
+  angle +134.45: goes through at powers [0.6, 0.65, 0.7, 0.75, 0.8, 1.0]
+  angle +134.50: goes through at powers [0.6, 0.7, 0.75, 0.8, 1.0]
+  angle +134.55: goes through at powers [0.6, 0.7, 0.75, 0.8, 0.85, 0.95, 1.0]
+  angle +134.60: goes through at powers [0.6, 0.7, 0.75, 0.8, 0.85, 0.95, 1.0]
+  angle +134.70: goes through at powers [0.7, 0.85, 0.9, 0.95, 1.0]
+  angle +134.75: goes through at powers [0.7, 0.85, 0.9, 1.0]
+  angle +134.80: goes through at powers [0.7, 0.85]
+  angle +137.15: goes through at powers [0.65, 0.75, 0.85, 0.9, 0.95, 1.0]
+  angle +137.25: goes through at powers [0.65, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+  angle +137.30: goes through at powers [0.65, 0.75, 0.8, 0.9, 1.0]
+  angle +137.35: goes through at powers [0.65, 0.75, 0.8, 0.9, 0.95, 1.0]
+  angle +137.40: goes through at powers [0.65, 0.7, 0.75, 0.8, 0.9, 0.95, 1.0]
+  angle +137.45: goes through at powers [0.65, 0.7, 0.75, 0.8, 0.9, 0.95, 1.0]
+  angle +137.50: goes through at powers [0.7, 0.75, 0.8, 0.95, 1.0]
+estimated chance a random first shot from the start goes through: 0.273% (about 1 in 366)
+
+random single shots from the level-1 start: 1/1000 went through (0.10%) [(-38.84, 0.62)] (269 s)

@@ -1,0 +1,36 @@
+Ollama 0.40.3: qwen3-vl:4b loaded in 10.0 s (kept loaded for 30m)
+Boundary-Breaker: picker vlm, backend local, model qwen3-vl:4b, server 0.40.3, 10 shots, seed 12346, bugs ['fast_wall_shot']
+[level_01 (1 of 4) turn 1, shots 1/3] course boundary, right side, y 781-877 | angle 13.6, power 1.0 | wall coverage 0% -> 2%, cells 10%
+    reasoning: Target 6 is a clear straight line (1326 px away) with no obstacles blocking the path, and it's a course boundary edge. Since it's never hit hard, it's a valid target. Using full power (1.0) ensures the ball reaches the target quickly. No follow-up is needed as the target is straightforward and the ball will stop at the boundary.
+[level_01 (1 of 4) turn 2, shots 2/3] course boundary, bottom side, x 1415-1516 | angle 14.8, power 1.0 | wall coverage 2% -> 4%, cells 17%
+    reasoning: Target 1 has a clear straight line with no obstacles, and the ball is at rest at (384, 642). The distance to the target is 748 px, which is within the budget. Using power 1.0 ensures the ball travels the full distance without hitting walls, and no follow-up is needed since the target is unobstructed.
+[level_01 (1 of 4) turn 3, shots 3/3] obstacle edge facing down-right | angle 156.4, power 1.0 | wall coverage 4% -> 9%, cells 27%
+    reasoning: Target 4 is never hit hard with a clear straight line, and the obstacle edge is close (106 px away), making it a high-priority target. Using full power (1.0) ensures the ball reaches the target quickly without needing a follow-up, as the budget allows only one shot.
+[level_01] visit done (budget used): wall coverage 8.9% (5/56 segments hit hard), cell coverage 27.0%
+[level_02 (2 of 4) turn 1, shots 1/3] obstacle edge facing up-left | angle 4.5, power 1.0 | wall coverage 0% -> 2%, cells 10%
+    reasoning: Target 1 is an obstacle edge facing up-left with a clear straight line (never hit hard) and shortest distance (789 px), making it a high-priority target for breaking the wall. No follow-up needed as it's a single shot to reach.
+[level_02 (2 of 4) turn 2, shots 2/3] course boundary, right side, y 205-301 | angle -25.7, power 1.0 | wall coverage 2% -> 2%, cells 18%
+    reasoning: Target 1 is a clear straight line with no hard hits, and the ball is at rest at (374, 647). Shooting directly to the right side boundary at (895, 234) avoids obstacles and walls, making it a safe choice. No follow-up is needed since the path is unobstructed and the budget allows one shot.
+[level_02 (2 of 4) turn 3, shots 3/3] course corner (top-right) | angle -24.9, power 1.0 | wall coverage 2% -> 4%, cells 27%
+    reasoning: Target 7 (top-right corner) is never hit hard and has a clear straight line. Using power 1.0 ensures the ball reaches the target quickly without hitting walls, and no follow-up is needed since the budget allows only one shot.
+[level_02] visit done (budget used): wall coverage 4.0% (2/50 segments hit hard), cell coverage 26.9%
+[level_03 (3 of 4) turn 1, shots 1/2] course boundary, right side, y 493-589 | angle 0.8, power 1.0 | wall coverage 0% -> 5%, cells 18%
+    reasoning: Target 1 is a clear boundary hit with no hard hits, and the ball is already moving fast. Using full power ensures it reaches the target quickly without needing a follow-up, as the budget allows only one shot.
+[level_03 (3 of 4) turn 2, shots 2/2] course boundary, right side, y 493-589 | angle -1.9, power 1.0 | wall coverage 5% -> 11%, cells 31%
+    reasoning: Target 6 is a course boundary on the right side with a clear straight line (never hit hard) and is the farthest target (1234 px away), which aligns with the goal of breaking walls. Using full power (1.0) ensures the ball reaches the target quickly without needing a follow-up, as the budget only allows one shot.
+[level_03] visit done (budget used): wall coverage 10.6% (7/66 segments hit hard), cell coverage 31.1%
+[level_04 (4 of 4) turn 1, shots 1/2] course boundary, right side, y 205-301 | angle -19.1, power 1.0 | wall coverage 0% -> 0%, cells 12%
+    reasoning: Target 1 is a clear, never-hit-hard course boundary with a long straight line (1367 px away), ideal for high-power testing. No follow-up needed as it's a single shot to verify wall coverage.
+[level_04 (4 of 4) turn 2, shots 2/2] course boundary, right side, y 781-877 | angle 80.4, power 1.0 | wall coverage 0% -> 2%, cells 19%
+    reasoning: Target 6 is a course boundary on the right side with a clear straight line (never hit hard) and shortest distance (601 px), making it ideal for high power (1.0) to break the wall quickly without needing a follow-up.
+[level_04] visit done (budget used): wall coverage 2.2% (1/46 segments hit hard), cell coverage 18.9%
+boundary_breaker_vlm log saved: C:\Users\PC\Downloads\PlayForge\harness\out\boundary_breaker_vlm_20261014_201712.json
+
+Boundary-Breaker (vlm), bugs ['fast_wall_shot'], seed 12346: 10 shots in 10 turns (0 follow-ups fired), 4 levels, 220 s
+  level_01.tscn: wall coverage 8.9% (5/56 segments hit hard), cell coverage 27.0%
+  level_02.tscn: wall coverage 4.0% (2/50 segments hit hard), cell coverage 26.9%
+  level_03.tscn: wall coverage 10.6% (7/66 segments hit hard), cell coverage 31.1%
+  level_04.tscn: wall coverage 2.2% (1/46 segments hit hard), cell coverage 18.9%
+  overall: wall coverage 6.9%, cell coverage 26.1%
+bug fast_wall_shot (expected rule impossible_speed): not caught
+other violations: 0
