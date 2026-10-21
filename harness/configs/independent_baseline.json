@@ -9,7 +9,7 @@
       "picker": "vlm",
       "llm": "local",
       "model": "qwen3-vl:4b",
-      "settings": "current agents/explorer.py defaults (temperature 0, candidate picking, finish rule)"
+      "settings": "current agents/explorer.py defaults (temperature from configs/model.json, candidate picking, finish rule)"
     },
     {
       "name": "boundary_breaker",

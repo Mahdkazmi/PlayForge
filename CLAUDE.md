@@ -1,7 +1,7 @@
 # CLAUDE.md: PLAY FORGE
 
 Context for Claude Code working in this repo. Read it fully before making changes.
-Facts below were checked against the code on 2026-10-18; results and status updated 2026-10-19. If the code says otherwise, the code wins: fix this file.
+Facts below were checked against the code on 2026-10-18; results and status updated 2026-10-19; dashboard, Live Run, demo options and known loose ends updated 2026-10-21. If the code says otherwise, the code wins: fix this file.
 Many facts here (versions, settings, results, status, design choices) are **a snapshot as of mid-Oct 2026** and are expected to change. Treat them as the current state, not permanent truths, and update this file when they change.
 
 ---
@@ -69,7 +69,7 @@ PlayForge/
     │                          #   one-retry logic in Shooter.ask() ~232-248, seed sent ~322 (Ollama), ~372 (Gemini)
     ├── agents/
     │   ├── explorer.py        # Explorer agent (VLM); temperature from configs/model.json (~line 120)
-    │   ├── boundary_breaker.py# Boundary-Breaker (heuristic by default; own seeded RNG; --picker vlm = ablation)
+    │   ├── boundary_breaker.py# Boundary-Breaker (heuristic picker by default; own seeded RNG; --picker vlm = ablation)
     │   └── common.py          # LEVELS, shared level schedule (run_levels), save_run_log
     ├── random_agent.py        # random agent (one level)
     ├── monitored_agent.py     # random agent over all 4 levels under the monitor
@@ -142,14 +142,14 @@ Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture
   - Currently the runner refuses to mix results made with different settings, never reuses runs from another temperature, and `--report` only reads. Keep these protections.
   - Older results: `results/explorer_bug_eval_step20.json` (Explorer alone, Step 20), `results/explorer_bug_eval_2026-10-13/` (incl. the random baseline), `results/bb_quick_check_step23.json` (Boundary-Breaker quick check).
 - **Temp-0.7 findings (current numbers; use these in the report):** 4/5 planted bugs caught in all 3 seeds, 0 false alarms in clean runs, no other violations, 0 invalid model replies. Own shots per seed, then the parallel-equivalent average against random:
-  - `wall_speedup` 3/3 (Boundary-Breaker, own shots 1, 2, 1 → **2.7** parallel-equivalent); random 3/3, avg shot **1.0**.
+  - `wall_speedup` 3/3 (Boundary-Breaker, own shots 1, 2, 1 → **2.7** parallel-equivalent); random 3/3, avg shot **1.0** (random numbers here use its seeds 12346–12348).
   - `power_overflow` 3/3 (Boundary-Breaker, own shot 0 each → **0**); random 3/3, avg shot **1.0**.
   - `hole_offset` 3/3 (Explorer, own shots 5, 5, 6 → **10.7**; Boundary-Breaker also at 20 and 23 in two runs); random 3/3, avg shot **18.0** (individual catches 8, 15, 31).
   - `fast_wall_shot` 3/3 (Boundary-Breaker, own shots 11, 16, 2 → **19.3**); random 2/3, avg shot **18.5**.
   - `wall_gap` 0/3; random 0/3.
   - How to say it: the easy bugs (`wall_speedup`, `power_overflow`) are caught within a few shots by everyone, which shows the detectors work, not that one approach is faster. `hole_offset` is found about 1.7× sooner than by random (10.7 vs 18.0), the only speed advantage, and a modest one with 3 seeds. `fast_wall_shot` takes about the same number of shots (19.3 vs 18.5); the gain there is reliability (3/3 vs 2/3), not speed.
   - Coverage combined 48–58% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer 13–16% cells, 0% walls.
-- **Temp 0 vs temp 0.7:** at temp 0, 6–9 of the Explorer's 25 shots were identical across the 3 seeds; at 0.7, none were, so the seeds are now real independent samples. Catch results are the same apart from `hole_offset` (Explorer shot 6, 6, 6 → 5, 5, 6; with 3 runs, call that "about the same"). The Boundary-Breaker's results are identical in all 18 runs at both temperatures: it doesn't use the model and its own randomness comes from the run seed.
+- **Temp 0 vs temp 0.7:** at temp 0, 5–9 of the Explorer's 25 shots had exactly the same angle and power across the 3 seeds (6–12 had the same menu choice); at 0.7, none had the same angle and power (one menu choice, shot 21, still matched in 5 of 6 conditions), so the seeds are now real independent samples. Catch results are the same apart from `hole_offset` (Explorer shot 6, 6, 6 → 5, 5, 6; with 3 runs, call that "about the same"). The Boundary-Breaker's results are identical in all 18 runs at both temperatures: it doesn't use the model and its own randomness comes from the run seed.
 - **How to describe the samples:** the model seed depends on the agent and the run seed, not on the condition, so for one seed the Explorer plays nearly the same game in every condition until the planted bug changes what happens (e.g. seed 12346 gives 13.1% Explorer coverage in four conditions). That keeps the conditions comparable, but it means **3 independent samples per condition, not 18**. The random agent uses the same seeds across conditions too.
 - **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer own shot 6 in every seed (parallel-equivalent 12) vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
 - The coordinated runs must use the **same** setup (seeds, budgets, temperature, conditions) so the comparison stays fair.
@@ -192,7 +192,7 @@ python wall_gap_check.py                 # ~30 s: bank shot with and without the
 python wall_gap_check.py --scan --random 1000   # adds the 360-degree scan and 1000 random shots, ~1 h 20 min
 
 # Tests and replays
-python test_invariant_monitor.py         # monitor unit tests (8 checks)
+python test_invariant_monitor.py         # monitor unit tests (16 checks, all pass)
 python run_replays.py traces/level01_4shots.json -n 3   # exact-replay check (hashes + checkpoints)
 python monitor_trace.py traces/anomaly_level04_zone_bounce.json   # replay a trace under the monitor
 ```
@@ -225,6 +225,20 @@ Left for Mid-1:
 5. Optional: Coordinator skeleton.
 
 Planned after Mid-1, toward Final-1 (working core end to end); the order may change: Coordinator → coordinated-vs-independent comparison → delta-debug → basic bug report/dashboard → then Verifier, reproducibility scoring, persistence invariant.
+
+Known loose ends (found 2026-10-21, not fixed yet; the code wins over these places):
+- ~~`--picker` default was `vlm`~~ Fixed: `boundary_breaker.py` now defaults to `--picker heuristic`, matching the SRS (FR-5.6). The heuristic picker always shoots at power 1.0 (the VLM picker chooses 0.8/0.9/1.0).
+- The random baseline file (`explorer_bug_eval_2026-10-13/random_bug_baseline.json`) holds 5 seeds (12346–12350); the comparison numbers above use only the first 3. Over all 5: `hole_offset` avg 28.8, `fast_wall_shot` 3/5.
+- Explorer model calls average about 17.1 s in the temp-0.7 baseline (14.6 s at temp 0); the SRS NFR-3 says 15–16 s.
+- SRS NFR-1's 221/221 checkpoints come from an untracked Boundary-Breaker trace in `harness/out/`, not the committed traces; the `wall_gap` scan numbers (0.273 %, 50/7200) are only in the untracked `harness/out/wall_gap_check.log`.
+- VLM-picker vs rule-based comparison: **no matched comparison exists.** The only VLM-picker runs are two 10-shot smoke runs (fast_wall_shot, seed 12346, 2026-10-14; `harness/evidence/boundary_breaker_vlm_*.json`): 0 and 1 follow-ups, wall coverage 6.9% and 8.7%, 160.6 s and 76.4 s of model time, bug not caught. The heuristic ran 25/50 shots, so the numbers aren't comparable. A fair ablation needs the same seeds, conditions and budget (do that after Mid-1).
+- Logs and traces that back the results are copied to `harness/evidence/` (the original `harness/out/` stays git-ignored). Full claim check: `report_facts/verification.md` (local only).
+- ~~stale "temperature 0" text~~ Fixed in `configs/independent_baseline.json` and the `explorer.py` docstring. The result files made earlier still contain the old text in their copied `config` (results are never edited); the real temperature is in `model_temperature` / `configs/model.json`.
+- `dashboard/app.py` module docstring says the dashboard "never runs the agents and never writes to the repo"; that is only true for the Results tab (the Live Run tab runs the demo and writes recordings).
+- Pillow is now listed in `harness/requirements.txt` (only `local_vlm_check.py` needs it); it is not installed on the dev PC yet. `google-genai` and `httpx` are only needed for the Gemini path.
+- Two stray tracked files, `games/2DGolf/scenes/levBB40.tmp` and `levCDED.tmp` (added in `d60fd56`); purpose unknown.
+- The Inter font version isn't recorded in the repo (licence only).
+- `report_facts/` (facts for the report, with file:line quotes) exists only on the owner's PC and is deliberately not committed; regenerate it if the code changes.
 
 Open issue in both baselines (temp 0 and temp 0.7): `wall_gap` wasn't caught by any agent or by random (it was caught 1/3 in an earlier 50-shot Boundary-Breaker-only quick check). It's a key test for the Coordinator.
 

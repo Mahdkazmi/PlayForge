@@ -26,10 +26,11 @@ Every shot, including the follow-up, is fired between physics frames through Gol
 like all other shots and is recorded in the episode's trace, so replays are exact; the
 run's random draws come from random.Random seeded by --seed, so reruns are identical too.
 
-Pickers: --picker vlm (default) asks the vision-language model, in the Explorer's
-style (screenshot + numbered menu); --picker heuristic picks the target hit hard least
+Pickers: --picker heuristic (default) picks the target hit hard least
 often (then tried least often), at power 1.0, and uses a follow-up with probability 0.5
-(seeded), without any model call. Same menu, same shot code; only the chooser differs.
+(seeded), without any model call. --picker vlm (an ablation) asks the vision-language
+model instead, in the Explorer's style (screenshot + numbered menu). Same menu, same shot
+code; only the chooser differs.
 
 Shot budget: shared with the Explorer (agents.common.run_levels); leftover shots go to
 the level with the lowest wall coverage. Follow-up shots count against the budget.
@@ -491,7 +492,7 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monit
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--picker", choices=("vlm", "heuristic"), default="vlm")
+    ap.add_argument("--picker", choices=("vlm", "heuristic"), default="heuristic")
     ap.add_argument("--llm", choices=LLM_CHOICES, default=DEFAULT_LLM)
     ap.add_argument("--shots", type=int, default=50)
     ap.add_argument("--seed", type=int, default=12345)

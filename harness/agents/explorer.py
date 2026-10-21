@@ -20,8 +20,8 @@ hole). A chosen spot where the ball did not stop (more than 60 px away) is not o
 again on that level.
 
 --llm local (default): Ollama, $OLLAMA_MODEL (default qwen3-vl:4b); --llm gemini:
-$GEMINI_MODEL (default gemini-3.8-flash), needs GEMINI_API_KEY. Temperature 0, 60 s
-timeout per call with retries (see llm.py). Positions in the prompt use the backend's
+$GEMINI_MODEL (default gemini-3.8-flash), needs GEMINI_API_KEY. Temperature from
+configs/model.json, 60 s timeout per call with retries (see llm.py). Positions in the prompt use the backend's
 coordinate frame (0-1000 image grid for Qwen). Every run logs the backend, model and
 server version (Ollama version); every shot logs the candidates, the choice, angle,
 power, where the ball stopped and how far from the chosen spot, coverage gained and
