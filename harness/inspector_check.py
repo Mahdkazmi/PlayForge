@@ -206,6 +206,8 @@ def main() -> None:
            "invalid_replies": len(shooter.invalid_replies), "seconds_per_frame_mean": round(mean(secs), 1) if secs else None,
            "table": table, "monitor_violations_total": sum(r["monitor_violations"] for r in rows), "rows": rows}
     args.out.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    for leftover in (partial, partial.with_name(partial.name + ".bak")):  # the full result is saved: drop the running copy
+        leftover.unlink(missing_ok=True)
     print(f"\n{len(ok)}/{len(rows)} frames answered, {len(shooter.invalid_replies)} invalid replies, "
           f"mean {out['seconds_per_frame_mean']} s per frame; saved {args.out}")
 
