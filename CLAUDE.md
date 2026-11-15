@@ -239,6 +239,37 @@ FYP stages: Proposal ✅ → Mid-1 ✅ (evaluation done, per Mahd 2026-11-15) �
 4. Near-miss signals in the monitor (SRS FR-3.6) and hidden bugs planted by a teammate who has not read the agents (FR-11.2).
 5. Coordinator (UCB1 budget split, suspicion map, coverage tracker), then the coordinated vs independent vs random comparison under the protocol of step 3.
 6. Then delta-debug, reproducibility scoring, Verifier, bug reports in the dashboard.
+**Scope decision (Mahd, 2026-11-15): this is a prototype, not an industrial system.** The goal is to show that the approach works at small scale with the resources we have (one test game, one PC, a small local model). Why: FYP time and hardware. How to apply: build the smallest version of each part that demonstrates the idea, state claims modestly ("demonstrates feasibility on one game"), list the rest as future work, and don't add infrastructure for generality or scale. Detection design agreed in the same discussion: deterministic rules decide confirmed bugs; a vision-model inspector may raise *suspected* issues that rules cannot see, kept in a separate, clearly labelled list, and only after a small measured test of its false alarms.
+
+**Ranking for the prototype (2026-11-15, by importance; supersedes the "Suggested order" below where they differ):**
+1. Coordinator in its simplest form + one honest comparison (coordinated vs independent vs random; 5 seeds, one session, all seeds reported, "feasibility on one game"). The main novelty; everything else serves it.
+2. Shared agent interface and state (AR-3), with the regression test. Without it there is no multi-agent system and no Coordinator.
+3. Coordinator headroom check (R-A). A few hours; decides whether and how item 1 can work. Done first in time.
+4. Hidden bugs from a teammate (R-B), 3-4 bugs including 1-2 visual ones. The credibility of every result depends on it.
+5. Explorer ablation (random picker). Answers "what does the AI add" and decides the model's role.
+6. Hybrid detection, in three parts: (a) deterministic rules stay the only source of confirmed bugs; (b) cheap deterministic additions: drawn-vs-physics check, position-jump and inside-obstacle rules (R-D); (c) vision inspector as a proof of concept: measure on ~40 screenshots first, then report suspected issues in a separate list.
+7. Minimal replayable trace (R-C). Makes the demo and the product story.
+8. Optional if time allows: comparing two builds by replaying recorded runs; engine-error check (AR-2); time-based budget (AR-1, needs the supervisor).
+Future work, not built: per-game adapter (AR-4), second game, model-based Verifier, save/load check.
+Order of work: 3 -> 5 -> 2 -> 1; item 4 in parallel by a teammate; 6b any time; 6c after the visual bugs of item 4 exist; 7 after 2.
+
+**Recommendations to improve the project (made 2026-11-15, after the review in §6a; PROPOSED by Claude, not yet decided by Mahd; mark each accepted/rejected here with the reason):**
+
+*Project improvements (cheap, high value):*
+- **R-A. Coordinator headroom check (a few hours, before building the Coordinator).** Risk: the main novelty may give a null result, because with 50 shots and two agents a bandit gets few rounds to learn and one agent catches 3 bugs while the other catches 1. From the existing per-shot logs, compute what the best possible budget split would have achieved against the fixed 25/25 split. If the headroom is small, change the setup (more rounds, bigger budget, reward on new coverage) before building.
+- **R-B. Hidden bugs planted by a teammate (FR-11.2).** Best credibility gain: answers "you designed the agents around your own bugs". Ask for bugs that hit rules no planted bug tests today (three of the five fire impossible_speed; never_rests, stroke_mismatch, invalid_state have none). Also gives a teammate a part to own.
+- **R-C. Minimal replayable trace (about 1-2 days).** Exact replay already works, so shrinking a failing run to the few shots that reproduce it is cheap and is the most demo-friendly product feature. Do it before the Verifier.
+- **R-D. Two small monitor rules (a few hours):** position-jump (teleport) check and ball-inside-an-obstacle check; both close blind spots from the review.
+- **Drop or shrink:** the save/load persistence invariant (the golf game has no save/load; redefine as "state consistent across level changes" or drop); a model-based Verifier (the 4B model's judgement is weak, start rule-based); a second game (largest hassle, leave until the Coordinator result exists).
+
+*Architecture recommendations (to support the claim "multi-agent bug finding and QA system for indie games"):*
+- **AR-1. Budget in time, not shots.** Measured in the temp-0.7 baseline: a 25-shot Boundary-Breaker run takes 47-69 s (mean 54 s); a 25-shot Explorer run takes 436-530 s (mean 493 s), because each model call is about 17 s. Counting both as "25 shots" hides the biggest difference between the agents. The Coordinator should split a time budget ("test my game for 10 minutes") between a cheap rule-based agent and an expensive model agent; indie developers think in minutes, and it gives the Coordinator a real trade-off to learn. Changes how the Coordinator is defined in the SRS: needs Mahd's and the supervisor's decision.
+- **AR-2. Engine-error check that needs no game knowledge (about half a day).** The harness saves Godot's console output to a log and never reads it. Parse it for script errors, null references, crashes and hangs. Works on any Godot game unchanged, unlike the golf-specific rules.
+- **AR-3. One shared agent interface and shared state.** Today the agents are separate functions that never see each other's findings (two testers run one after the other). Make each agent a component with the same small interface (take a budget, play, report) and a shared coverage map, violation log and suspicion map. This is the planned round-based refactor, done with that goal; a new agent (e.g. a reproducer that retries a violation in fewer shots, which is also the bug-report feature R-C) then becomes a small plug-in.
+- **AR-4. Draw the game boundary in one place.** Put the action format, the rule set and the planner behind one per-game adapter; rename the hook commands to the generic reset/act/step the SRS promises (FR-1.5). No second game is needed yet.
+- **Not recommended:** a message-passing agent framework or agents talking in natural language (more complexity and model calls, no more bugs found); using the 4B vision model as a visual bug detector (too weak to trust).
+- **Suggested order:** AR-2 first (independent, quick); fold AR-1 and AR-3 into the round-based interface; do AR-4 while touching those files; R-A before the Coordinator design is fixed; R-B in parallel by a teammate; R-C and R-D after.
+
 Old Mid-1 list below is kept for the record.
 
 Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest subsystem prototyped). Done: SRS (in `documents/`), 4 diagrams, harness + both agents + invariants + planted bugs + random agent + baseline runner, temperature/seed fix, demo script, full 18-run baseline at temperature 0.7 (2026-10-19; see §6).
