@@ -1,0 +1,501 @@
+{
+  "condition": "wall_speedup",
+  "seed": 12348,
+  "expected_rule": "impossible_speed",
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 50,
+  "seconds": 54.1,
+  "error": null,
+  "caught": true,
+  "caught_by": [
+    "boundary_breaker"
+  ],
+  "first_catch_shot": {
+    "boundary_breaker": 1
+  },
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 59.6,
+    "level_02.tscn": 80.8,
+    "level_03.tscn": 77.1,
+    "level_04.tscn": 82.3
+  },
+  "combined_cell_coverage_overall": 74.7,
+  "combined_wall_coverage": {
+    "level_01.tscn": 26.8,
+    "level_02.tscn": 22.0,
+    "level_03.tscn": 30.3,
+    "level_04.tscn": 26.1
+  },
+  "combined_wall_coverage_overall": 26.6,
+  "agents": [
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 50,
+      "shots": 50,
+      "seconds": 54.1,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": true,
+      "first_catch_shot": 1,
+      "violations": [
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 83,
+          "shots_into_agent": 1,
+          "position": [
+            1254.5128173828125,
+            864.0491333007812
+          ],
+          "explanation": "speed reached 1325.0 px/s from 1208.0 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1245.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 2006,
+          "shots_into_agent": 3,
+          "position": [
+            1008.6898803710938,
+            707.8450317382812
+          ],
+          "explanation": "speed reached 864.6 px/s from 786.6 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 812.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 3143,
+          "shots_into_agent": 5,
+          "position": [
+            1221.5927734375,
+            227.632568359375
+          ],
+          "explanation": "speed reached 1715.1 px/s from 1559.2 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1606.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 4807,
+          "shots_into_agent": 7,
+          "position": [
+            217.92535400390625,
+            604.4393920898438
+          ],
+          "explanation": "speed reached 607.4 px/s from 552.4 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 571.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 6476,
+          "shots_into_agent": 9,
+          "position": [
+            544.1777954101562,
+            857.6434936523438
+          ],
+          "explanation": "speed reached 1520.0 px/s from 1383.0 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1425.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 7962,
+          "shots_into_agent": 10,
+          "position": [
+            1705.819580078125,
+            664.724609375
+          ],
+          "explanation": "speed reached 330.9 px/s from 300.8 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 313.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 9428,
+          "shots_into_agent": 11,
+          "position": [
+            221.8235321044922,
+            752.9733276367188
+          ],
+          "explanation": "speed reached 1063.6 px/s from 966.9 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 997.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 11373,
+          "shots_into_agent": 13,
+          "position": [
+            923.4999389648438,
+            364.4093322753906
+          ],
+          "explanation": "speed reached 495.1 px/s from 450.4 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 466.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 65,
+          "shots_into_agent": 15,
+          "position": [
+            1144.698486328125,
+            224.9981231689453
+          ],
+          "explanation": "speed reached 1961.1 px/s from 1804.0 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1857.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 1545,
+          "shots_into_agent": 16,
+          "position": [
+            326.7840881347656,
+            861.8749389648438
+          ],
+          "explanation": "speed reached 1257.6 px/s from 1156.9 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1192.6 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 3305,
+          "shots_into_agent": 18,
+          "position": [
+            1705.252685546875,
+            268.129150390625
+          ],
+          "explanation": "speed reached 429.8 px/s from 393.0 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 407.8 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 4879,
+          "shots_into_agent": 19,
+          "position": [
+            1705.90234375,
+            268.69891357421875
+          ],
+          "explanation": "speed reached 363.5 px/s from 333.0 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 346.1 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 6366,
+          "shots_into_agent": 21,
+          "position": [
+            1704.4578857421875,
+            336.26123046875
+          ],
+          "explanation": "speed reached 500.9 px/s from 456.2 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 472.6 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 7974,
+          "shots_into_agent": 22,
+          "position": [
+            221.9878692626953,
+            267.1553039550781
+          ],
+          "explanation": "speed reached 1316.3 px/s from 1208.8 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1246.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 9933,
+          "shots_into_agent": 23,
+          "position": [
+            218.5797882080078,
+            713.2593994140625
+          ],
+          "explanation": "speed reached 655.9 px/s from 598.4 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 618.8 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 11575,
+          "shots_into_agent": 25,
+          "position": [
+            766.394287109375,
+            860.5784912109375
+          ],
+          "explanation": "speed reached 1754.3 px/s from 1613.4 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 1661.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 13627,
+          "shots_into_agent": 26,
+          "position": [
+            218.8526153564453,
+            646.7601928710938
+          ],
+          "explanation": "speed reached 685.5 px/s from 624.9 px/s with no shot; damping, area gravity (350 px/s^2) and the shot allow at most 646.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 99,
+          "shots_into_agent": 28,
+          "position": [
+            1422.1549072265625,
+            566.4225463867188
+          ],
+          "explanation": "speed reached 1862.3 px/s from 1708.7 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 1761.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 2112,
+          "shots_into_agent": 30,
+          "position": [
+            1036.109375,
+            706.55078125
+          ],
+          "explanation": "speed reached 2730.6 px/s from 2501.4 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 2576.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 4511,
+          "shots_into_agent": 31,
+          "position": [
+            1557.4385986328125,
+            866.34375
+          ],
+          "explanation": "speed reached 1059.1 px/s from 970.5 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 1003.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 6555,
+          "shots_into_agent": 33,
+          "position": [
+            1015.1862182617188,
+            711.7267456054688
+          ],
+          "explanation": "speed reached 2990.3 px/s from 2738.2 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 2819.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 8848,
+          "shots_into_agent": 35,
+          "position": [
+            1696.79443359375,
+            289.0684509277344
+          ],
+          "explanation": "speed reached 1505.6 px/s from 1368.7 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 1412.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 11353,
+          "shots_into_agent": 37,
+          "position": [
+            1011.509521484375,
+            374.6261291503906
+          ],
+          "explanation": "speed reached 3092.8 px/s from 2823.4 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 2907.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 13798,
+          "shots_into_agent": 38,
+          "position": [
+            1702.0404052734375,
+            391.344970703125
+          ],
+          "explanation": "speed reached 801.1 px/s from 730.1 px/s with no shot; damping, area gravity (600 px/s^2) and the shot allow at most 756.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 138,
+          "shots_into_agent": 39,
+          "position": [
+            1703.5391845703125,
+            283.9043884277344
+          ],
+          "explanation": "speed reached 668.6 px/s from 611.5 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 636.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 2651,
+          "shots_into_agent": 41,
+          "position": [
+            1705.5338134765625,
+            813.2698974609375
+          ],
+          "explanation": "speed reached 367.9 px/s from 335.4 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 352.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 4734,
+          "shots_into_agent": 43,
+          "position": [
+            795.6550903320312,
+            218.221923828125
+          ],
+          "explanation": "speed reached 578.3 px/s from 530.8 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 553.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 6617,
+          "shots_into_agent": 44,
+          "position": [
+            1702.809814453125,
+            221.21624755859375
+          ],
+          "explanation": "speed reached 866.7 px/s from 795.8 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 825.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 8589,
+          "shots_into_agent": 46,
+          "position": [
+            1704.397705078125,
+            748.629638671875
+          ],
+          "explanation": "speed reached 507.4 px/s from 462.0 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 482.8 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 11621,
+          "shots_into_agent": 47,
+          "position": [
+            1643.3984375,
+            864.1622314453125
+          ],
+          "explanation": "speed reached 1146.9 px/s from 1053.2 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 1090.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 13362,
+          "shots_into_agent": 48,
+          "position": [
+            1702.2938232421875,
+            638.4893188476562
+          ],
+          "explanation": "speed reached 797.0 px/s from 726.4 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 754.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 15415,
+          "shots_into_agent": 49,
+          "position": [
+            1700.40185546875,
+            342.5289611816406
+          ],
+          "explanation": "speed reached 1103.8 px/s from 1010.8 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 1046.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 17600,
+          "shots_into_agent": 50,
+          "position": [
+            319.1150817871094,
+            217.38223266601562
+          ],
+          "explanation": "speed reached 1122.0 px/s from 1030.0 px/s with no shot; damping, area gravity (850 px/s^2) and the shot allow at most 1066.4 px/s"
+        }
+      ],
+      "cell_coverage": {
+        "level_01.tscn": 59.6,
+        "level_02.tscn": 80.8,
+        "level_03.tscn": 77.1,
+        "level_04.tscn": 82.3
+      },
+      "cell_coverage_overall": 74.7,
+      "wall_coverage": {
+        "level_01.tscn": 26.8,
+        "level_02.tscn": 22.0,
+        "level_03.tscn": 30.3,
+        "level_04.tscn": 26.1
+      },
+      "wall_coverage_overall": 26.6,
+      "follow_ups_fired": 17,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 13,
+          "shots": 13,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 13,
+          "shots": 13,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 12,
+          "shots": 12,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 12,
+          "shots": 12,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261115_171457.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_wall_speedup_12348.log"
+}

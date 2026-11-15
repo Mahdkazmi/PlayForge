@@ -1,0 +1,141 @@
+{
+  "condition": "clean",
+  "seed": 12348,
+  "expected_rule": null,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 50,
+  "seconds": 53.4,
+  "error": null,
+  "caught": false,
+  "caught_by": [],
+  "first_catch_shot": {},
+  "known_anomalies": [],
+  "unexplained": [
+    {
+      "class": "unexplained",
+      "rule": "never_rests",
+      "level": "level_04.tscn",
+      "tick": 5965,
+      "shots_into_agent": 37,
+      "position": [
+        1356.1148681640625,
+        215.08688354492188
+      ],
+      "explanation": "ball has been moving for 37.8 s since its last shot (peak 2220 px/s); damping should stop it within 23.9 s (limit 37.8 s); now at 1.3 px/s",
+      "agent": "boundary_breaker"
+    }
+  ],
+  "false_alarms": [
+    {
+      "class": "unexplained",
+      "rule": "never_rests",
+      "level": "level_04.tscn",
+      "tick": 5965,
+      "shots_into_agent": 37,
+      "position": [
+        1356.1148681640625,
+        215.08688354492188
+      ],
+      "explanation": "ball has been moving for 37.8 s since its last shot (peak 2220 px/s); damping should stop it within 23.9 s (limit 37.8 s); now at 1.3 px/s",
+      "agent": "boundary_breaker"
+    }
+  ],
+  "combined_cell_coverage": {
+    "level_01.tscn": 65.9,
+    "level_02.tscn": 12.0,
+    "level_03.tscn": 80.3,
+    "level_04.tscn": 73.9
+  },
+  "combined_cell_coverage_overall": 60.7,
+  "combined_wall_coverage": {
+    "level_01.tscn": 21.4,
+    "level_02.tscn": 4.0,
+    "level_03.tscn": 27.3,
+    "level_04.tscn": 32.6
+  },
+  "combined_wall_coverage_overall": 21.6,
+  "agents": [
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 50,
+      "shots": 50,
+      "seconds": 53.4,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [
+        {
+          "class": "unexplained",
+          "rule": "never_rests",
+          "level": "level_04.tscn",
+          "tick": 5965,
+          "shots_into_agent": 37,
+          "position": [
+            1356.1148681640625,
+            215.08688354492188
+          ],
+          "explanation": "ball has been moving for 37.8 s since its last shot (peak 2220 px/s); damping should stop it within 23.9 s (limit 37.8 s); now at 1.3 px/s"
+        }
+      ],
+      "cell_coverage": {
+        "level_01.tscn": 65.9,
+        "level_02.tscn": 12.0,
+        "level_03.tscn": 80.3,
+        "level_04.tscn": 73.9
+      },
+      "cell_coverage_overall": 60.7,
+      "wall_coverage": {
+        "level_01.tscn": 21.4,
+        "level_02.tscn": 4.0,
+        "level_03.tscn": 27.3,
+        "level_04.tscn": 32.6
+      },
+      "wall_coverage_overall": 21.6,
+      "follow_ups_fired": 17,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 13,
+          "shots": 13,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 13,
+          "shots": 2,
+          "ended": "holed"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 18,
+          "shots": 18,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 17,
+          "shots": 17,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261115_170952.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_clean_12348.log"
+}

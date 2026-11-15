@@ -2,6 +2,7 @@
 level as it can, then finishes the hole so later levels get tested too.
 
     python harness/agents/explorer.py [--llm local|gemini] [--shots 50] [--seed 12345] [--bug NAME]
+                                      [--picker vlm|random]
 
 The model does not control angle or power. Before each shot the code builds up to 8
 candidate destinations (shot_planner.candidates): unvisited spots the ball can reach
@@ -26,10 +27,17 @@ coordinate frame (0-1000 image grid for Qwen). Every run logs the backend, model
 server version (Ollama version); every shot logs the candidates, the choice, angle,
 power, where the ball stopped and how far from the chosen spot, coverage gained and
 the reasoning, to the console and harness/out/explorer_<time>.json.
+
+--picker random is an ablation that shows what the model adds: same candidates, same
+level schedule and the same finish rule (go for the hole, or the spot closest to it,
+once a level is 50% covered or 3 shots are left), but outside finishing the candidate is
+drawn uniformly at random from the run's seeded generator. No model, no screenshot,
+so the game runs headless.
 """
 
 import argparse
 import math
+import random
 import sys
 import time
 from pathlib import Path
@@ -111,12 +119,23 @@ def finish_rule(cov: float, left: int, has_hole: bool) -> str:
     return rule
 
 
+def random_pick(cands: list[dict], finishing: bool, rng: random.Random) -> dict:
+    """The ablation's choice: the finish rule as code, otherwise a uniform draw."""
+    if finishing:
+        best = min(cands, key=lambda c: (c["kind"] != "hole", c["to_hole"]))
+        return {"choice": best["id"], "reasoning": "random picker: finishing, so the hole or the spot closest to it"}
+    return {"choice": rng.choice(cands)["id"], "reasoning": "random picker: uniform draw from the candidates"}
+
+
 def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage | None = None,
-                 bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM, walls=None) -> dict:
+                 bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM, walls=None,
+                 picker: str = "vlm") -> dict:
     """Play up to total_shots across the levels (scheduled by agents.common.run_levels:
     leftover shots go to the least-covered level). Returns a result dict with the shot log.
     walls: optional extra observer (e.g. wall_coverage.WallCoverage), only measured, never used to choose."""
     coverage = coverage or Coverage()
+    if picker == "random":
+        return _run_random(total_shots, seed, monitor, coverage, bugs, godot, log, walls)
     shooter = make_shooter(llm, timeout_s=60, log=log, seed_key=f"explorer/{seed}")  # temperature: configs/model.json
     frame = shooter.frame
     shots_log: list[dict] = []
@@ -216,9 +235,79 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     return result
 
 
+def _run_random(total_shots: int, seed: int, monitor, coverage: Coverage, bugs, godot, log, walls) -> dict:
+    """run_explorer with picker="random": the same loop without the model (see the module docstring)."""
+    rng = random.Random(f"explorer_random/{seed}")
+    shots_log: list[dict] = []
+    failed: dict[str, list] = {}
+    visit_no = [0]
+    t_start = time.perf_counter()
+    log(f"Explorer (random picker): {total_shots} shots, seed {seed}, bugs {list(bugs) or 'none'}")
+
+    def play_level(env, level: str, budget: int, label: str, levels_after: int) -> dict:
+        visit_no[0] += 1
+        obs = env.reset(seed=seed, level=level, trace_path=OUT / "env_traces" / f"explorer_random_{level}_{visit_no[0]}.json")
+        name = env.level_info["level"]
+        visit = {"ended": "budget used", "exhausted": False, "stop": None}
+        used = 0
+        while used < budget:
+            ball = tuple(obs["ball_position"])
+            cands = shot_planner.candidates(env, coverage, ball, failed=failed.get(level, []))
+            if not cands:
+                visit.update(exhausted=True, ended="no candidate left")
+                break
+            cov_before = coverage.percent(name)
+            finishing = cov_before > FINISH_COVERAGE or budget - used <= FINISH_SHOTS_LEFT
+            pick = random_pick(cands, finishing, rng)
+            c = cands[pick["choice"] - 1]
+            env.step({"type": "shoot", "angle": c["angle"], "power": c["power"],
+                      "meta": {"backend": "none", "picker": "random", "chosen_point": c["point"]}})
+            fired = env.last_info["fired"]
+            obs, _ = env.wait_until_rest()
+            used += 1
+            end = obs["ball_position"]
+            miss = math.dist(end, c["point"])
+            if miss > NEAR_PX and not obs["in_hole"]:
+                failed.setdefault(level, []).append(tuple(c["point"]))
+            cov_after = coverage.percent(name)
+            shots_log.append({"level": level, "visit": visit_no[0], "shot": used, "budget": budget, "backend": "none",
+                              "ball_before": [round(v, 1) for v in ball], "candidates": cands, "choice": pick["choice"],
+                              "chosen": c, "angle_degrees": round(c["angle"], 2), "power": round(c["power"], 4),
+                              "reasoning": pick["reasoning"], "fired": fired, "api_seconds": 0.0,
+                              "ball_after": [round(v, 1) for v in end], "miss_px": round(miss, 1),
+                              "coverage_before": round(cov_before, 1), "coverage_after": round(cov_after, 1),
+                              "coverage_gain": round(cov_after - cov_before, 1), "in_hole": obs["in_hole"]})
+            log(f"[{level} ({label}) shot {used}/{budget}] picked {pick['choice']}/{len(cands)}: {c['kind']} {c['region']} | "
+                f"angle {c['angle']:.1f}, power {c['power']:.3f} | stopped {miss:.0f} px from it | coverage "
+                f"{cov_before:.0f}% -> {cov_after:.0f}%{' | HOLED' if obs['in_hole'] else ''}")
+            if obs["in_hole"]:
+                visit["ended"] = "holed"
+                break
+        visit["used"] = used
+        return visit
+
+    cell_cov = lambda lv: coverage.percent(f"{lv}.tscn") if f"{lv}.tscn" in coverage.levels else 0.0
+    with GolfEnv(godot=godot, render=False, bugs=list(bugs), monitor=monitor,
+                 observers=[coverage] + ([walls] if walls is not None else [])) as env:
+        sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after), cell_cov, log)
+    result = {"agent": "explorer", "picker": "random", "backend": "none", "model": None, "server_version": None,
+              "aiming": "random candidate (finish rule as code); code computes angle and power", "seed": seed,
+              "bugs": list(bugs), "shots": len(shots_log), "planned_shots": total_shots,
+              "stopped_early": sched["stopped"],
+              "levels_reached": list(dict.fromkeys(v["level"] for v in sched["visits"])), "visits": sched["visits"],
+              "seconds": round(time.perf_counter() - t_start, 1), "api_calls": 0, "api_seconds": [], "retry_waits": [],
+              "temperature": None, "model_seed": None, "model_seed_key": None, "questions": 0, "invalid_replies": 0,
+              "invalid_reply_log": [], "failed_questions": 0,
+              "stopped_within_60px": sum(s["miss_px"] <= NEAR_PX for s in shots_log),
+              "coverage": {n: round(coverage.percent(n), 1) for n in coverage.levels}, "shot_log": shots_log}
+    result["log_path"] = save_run_log(result, "explorer_random", log)
+    return result
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--llm", choices=LLM_CHOICES, default=DEFAULT_LLM)
+    ap.add_argument("--picker", choices=("vlm", "random"), default="vlm")
     ap.add_argument("--shots", type=int, default=50)
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--bug", action="append", default=[])
@@ -226,7 +315,8 @@ def main() -> None:
     args = ap.parse_args()
     monitor, coverage = InvariantMonitor(), Coverage()
     try:
-        r = run_explorer(args.shots, args.seed, monitor, coverage, args.bug, args.godot, llm=args.llm)
+        r = run_explorer(args.shots, args.seed, monitor, coverage, args.bug, args.godot, llm=args.llm,
+                         picker=args.picker)
     except ShotError as e:
         sys.exit(f"FAILED: {e}")
     print(f"\nshots {r['shots']}, levels reached {len(r['levels_reached'])}, run time {r['seconds']:.0f} s, "

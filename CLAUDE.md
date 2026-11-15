@@ -171,6 +171,25 @@ Verdict: the engineering base is sound (exact replay, monitor, hook, crash-safe 
 - Monitor blind spots: the push-zone gravity allowance is granted everywhere; no teleport (position-continuity) rule; a ball inside an obstacle is not detected; the tolerance calibration data ("142,000 clean ticks") is not in the repo. A "catch" only requires the rule name to match (`independent_baseline.py` `classify`).
 - Also fixed 2026-11-15: `run_boundary_breaker` now defaults to the rule-based picker (only the CLI did before); a crashed or hung game is recorded as a run error instead of ending the batch; each run result stores `godot_version`.
 
+## 6b. Coordinator headroom check, 2026-11-15 (`harness/coordinator_headroom.py`, `results/coordinator_headroom.json`)
+
+Question: with 50 shots in total, how much could any budget split gain over the fixed 25/25 split? Compared, per bug and seed: fixed split (agents take turns, catch at 2 x own shot), all-BB (Boundary-Breaker with all 50 shots, measured in `results/bb_only_50shots.json`), and the better single agent (Explorer known only up to 25 shots).
+- **Catches out of 15 bug runs: fixed split 12, all-BB 12, best single agent 13.** A perfect Coordinator gains at most one extra catch (wall_gap seed 12348, caught at shot 11 when level 1 gets 13 shots instead of 7) and at most halves the shots to a catch. With 3 seeds that is inside the noise.
+- **All-BB trades one bug for another:** it gains that wall_gap catch but hole_offset gets worse (2/3, mean 31.5 shots, against 3/3 at 10.7 for the fixed split). The agents are complementary by bug type: only the Explorer holes the ball reliably.
+- **Coverage per shot:** Boundary-Breaker 7.43 points of cells and 1.98 of walls per shot, Explorer 2.25 and 0. **Time per 25 shots:** 53.6 s against 493.3 s. A Coordinator that rewards new coverage per shot (the UCB1 design in the SRS) would move almost all budget to the Boundary-Breaker, become all-BB, and not beat the fixed split on these bugs.
+- **Consequence for the design (to decide):** in shots there is little to win. The real difference between the agents is cost (about 9x in time) and kind of finding. Options: (a) budget in time (AR-1), where the Coordinator decides how much expensive model play is worth; (b) a reward that counts different kinds of progress separately (cells, walls, holes reached) so the Explorer is not starved; (c) keep the shot budget and report honestly that coordination gives no clear gain on this game. (a)+(b) is recommended; (c) is the fallback result if they also show nothing.
+- **Decision (Mahd, 2026-11-15): do (a) and (b) together, with (c) as the fallback.** The Coordinator splits a time budget, and its reward counts different kinds of progress separately so the Explorer is not starved. If that also shows no gain, report it honestly as the result. The SRS still describes a shot budget and a single coverage reward; that wording is not a blocker: the change will be presented as an improvement at the next evaluation and the SRS updated then. This also settles AR-1 (accepted).
+- Limits: 3 seeds; Explorer never run beyond 25 shots; an agent's path changes with its total budget through the level schedule (fast_wall_shot seed 12346: shot 11 with 25 shots, shot 21 with 50), so these are bounds, not a simulation.
+
+## 6c. Explorer ablation: random picker instead of the model, 2026-11-15 (`results/explorer_random_only.json`, config `configs/explorer_random_only.json`)
+
+Same candidates, level schedule and finish rule as the Explorer; only the choice among candidates is a seeded random draw (`agents/explorer.py --picker random`, headless, no model). 18 runs, same conditions and seeds, compared with the Explorer half of the temp-0.7 baseline:
+- **hole_offset:** random picker 3/3 at own shots 6, 6, 6; model 3/3 at 5, 5, 6. No other bug caught by either. 0 false alarms, 0 other violations in both.
+- **Cell coverage:** random 14.4% (13.4-15.1), model 14.2% (13.1-16.2). Walls 0% for both. Holes: 2 per run for both.
+- **Time per 25 shots:** random 46.6 s, model 493.3 s (about 10.6x).
+- **Conclusion: as a target picker the model adds nothing measurable on this game.** The Explorer's results come from the shot planner and the finish rule. Do not claim otherwise. What this means for the design: the "Explorer" role (gentle, planned shots that hole the ball) is useful and cheap without the model; the model's place, if any, is elsewhere (the vision inspector proof of concept, describing findings). Whether the Coordinator should run the Explorer with the random picker (10x cheaper) is open; decide before the comparison.
+- Limit: 3 seeds, one game, one small model; a stronger model or a harder game could differ.
+
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
 
 Every script that starts the game needs the `GODOT` environment variable (or `--godot PATH`), pointing at the Godot 4.7.2 console exe:

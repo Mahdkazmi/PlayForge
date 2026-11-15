@@ -91,7 +91,8 @@ def play_agent(agent: dict, condition: str, seed: int, expected, anomalies, info
     error = None
     try:
         if agent["name"] == "explorer":
-            r = run_explorer(agent["shots"], seed, monitor, cells, bugs, godot, log=log, llm=agent["llm"], walls=walls)
+            r = run_explorer(agent["shots"], seed, monitor, cells, bugs, godot, log=log, llm=agent.get("llm", "local"),
+                             walls=walls, picker=agent.get("picker", "vlm"))
         elif agent["name"] == "boundary_breaker":
             r = run_boundary_breaker(agent["shots"], seed, agent["picker"], monitor, cells, walls, bugs, godot, log=log,
                                      **({"llm": agent["llm"]} if "llm" in agent else {}))

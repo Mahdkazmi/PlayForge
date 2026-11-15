@@ -1,0 +1,100 @@
+{
+  "condition": "clean",
+  "seed": 12348,
+  "expected_rule": null,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 25,
+  "seconds": 46.5,
+  "error": null,
+  "caught": false,
+  "caught_by": [],
+  "first_catch_shot": {},
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": [],
+  "combined_cell_coverage": {
+    "level_01.tscn": 18.5,
+    "level_02.tscn": 12.8,
+    "level_03.tscn": 13.6,
+    "level_04.tscn": 8.7
+  },
+  "combined_cell_coverage_overall": 13.4,
+  "combined_wall_coverage": {
+    "level_01.tscn": 0.0,
+    "level_02.tscn": 0.0,
+    "level_03.tscn": 0.0,
+    "level_04.tscn": 0.0
+  },
+  "combined_wall_coverage_overall": 0.0,
+  "agents": [
+    {
+      "agent": "explorer",
+      "picker": "random",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 46.5,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [],
+      "cell_coverage": {
+        "level_01.tscn": 18.5,
+        "level_02.tscn": 12.8,
+        "level_03.tscn": 13.6,
+        "level_04.tscn": 8.7
+      },
+      "cell_coverage_overall": 13.4,
+      "wall_coverage": {
+        "level_01.tscn": 0.0,
+        "level_02.tscn": 0.0,
+        "level_03.tscn": 0.0,
+        "level_04.tscn": 0.0
+      },
+      "wall_coverage_overall": 0.0,
+      "follow_ups_fired": null,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 6,
+          "ended": "holed"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 7,
+          "shots": 6,
+          "ended": "holed"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\explorer_random_20261115_173938.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_clean_12348.log"
+}

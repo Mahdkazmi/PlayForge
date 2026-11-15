@@ -1,0 +1,100 @@
+{
+  "condition": "hole_offset",
+  "seed": 12346,
+  "expected_rule": "hole_mismatch",
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 50,
+  "seconds": 52.8,
+  "error": null,
+  "caught": false,
+  "caught_by": [],
+  "first_catch_shot": {},
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 57.0,
+    "level_02.tscn": 63.8,
+    "level_03.tscn": 74.5,
+    "level_04.tscn": 74.8
+  },
+  "combined_cell_coverage_overall": 67.8,
+  "combined_wall_coverage": {
+    "level_01.tscn": 19.6,
+    "level_02.tscn": 22.0,
+    "level_03.tscn": 24.2,
+    "level_04.tscn": 15.2
+  },
+  "combined_wall_coverage_overall": 20.6,
+  "agents": [
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 50,
+      "shots": 50,
+      "seconds": 52.8,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": false,
+      "first_catch_shot": null,
+      "violations": [],
+      "cell_coverage": {
+        "level_01.tscn": 57.0,
+        "level_02.tscn": 63.8,
+        "level_03.tscn": 74.5,
+        "level_04.tscn": 74.8
+      },
+      "cell_coverage_overall": 67.8,
+      "wall_coverage": {
+        "level_01.tscn": 19.6,
+        "level_02.tscn": 22.0,
+        "level_03.tscn": 24.2,
+        "level_04.tscn": 15.2
+      },
+      "wall_coverage_overall": 20.6,
+      "follow_ups_fired": 16,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 13,
+          "shots": 13,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 13,
+          "shots": 13,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 12,
+          "shots": 12,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 12,
+          "shots": 12,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261115_172136.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_hole_offset_12346.log"
+}

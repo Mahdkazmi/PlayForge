@@ -1,0 +1,19 @@
+{
+  "name": "explorer_random_only",
+  "description": "Ablation: the Explorer with a random picker instead of the model (same candidates, level schedule and finish rule), alone, 25 shots, same conditions and seeds as the independent baseline. Compare with the Explorer half of the independent baseline to see what the model adds.",
+  "total_shots": 25,
+  "agents": [
+    {
+      "name": "explorer",
+      "shots": 25,
+      "picker": "random",
+      "settings": "agents/explorer.py --picker random"
+    }
+  ],
+  "order": ["explorer"],
+  "shared_information": false,
+  "level_schedule": "agents.common.run_levels",
+  "conditions": ["clean", "wall_speedup", "power_overflow", "hole_offset", "fast_wall_shot", "wall_gap"],
+  "seeds": [12346, 12347, 12348],
+  "random_baseline": "harness/results/explorer_bug_eval_2026-10-13/random_bug_baseline.json"
+}
