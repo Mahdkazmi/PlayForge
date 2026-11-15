@@ -1,0 +1,405 @@
+{
+  "condition": "power_overflow",
+  "seed": 12347,
+  "expected_rule": "impossible_speed",
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 25,
+  "seconds": 47.8,
+  "error": null,
+  "caught": true,
+  "caught_by": [
+    "boundary_breaker"
+  ],
+  "first_catch_shot": {
+    "boundary_breaker": 0
+  },
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 56.7,
+    "level_02.tscn": 55.4,
+    "level_03.tscn": 36.8,
+    "level_04.tscn": 58.9
+  },
+  "combined_cell_coverage_overall": 51.4,
+  "combined_wall_coverage": {
+    "level_01.tscn": 23.2,
+    "level_02.tscn": 14.0,
+    "level_03.tscn": 13.6,
+    "level_04.tscn": 17.4
+  },
+  "combined_wall_coverage_overall": 17.0,
+  "agents": [
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 47.8,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": true,
+      "first_catch_shot": 0,
+      "violations": [
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 2,
+          "shots_into_agent": 0,
+          "position": [
+            396.7422180175781,
+            535.8458251953125
+          ],
+          "explanation": "speed reached 2367.0 px/s after a shot of 1578 px/s at 21 deg on a ball moving at 0.0 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1629.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 31,
+          "shots_into_agent": 1,
+          "position": [
+            905.6054077148438,
+            729.0138549804688
+          ],
+          "explanation": "speed reached 3793.5 px/s after a shot of 1578 px/s at -45 deg on a ball moving at 2148.6 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 3242.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 1646,
+          "shots_into_agent": 2,
+          "position": [
+            1237.3486328125,
+            452.67181396484375
+          ],
+          "explanation": "speed reached 2360.0 px/s after a shot on a resting ball that should give 1578.9 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1630.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 3494,
+          "shots_into_agent": 3,
+          "position": [
+            410.8040771484375,
+            289.49102783203125
+          ],
+          "explanation": "speed reached 2359.8 px/s after a shot on a resting ball that should give 1578.7 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1630.0 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 5171,
+          "shots_into_agent": 4,
+          "position": [
+            1203.0791015625,
+            481.2912292480469
+          ],
+          "explanation": "speed reached 2358.2 px/s after a shot on a resting ball that should give 1577.1 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1628.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 6931,
+          "shots_into_agent": 5,
+          "position": [
+            853.6586303710938,
+            350.89630126953125
+          ],
+          "explanation": "speed reached 2360.1 px/s after a shot on a resting ball that should give 1579.0 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1630.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_01.tscn",
+          "tick": 6934,
+          "shots_into_agent": 6,
+          "position": [
+            911.4210815429688,
+            340.9620361328125
+          ],
+          "explanation": "speed reached 4176.7 px/s after a shot of 1578 px/s at 45 deg on a ball moving at 2336.6 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 3602.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 2,
+          "shots_into_agent": 7,
+          "position": [
+            396.7422180175781,
+            535.8458251953125
+          ],
+          "explanation": "speed reached 2367.0 px/s after a shot of 1578 px/s at 6 deg on a ball moving at 0.0 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1629.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 15,
+          "shots_into_agent": 8,
+          "position": [
+            645.9951782226562,
+            561.0177612304688
+          ],
+          "explanation": "speed reached 4186.4 px/s after a shot of 1578 px/s at -45 deg on a ball moving at 2266.5 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 3594.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 1666,
+          "shots_into_agent": 9,
+          "position": [
+            344.38665771484375,
+            427.0181884765625
+          ],
+          "explanation": "speed reached 2358.3 px/s after a shot on a resting ball that should give 1577.1 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1628.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 2900,
+          "shots_into_agent": 10,
+          "position": [
+            1197.675048828125,
+            560.2149658203125
+          ],
+          "explanation": "speed reached 2358.2 px/s after a shot on a resting ball that should give 1577.1 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1628.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 4477,
+          "shots_into_agent": 11,
+          "position": [
+            1268.6783447265625,
+            259.7537536621094
+          ],
+          "explanation": "speed reached 2358.3 px/s after a shot on a resting ball that should give 1577.2 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1628.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_02.tscn",
+          "tick": 6130,
+          "shots_into_agent": 12,
+          "position": [
+            561.11279296875,
+            553.7693481445312
+          ],
+          "explanation": "speed reached 2360.0 px/s after a shot on a resting ball that should give 1578.9 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1630.1 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 2,
+          "shots_into_agent": 13,
+          "position": [
+            396.7422180175781,
+            535.8458251953125
+          ],
+          "explanation": "speed reached 2367.0 px/s after a shot of 1578 px/s at 1 deg on a ball moving at 0.0 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1631.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 64,
+          "shots_into_agent": 14,
+          "position": [
+            1480.8642578125,
+            549.5379638671875
+          ],
+          "explanation": "speed reached 3364.6 px/s after a shot of 1578 px/s at 75 deg on a ball moving at 1833.6 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 2812.2 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 1923,
+          "shots_into_agent": 15,
+          "position": [
+            446.8302917480469,
+            303.8288879394531
+          ],
+          "explanation": "speed reached 2357.9 px/s after a shot on a resting ball that should give 1576.8 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1630.1 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 1997,
+          "shots_into_agent": 16,
+          "position": [
+            1700.5948486328125,
+            260.85137939453125
+          ],
+          "explanation": "speed reached 4091.3 px/s after a shot of 1578 px/s at 0 deg on a ball moving at 1724.9 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 3407.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 4015,
+          "shots_into_agent": 17,
+          "position": [
+            530.2870483398438,
+            263.44189453125
+          ],
+          "explanation": "speed reached 2360.3 px/s after a shot on a resting ball that should give 1579.2 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1632.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_03.tscn",
+          "tick": 6107,
+          "shots_into_agent": 18,
+          "position": [
+            549.4186401367188,
+            340.7503967285156
+          ],
+          "explanation": "speed reached 2360.2 px/s after a shot on a resting ball that should give 1579.1 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1632.5 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 2,
+          "shots_into_agent": 19,
+          "position": [
+            396.7422180175781,
+            689.8458251953125
+          ],
+          "explanation": "speed reached 2367.0 px/s after a shot of 1578 px/s at -19 deg on a ball moving at 0.0 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1633.4 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 2060,
+          "shots_into_agent": 20,
+          "position": [
+            440.173095703125,
+            490.05279541015625
+          ],
+          "explanation": "speed reached 2358.4 px/s after a shot on a resting ball that should give 1577.3 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1632.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 4038,
+          "shots_into_agent": 21,
+          "position": [
+            383.5876159667969,
+            264.9757995605469
+          ],
+          "explanation": "speed reached 2358.4 px/s after a shot on a resting ball that should give 1577.3 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1632.7 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 4114,
+          "shots_into_agent": 22,
+          "position": [
+            1577.1881103515625,
+            830.1194458007812
+          ],
+          "explanation": "speed reached 3544.6 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1826.6 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 2965.3 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 6191,
+          "shots_into_agent": 23,
+          "position": [
+            1446.3258056640625,
+            496.3992919921875
+          ],
+          "explanation": "speed reached 2360.3 px/s after a shot on a resting ball that should give 1579.2 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1634.6 px/s"
+        },
+        {
+          "class": "caught",
+          "rule": "impossible_speed",
+          "level": "level_04.tscn",
+          "tick": 6217,
+          "shots_into_agent": 24,
+          "position": [
+            977.3695068359375,
+            631.4190673828125
+          ],
+          "explanation": "speed reached 4090.3 px/s after a shot of 1578 px/s at 114 deg on a ball moving at 2152.9 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 3493.9 px/s"
+        }
+      ],
+      "cell_coverage": {
+        "level_01.tscn": 56.7,
+        "level_02.tscn": 55.4,
+        "level_03.tscn": 36.8,
+        "level_04.tscn": 58.9
+      },
+      "cell_coverage_overall": 51.4,
+      "wall_coverage": {
+        "level_01.tscn": 23.2,
+        "level_02.tscn": 14.0,
+        "level_03.tscn": 13.6,
+        "level_04.tscn": 17.4
+      },
+      "wall_coverage_overall": 17.0,
+      "follow_ups_fired": 7,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261115_165013.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_power_overflow_12347.log"
+}

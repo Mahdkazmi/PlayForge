@@ -1,0 +1,124 @@
+{
+  "condition": "hole_offset",
+  "seed": 12347,
+  "expected_rule": "hole_mismatch",
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "shots": 25,
+  "seconds": 58.6,
+  "error": null,
+  "caught": true,
+  "caught_by": [
+    "boundary_breaker"
+  ],
+  "first_catch_shot": {
+    "boundary_breaker": 23
+  },
+  "known_anomalies": [],
+  "unexplained": [],
+  "false_alarms": null,
+  "combined_cell_coverage": {
+    "level_01.tscn": 39.4,
+    "level_02.tscn": 54.3,
+    "level_03.tscn": 46.1,
+    "level_04.tscn": 43.6
+  },
+  "combined_cell_coverage_overall": 45.5,
+  "combined_wall_coverage": {
+    "level_01.tscn": 10.7,
+    "level_02.tscn": 10.0,
+    "level_03.tscn": 3.0,
+    "level_04.tscn": 13.0
+  },
+  "combined_wall_coverage_overall": 8.7,
+  "agents": [
+    {
+      "agent": "boundary_breaker",
+      "picker": "heuristic",
+      "planned_shots": 25,
+      "shots": 25,
+      "seconds": 58.6,
+      "error": null,
+      "model": null,
+      "server_version": null,
+      "api_calls": 0,
+      "api_avg_seconds": null,
+      "temperature": null,
+      "model_seed": null,
+      "model_seed_key": null,
+      "model_questions": 0,
+      "invalid_replies": 0,
+      "failed_questions": 0,
+      "invalid_reply_log": [],
+      "caught": true,
+      "first_catch_shot": 23,
+      "violations": [
+        {
+          "class": "caught",
+          "rule": "hole_mismatch",
+          "level": "level_04.tscn",
+          "tick": 5953,
+          "shots_into_agent": 23,
+          "position": [
+            1520.107666015625,
+            361.5076904296875
+          ],
+          "explanation": "ball is marked in the hole but is 12.5 px from it (the game only scores within 6 px)"
+        }
+      ],
+      "cell_coverage": {
+        "level_01.tscn": 39.4,
+        "level_02.tscn": 54.3,
+        "level_03.tscn": 46.1,
+        "level_04.tscn": 43.6
+      },
+      "cell_coverage_overall": 45.5,
+      "wall_coverage": {
+        "level_01.tscn": 10.7,
+        "level_02.tscn": 10.0,
+        "level_03.tscn": 3.0,
+        "level_04.tscn": 13.0
+      },
+      "wall_coverage_overall": 8.7,
+      "follow_ups_fired": 7,
+      "visits": [
+        {
+          "level": "level_01",
+          "label": "1 of 4",
+          "budget": 7,
+          "shots": 7,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_02",
+          "label": "2 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_03",
+          "label": "3 of 4",
+          "budget": 6,
+          "shots": 6,
+          "ended": "budget used"
+        },
+        {
+          "level": "level_04",
+          "label": "4 of 4",
+          "budget": 6,
+          "shots": 4,
+          "ended": "holed"
+        },
+        {
+          "level": "level_03",
+          "label": "revisit",
+          "budget": 2,
+          "shots": 2,
+          "ended": "budget used"
+        }
+      ],
+      "agent_log": "C:\\Users\\PC\\Downloads\\PlayForge\\harness\\out\\boundary_breaker_heuristic_20261115_165504.json"
+    }
+  ],
+  "console_log": "harness\\out\\independent_baseline_hole_offset_12347.log"
+}
