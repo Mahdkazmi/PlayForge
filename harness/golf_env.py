@@ -46,6 +46,16 @@ GAME = HARNESS.parent / "games" / "2DGolf"
 OUT = HARNESS / "out"
 
 
+def godot_version(godot: str | None = None) -> str | None:
+    """The engine build, e.g. 4.7.2.stable.official.ed1daf0bf (exact replay depends on it); None if unknown."""
+    try:
+        out = subprocess.run([godot or os.environ.get("GODOT", "godot"), "--version"], capture_output=True,
+                             text=True, timeout=30).stdout.strip().splitlines()
+        return out[-1] if out else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
 class GolfEnvError(RuntimeError):
     pass
 

@@ -19,7 +19,7 @@ by them); the menu is spread over different sides and obstacles. A picker choose
   AIM_END_MARGIN_PX from each end, from the seeded generator; a corner is aimed at itself),
 - the power, from 0.8 / 0.9 / 1.0 (never a gentle stop-at-a-spot shot),
 - whether to fire a follow-up shot: a second shot fired while the ball is still moving
-  faster than 400 px/s, at the moment its edge comes within a trigger distance of a wall
+  (faster than FOLLOW_UP_MIN_SPEED), at the moment its edge comes within a trigger distance of a wall
   face, aimed at that nearest wall. The trigger distance is drawn for each follow-up,
   uniformly from FOLLOW_UP_WALL_RANGE, from the run's seeded random generator.
 Every shot, including the follow-up, is fired between physics frames through GolfEnv
@@ -65,7 +65,9 @@ MENU_SIZE = 8
 MAX_CORNERS = 2
 MIN_TARGET_PX = 80.0                 # targets closer than this to the ball are skipped
 OUTLINE_PIECE_PX = 100.0             # length of the course-outline pieces
-FOLLOW_UP_MIN_SPEED = 400.0          # px/s
+FOLLOW_UP_MIN_SPEED = 50.0           # px/s: the game's own "ball is moving" limit (Game.min_shooting_velocity,
+                                     # game.gd). It was 400.0 until 2026-11-15, which equalled the fast_wall_shot
+                                     # bug's trigger speed (ball.gd): a tuned value, removed after the review
 FOLLOW_UP_WALL_RANGE = (10.0, 80.0)  # follow-up fires when the ball's edge is this close to a wall
                                      # face; drawn uniformly per follow-up from the seeded RNG
 FOLLOW_UP_MAX_TICKS = 360
@@ -366,7 +368,7 @@ def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int,
 
 # --- Run ---
 
-def run_boundary_breaker(total_shots: int, seed: int, picker: str = "vlm", monitor=None,
+def run_boundary_breaker(total_shots: int, seed: int, picker: str = "heuristic", monitor=None,
                          coverage: Coverage | None = None, walls: WallCoverage | None = None, bugs=(),
                          godot: str | None = None, log=print, llm: str = DEFAULT_LLM) -> dict:
     coverage = coverage or Coverage()

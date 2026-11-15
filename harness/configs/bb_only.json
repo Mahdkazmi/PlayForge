@@ -1,0 +1,19 @@
+{
+  "name": "bb_only",
+  "description": "Boundary-Breaker alone (rule-based picker, 25 shots), same conditions and seeds as the independent baseline. Used to re-measure the agent after a change without the 2.7 h model runs. Compare with the Boundary-Breaker half of the independent baseline files.",
+  "total_shots": 25,
+  "agents": [
+    {
+      "name": "boundary_breaker",
+      "shots": 25,
+      "picker": "heuristic",
+      "settings": "agents/boundary_breaker.py defaults"
+    }
+  ],
+  "order": ["boundary_breaker"],
+  "shared_information": false,
+  "level_schedule": "agents.common.run_levels",
+  "conditions": ["clean", "wall_speedup", "power_overflow", "hole_offset", "fast_wall_shot", "wall_gap"],
+  "seeds": [12346, 12347, 12348],
+  "random_baseline": "harness/results/explorer_bug_eval_2026-10-13/random_bug_baseline.json"
+}

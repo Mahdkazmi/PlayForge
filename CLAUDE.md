@@ -1,7 +1,7 @@
 # CLAUDE.md: PLAY FORGE
 
 Context for Claude Code working in this repo. Read it fully before making changes.
-Facts below were checked against the code on 2026-10-18; results and status updated 2026-10-19; dashboard, Live Run, demo options and known loose ends updated 2026-10-21. If the code says otherwise, the code wins: fix this file.
+Facts below were checked against the code on 2026-10-18; results and status updated 2026-10-19; dashboard, Live Run, demo options and known loose ends updated 2026-10-21; independent review, fixes and post-Mid-1 plan added 2026-11-15 (§6a, §9). If the code says otherwise, the code wins: fix this file.
 Many facts here (versions, settings, results, status, design choices) are **a snapshot as of mid-Oct 2026** and are expected to change. Treat them as the current state, not permanent truths, and update this file when they change.
 
 ---
@@ -86,10 +86,14 @@ PlayForge/
     ├── vlm_smoke_test.py, local_vlm_check.py  # old model diagnostics
     ├── configs/
     │   ├── model.json         # model settings, incl. "temperature": 0.7
-    │   └── independent_baseline.json  # agents, budgets, conditions, seeds for the baseline
+    │   ├── independent_baseline.json  # agents, budgets, conditions, seeds for the baseline
+    │   └── bb_only.json       # Boundary-Breaker alone, same conditions/seeds (quick re-measure, no model, ~17 min)
     ├── traces/                # committed reference traces (hashes tracked; never write test runs here)
     ├── results/               # result JSON files (committed)
+    ├── evidence/              # copies of the logs and traces behind the results (originals in out/)
     └── out/                   # logs and run outputs, e.g. demo_mid1_part1..3.log (git-ignored)
+notes/ (local, git-ignored)    # Obsidian notes, hub notes/PlayForge.md
+report_facts/ (local)          # fact files, verification.md, review_fable.md (the 2026-11-15 review)
 ```
 
 Line numbers are approximate and will drift.
@@ -154,6 +158,19 @@ Diagrams that already exist (`diagrams/`): use case, ERD, sequence, architecture
 - **Temp-0 findings (b499af3), for reference:** 4/5 planted bugs caught, 0 false alarms, no other violations. `wall_gap` 0/3 (random 0/3 too). `hole_offset`: Explorer own shot 6 in every seed (parallel-equivalent 12) vs random avg ~18. `fast_wall_shot`: 3/3 vs random 2/3. Coverage combined 49–60% cells, 9–17% walls; Boundary-Breaker alone 41–52% cells and all wall coverage; Explorer ~15% cells, 0% walls.
 - The coordinated runs must use the **same** setup (seeds, budgets, temperature, conditions) so the comparison stays fair.
 
+## 6a. Independent review, 2026-11-15 (full text: `report_facts/review_fable.md`, local)
+
+Verdict: the engineering base is sound (exact replay, monitor, hook, crash-safe runner; every recomputed number matches the result files), but the evaluation claims were weaker than written above. Read this before quoting any result.
+
+- **A tuned constant (fixed).** `FOLLOW_UP_MIN_SPEED` was 400 px/s, exactly the `fast_wall_shot` trigger speed in `ball.gd:118`, and the follow-up ("a second shot while fast and near a wall") mirrors that bug's trigger. All three `fast_wall_shot` catches were follow-up shots; 46 of 144 fired follow-ups in the temp-0.7 baseline met the bug's exact trigger. **Decision 2026-11-15:** the threshold is now 50 px/s, the game's own "ball is moving" limit (`Game.min_shooting_velocity`, `game.gd:20`). Why this value: it comes from the game, not from a bug, and it keeps the order of the agent's random draws unchanged. The old baseline files are kept as history; they were made with the tuned value.
+- **`hole_offset` timing is a scheduling artefact.** The Explorer's prompt switches to "go for the hole" when 3 or fewer shots are left on a level (`FINISH_SHOTS_LEFT`, `explorer.py:47`); with 25 shots the level budget is 7, so the hole shot is shot 5 or 6 in every seed at both temperatures. "Own shot 5, 5, 6" shows the planner can hole the ball on demand, not that the model finds the bug faster. Don't present it as a speed advantage.
+- **No speed claim is statistically supported.** hole_offset [10, 10, 12] vs random [8, 15, 31]: one-sided exact permutation p = 0.20 (0.07 against all five random seeds). Three seeds are too few; use at least 10 and report every seed.
+- **Explorer not reproducible across sessions, visible in the committed results:** the temp-0.7 clean runs (2026-10-18) and bug runs (2026-10-19) diverge for the same seed at shots 4, 3 and 14. Compare systems only within one session, interleaved by seed.
+- **Sequential accounting**, for honesty: in the order actually executed the first catches are wall_speedup 26, 27, 26; power_overflow 25, 25, 25; fast_wall_shot 36, 41, 27; hole_offset 5, 5, 6. The parallel-equivalent convention needs the parallel run to exist, and it cannot be used for the Coordinator.
+- **No ablation shows what the vision model adds** (Explorer: 13-16% of cells, 0% of walls). Planned: an Explorer with a random picker.
+- Monitor blind spots: the push-zone gravity allowance is granted everywhere; no teleport (position-continuity) rule; a ball inside an obstacle is not detected; the tolerance calibration data ("142,000 clean ticks") is not in the repo. A "catch" only requires the rule name to match (`independent_baseline.py` `classify`).
+- Also fixed 2026-11-15: `run_boundary_breaker` now defaults to the rule-based picker (only the CLI did before); a crashed or hung game is recorded as a run error instead of ending the batch; each run result stores `godot_version`.
+
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
 
 Every script that starts the game needs the `GODOT` environment variable (or `--godot PATH`), pointing at the Godot 4.7.2 console exe:
@@ -211,9 +228,18 @@ Demo details (from the test runs; recheck if agents or settings change): Part 1 
 | Boundary-Breaker (VLM) | rules-based; VLM picker is an ablation |
 | Anthropic API in `vlm_agent.py` (old scaffold) | Ollama (local), Gemini optional |
 
-## 9. Status and next steps (snapshot as of mid-Oct 2026; update as work progresses)
+## 9. Status and next steps (updated 2026-11-15; update as work progresses)
 
-FYP stages: Proposal ✅ → **Mid-1 (current)** → Final-1 → Mid-2 → Final-2.
+FYP stages: Proposal ✅ → Mid-1 ✅ (evaluation done, per Mahd 2026-11-15) → **Final-1 (current)** → Mid-2 → Final-2.
+
+**Plan toward Final-1 (decided 2026-11-15 after the review in §6a; the order matters):**
+1. Explorer ablation: a random picker over the same candidate menu and finish rule (no model). Shows what the model adds. About 2-3 h; runs take minutes.
+2. Round-based agent interface: each agent becomes an object with `step(k)` that keeps its game open and returns shots used, coverage gain and new violations. Regression test first: one 25-shot round must reproduce the stored Boundary-Breaker-only results exactly. About 8-12 h.
+3. Evaluation protocol and statistics script, before any Coordinator code: 10+ seeds, all systems in one session interleaved by seed, total shots fired as the budget measure, medians with ranges, paired tests, all seeds reported. About 4-6 h.
+4. Near-miss signals in the monitor (SRS FR-3.6) and hidden bugs planted by a teammate who has not read the agents (FR-11.2).
+5. Coordinator (UCB1 budget split, suspicion map, coverage tracker), then the coordinated vs independent vs random comparison under the protocol of step 3.
+6. Then delta-debug, reproducibility scoring, Verifier, bug reports in the dashboard.
+Old Mid-1 list below is kept for the record.
 
 Mid-1 = requirements + design baseline (SRS approved, design recorded, riskiest subsystem prototyped). Done: SRS (in `documents/`), 4 diagrams, harness + both agents + invariants + planted bugs + random agent + baseline runner, temperature/seed fix, demo script, full 18-run baseline at temperature 0.7 (2026-10-19; see §6).
 

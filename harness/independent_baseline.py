@@ -45,7 +45,7 @@ from agents.common import LEVELS
 from agents.explorer import run_explorer
 from bug_baseline import matches
 from coverage import Coverage
-from golf_env import HARNESS, OUT, GolfEnv
+from golf_env import HARNESS, OUT, GolfEnv, GolfEnvError, godot_version
 from invariant_monitor import InvariantMonitor
 from llm import DEFAULT_OLLAMA_URL, ShotError, model_settings
 from safe_io import save_json
@@ -100,6 +100,8 @@ def play_agent(agent: dict, condition: str, seed: int, expected, anomalies, info
         error = r.get("stopped_early")
     except ShotError as e:  # e.g. Ollama unreachable
         r, error = {}, str(e)
+    except (GolfEnvError, OSError) as e:  # the game crashed or hung: record it, keep the batch going
+        r, error = {}, f"game process failed: {e}"
     viol = classify(monitor.violations, expected, anomalies)
     first = next((v for v in viol if v["class"] == "caught"), None)
     api = r.get("api_seconds") or []
@@ -159,7 +161,7 @@ def one_run(cfg: dict, condition: str, seed: int, expected, anomalies, godot) ->
     catchers = [p["agent"] for p in parts if p["caught"]]
     all_viol = [{**v, "agent": p["agent"]} for p in parts for v in p["violations"]]
     errors = [f"{p['agent']}: {p['error']}" for p in parts if p["error"]]
-    return {"condition": condition, "seed": seed, "expected_rule": expected,
+    return {"condition": condition, "seed": seed, "expected_rule": expected, "godot_version": godot_version(godot),
             "shots": sum(p["shots"] for p in parts), "seconds": round(sum(p["seconds"] for p in parts), 1),
             "error": "; ".join(errors) or None,
             "caught": bool(catchers), "caught_by": catchers,
