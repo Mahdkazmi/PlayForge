@@ -79,6 +79,10 @@ PlayForge/
     ├── compare_agents.py      # random vs Explorer coverage comparison
     ├── demo_mid1.py           # Mid-1 demo (game window, real speed); --events FILE writes JSON-line events for the dashboard
     ├── wall_gap_check.py      # standalone check: is wall_gap hard to reach or undetectable? (see §9)
+    ├── team.py                # shared agent interface: agents side by side, paused/resumed by grants of shots or seconds (§4)
+    ├── test_team.py           # its regression test: sliced and parallel runs reproduce the stored results exactly
+    ├── coordinator_headroom.py# what any budget split could gain over 25/25 (§6b)
+    ├── inspector_check.py     # vision inspector feasibility check (§6d)
     ├── run_replays.py         # replay a trace N times, compare hashes and checkpoints
     ├── monitor_trace.py       # replay a trace under the monitor
     ├── replay.gd, sim_mouse_player.gd  # headless replay / simulated mouse player
@@ -111,6 +115,8 @@ Line numbers are approximate and will drift.
 - **Known pre-existing anomaly** (original game behaviour, not a planted bug, not counted as a false alarm): `level04_zone_bounce` (`never_rests` near level 4's push zones), with an extra observed case in `observed_cases`.
 - **Random agent:** `random_agent.py` / `monitored_agent.py`; the bug baseline is `bug_baseline.py` (50 random shots over all 4 levels, game seed 12345+i, agent seed i). The committed random results are `harness/results/explorer_bug_eval_2026-10-13/random_bug_baseline.json`.
 - **Independent baseline runner:** both agents with no Coordinator, 25 shots each (50 total, the same as random). Crash-safe.
+
+- **Shared agent interface (`team.py`, built 2026-11-15).** A `Team` runs the existing agents side by side, each in its own thread with its own game, monitor and coverage. The agents' code is unchanged: each agent's game connection is a gated env that asks for permission before every shot, and the Coordinator hands out grants of shots or seconds (`agent.grant(...)`, `team.wait_idle()`), then reads `agent.progress()` (shots, seconds, cells, walls, holes, violations), `team.combined_coverage()` and `team.violations()`. Why this design instead of rewriting the agents as step functions: the game only advances while a command needs ticks, so a paused agent's game is frozen and its results cannot depend on how it was paused; the measured agents stay exactly as measured; and parallel game instances come for free. Verified by `test_team.py`: one 25-shot grant, 3 shots at a time, and two agents in parallel with seconds/shots grants all reproduce the stored Boundary-Breaker and random-picker Explorer results exactly (shots, coverage per level, every violation). Kinds so far: `boundary_breaker`, `explorer_random`. Not yet in it: the vision inspector as an agent, agents reading each other's state, and a level policy for open-ended budgets (each agent still plans its levels from a shot total fixed at the start).
 
 **Planned (not built as of mid-Oct 2026):**
 - **Coordinator (as designed):** Budget Allocator (UCB1 bandit) + Shared Suspicion Map + Coverage Tracker; re-splits the budget every round. *This is the main novelty: highest priority after Mid-1.*
@@ -237,6 +243,7 @@ python wall_gap_check.py                 # ~30 s: bank shot with and without the
 python wall_gap_check.py --scan --random 1000   # adds the 360-degree scan and 1000 random shots, ~1 h 20 min
 
 # Tests and replays
+python test_team.py                      # shared agent interface vs stored results (3 cases, ~4 min, needs the game)
 python test_invariant_monitor.py         # monitor unit tests (16 checks, all pass)
 python run_replays.py traces/level01_4shots.json -n 3   # exact-replay check (hashes + checkpoints)
 python monitor_trace.py traces/anomaly_level04_zone_bounce.json   # replay a trace under the monitor
