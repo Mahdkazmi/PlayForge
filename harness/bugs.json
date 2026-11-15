@@ -87,7 +87,8 @@
   "baseline": "harness/bug_baseline.py: random agent, 50 shots across all 4 levels, 5 runs per bug (game seeds 12345+i, agent seeds i=1..5), fresh Godot process per episode, Invariant Monitor on every tick. Clean control: 0 violations.",
   "categories": {
     "planted": "Deliberately planted bugs in 'bugs'. A run 'catches' one when its expected_rule fires.",
-    "pre-existing anomaly": "Behaviour of the original, unmodified game that makes a rule fire. Not a planted bug and not counted as a false positive: whether it is a real bug or intended behaviour is left for the Verifier to decide. Listed in 'known_anomalies' with a rule to match violations against."
+    "pre-existing anomaly": "Behaviour of the original, unmodified game that makes a rule fire. Not a planted bug and not counted as a false positive: whether it is a real bug or intended behaviour is left for the Verifier to decide. Listed in 'known_anomalies' with a rule to match violations against.",
+    "visual": "Planted bugs that change only what is drawn, listed in 'visual_bugs'. Kept out of 'bugs' so the rule-based baselines do not run them."
   },
   "known_anomalies": [
     {
@@ -130,6 +131,38 @@
         "shot": "level 4, seed 12345, one shot at tick 2: angle -45.005 deg, power 0.06",
         "verified": "never_rests at tick 3377 in fresh processes; the trace replays 10/10 and matches all 81 recorded checkpoints"
       }
+    }
+  ],
+  "visual_bugs": [
+    {
+      "flag": "sprite_offset",
+      "kind": "visual",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "Always, from level load.",
+      "effect": "The ball sprite is drawn 60 px to the right of the ball's physics position.",
+      "code": "games/2DGolf/ball.gd, _ready",
+      "expected_rule": null,
+      "detector": "vision inspector (harness/inspector_check.py); no Invariant Monitor rule can see it because the physics state is correct"
+    },
+    {
+      "flag": "ball_invisible",
+      "kind": "visual",
+      "levels": [
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04"
+      ],
+      "trigger": "Always, from level load.",
+      "effect": "The ball sprite is hidden; the ball still moves and scores normally.",
+      "code": "games/2DGolf/ball.gd, _ready",
+      "expected_rule": null,
+      "detector": "vision inspector (harness/inspector_check.py); no Invariant Monitor rule can see it because the physics state is correct"
     }
   ]
 }

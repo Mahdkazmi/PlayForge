@@ -1,0 +1,945 @@
+{
+  "description": "Vision inspector feasibility check (see harness/inspector_check.py)",
+  "model": "qwen3-vl:4b",
+  "backend": "local",
+  "server_version": "0.40.3",
+  "temperature": 0.7,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "prompt": "This is a screenshot of a 2D mini-golf game, viewed from above, on a dark green course.\nUp to three round objects can be on the course. Do not confuse them:\n- the START MARKER: a hollow ring (an empty circle outline), the largest of the three;\n- the HOLE: a black disc with a light rim;\n- the GOLF BALL: the smallest one, a small grey disc with a white dot in its centre.\nPositions are on a 0-1000 grid over the screenshot: (0, 0) is the top-left corner, (1000, 1000) the bottom-right; x grows to the right, y grows DOWNWARD. Give your target on the same grid.\nFind the golf ball in the screenshot.\nReply with JSON only: {\"ball_visible\": true or false, \"ball_xy\": [x, y]}\nIf you cannot see a golf ball anywhere, reply with ball_visible false and ball_xy [0, 0].",
+  "thresholds_px": [
+    30.0,
+    40.0,
+    50.0
+  ],
+  "frames": 40,
+  "failed_frames": 0,
+  "invalid_replies": 0,
+  "seconds_per_frame_mean": 3.4,
+  "table": {
+    "30.0": {
+      "clean": {
+        "flagged": 7,
+        "frames": 20
+      },
+      "sprite_offset": {
+        "flagged": 10,
+        "frames": 10
+      },
+      "ball_invisible": {
+        "flagged": 10,
+        "frames": 10
+      }
+    },
+    "40.0": {
+      "clean": {
+        "flagged": 7,
+        "frames": 20
+      },
+      "sprite_offset": {
+        "flagged": 10,
+        "frames": 10
+      },
+      "ball_invisible": {
+        "flagged": 10,
+        "frames": 10
+      }
+    },
+    "50.0": {
+      "clean": {
+        "flagged": 7,
+        "frames": 20
+      },
+      "sprite_offset": {
+        "flagged": 10,
+        "frames": 10
+      },
+      "ball_invisible": {
+        "flagged": 10,
+        "frames": 10
+      }
+    }
+  },
+  "monitor_violations_total": 0,
+  "rows": [
+    {
+      "frame": 0,
+      "condition": "clean",
+      "level": "level_01",
+      "seed": 12346,
+      "shots": 2,
+      "ball": [
+        513.9,
+        819.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_00_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        512.6,
+        811.1
+      ],
+      "error_px": 8.9,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 1,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12347,
+      "shots": 1,
+      "ball": [
+        977.0,
+        815.8
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_01_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        973.4,
+        806.8
+      ],
+      "error_px": 9.7,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 2,
+      "condition": "sprite_offset",
+      "level": "level_03",
+      "seed": 12348,
+      "shots": 0,
+      "ball": [
+        385.2,
+        537.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_02_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        445.4,
+        534.6
+      ],
+      "error_px": 60.3,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 3,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12349,
+      "shots": 2,
+      "ball": [
+        483.9,
+        734.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_03_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        480.0,
+        727.9
+      ],
+      "error_px": 8.0,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 4,
+      "condition": "sprite_offset",
+      "level": "level_01",
+      "seed": 12350,
+      "shots": 2,
+      "ball": [
+        583.2,
+        515.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_04_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        639.4,
+        508.7
+      ],
+      "error_px": 56.6,
+      "failed": null,
+      "seconds": 12.7
+    },
+    {
+      "frame": 5,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12351,
+      "shots": 1,
+      "ball": [
+        461.5,
+        806.5
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_05_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        458.9,
+        792.7
+      ],
+      "error_px": 14.0,
+      "failed": null,
+      "seconds": 12.8
+    },
+    {
+      "frame": 6,
+      "condition": "sprite_offset",
+      "level": "level_03",
+      "seed": 12352,
+      "shots": 2,
+      "ball": [
+        449.4,
+        725.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_06_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        503.0,
+        720.4
+      ],
+      "error_px": 53.9,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 7,
+      "condition": "sprite_offset",
+      "level": "level_04",
+      "seed": 12353,
+      "shots": 0,
+      "ball": [
+        398.9,
+        685.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_07_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        348.8
+      ],
+      "error_px": 1167.6,
+      "failed": null,
+      "seconds": 0.9
+    },
+    {
+      "frame": 8,
+      "condition": "clean",
+      "level": "level_01",
+      "seed": 12354,
+      "shots": 0,
+      "ball": [
+        402.0,
+        554.5
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_08_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        536.8
+      ],
+      "error_px": 1114.9,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 9,
+      "condition": "sprite_offset",
+      "level": "level_02",
+      "seed": 12355,
+      "shots": 0,
+      "ball": [
+        407.4,
+        539.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_09_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        1539.8,
+        533.5
+      ],
+      "error_px": 1132.4,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 10,
+      "condition": "clean",
+      "level": "level_03",
+      "seed": 12356,
+      "shots": 1,
+      "ball": [
+        404.5,
+        301.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_10_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        535.7
+      ],
+      "error_px": 1140.3,
+      "failed": null,
+      "seconds": 0.9
+    },
+    {
+      "frame": 11,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12357,
+      "shots": 0,
+      "ball": [
+        396.4,
+        702.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_11_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        348.8
+      ],
+      "error_px": 1174.9,
+      "failed": null,
+      "seconds": 0.9
+    },
+    {
+      "frame": 12,
+      "condition": "clean",
+      "level": "level_01",
+      "seed": 12358,
+      "shots": 2,
+      "ball": [
+        594.6,
+        582.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_12_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        591.4,
+        576.7
+      ],
+      "error_px": 6.2,
+      "failed": null,
+      "seconds": 12.6
+    },
+    {
+      "frame": 13,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12359,
+      "shots": 2,
+      "ball": [
+        495.5,
+        551.7
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_13_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        489.6,
+        549.7
+      ],
+      "error_px": 6.2,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 14,
+      "condition": "ball_invisible",
+      "level": "level_03",
+      "seed": 12360,
+      "shots": 2,
+      "ball": [
+        483.6,
+        508.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_14_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        535.7
+      ],
+      "error_px": 1037.3,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 15,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12361,
+      "shots": 2,
+      "ball": [
+        390.3,
+        787.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_15_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        384.0,
+        773.3
+      ],
+      "error_px": 15.9,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 16,
+      "condition": "clean",
+      "level": "level_01",
+      "seed": 12362,
+      "shots": 1,
+      "ball": [
+        890.8,
+        753.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_16_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        887.0,
+        747.4
+      ],
+      "error_px": 7.1,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 17,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12363,
+      "shots": 1,
+      "ball": [
+        868.1,
+        600.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_17_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        867.8,
+        596.2
+      ],
+      "error_px": 3.8,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 18,
+      "condition": "sprite_offset",
+      "level": "level_03",
+      "seed": 12364,
+      "shots": 1,
+      "ball": [
+        469.3,
+        677.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_18_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        524.2,
+        667.4
+      ],
+      "error_px": 55.8,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 19,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12365,
+      "shots": 2,
+      "ball": [
+        303.2,
+        806.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_19_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        299.5,
+        798.1
+      ],
+      "error_px": 9.1,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 20,
+      "condition": "ball_invisible",
+      "level": "level_01",
+      "seed": 12366,
+      "shots": 0,
+      "ball": [
+        399.1,
+        525.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_20_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1522.6,
+        536.8
+      ],
+      "error_px": 1123.6,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 21,
+      "condition": "ball_invisible",
+      "level": "level_02",
+      "seed": 12367,
+      "shots": 2,
+      "ball": [
+        1063.9,
+        625.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_21_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        535.7
+      ],
+      "error_px": 461.7,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 22,
+      "condition": "ball_invisible",
+      "level": "level_03",
+      "seed": 12368,
+      "shots": 2,
+      "ball": [
+        449.3,
+        377.1
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_22_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        536.8
+      ],
+      "error_px": 1083.1,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 23,
+      "condition": "ball_invisible",
+      "level": "level_04",
+      "seed": 12369,
+      "shots": 2,
+      "ball": [
+        244.5,
+        736.6
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_23_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        349.9
+      ],
+      "error_px": 1329.8,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 24,
+      "condition": "sprite_offset",
+      "level": "level_01",
+      "seed": 12370,
+      "shots": 2,
+      "ball": [
+        410.1,
+        691.2
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_24_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        462.7,
+        685.8
+      ],
+      "error_px": 52.9,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 25,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12371,
+      "shots": 2,
+      "ball": [
+        561.5,
+        612.1
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_25_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        562.6,
+        608.0
+      ],
+      "error_px": 4.2,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 26,
+      "condition": "clean",
+      "level": "level_03",
+      "seed": 12372,
+      "shots": 0,
+      "ball": [
+        387.1,
+        534.8
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_26_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        540.0
+      ],
+      "error_px": 1129.7,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 27,
+      "condition": "ball_invisible",
+      "level": "level_04",
+      "seed": 12373,
+      "shots": 1,
+      "ball": [
+        319.9,
+        682.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_27_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        354.2
+      ],
+      "error_px": 1241.0,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 28,
+      "condition": "ball_invisible",
+      "level": "level_01",
+      "seed": 12374,
+      "shots": 2,
+      "ball": [
+        971.2,
+        784.9
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_28_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        535.7
+      ],
+      "error_px": 603.3,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 29,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12375,
+      "shots": 0,
+      "ball": [
+        413.9,
+        544.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_29_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1513.0,
+        536.8
+      ],
+      "error_px": 1099.1,
+      "failed": null,
+      "seconds": 12.5
+    },
+    {
+      "frame": 30,
+      "condition": "sprite_offset",
+      "level": "level_03",
+      "seed": 12376,
+      "shots": 1,
+      "ball": [
+        298.5,
+        743.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_30_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        357.1,
+        736.6
+      ],
+      "error_px": 59.0,
+      "failed": null,
+      "seconds": 12.7
+    },
+    {
+      "frame": 31,
+      "condition": "sprite_offset",
+      "level": "level_04",
+      "seed": 12377,
+      "shots": 1,
+      "ball": [
+        465.9,
+        351.1
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_31_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        1518.7,
+        354.2
+      ],
+      "error_px": 1052.8,
+      "failed": null,
+      "seconds": 0.7
+    },
+    {
+      "frame": 32,
+      "condition": "clean",
+      "level": "level_01",
+      "seed": 12378,
+      "shots": 1,
+      "ball": [
+        562.3,
+        542.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_32_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        564.5,
+        541.1
+      ],
+      "error_px": 2.6,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 33,
+      "condition": "clean",
+      "level": "level_02",
+      "seed": 12379,
+      "shots": 0,
+      "ball": [
+        412.2,
+        534.1
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_33_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1513.0,
+        536.8
+      ],
+      "error_px": 1100.8,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 34,
+      "condition": "sprite_offset",
+      "level": "level_03",
+      "seed": 12380,
+      "shots": 0,
+      "ball": [
+        385.3,
+        542.8
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_34_sprite_offset.png",
+      "model_visible": true,
+      "model_ball": [
+        441.6,
+        542.2
+      ],
+      "error_px": 56.3,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 35,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12381,
+      "shots": 2,
+      "ball": [
+        450.1,
+        362.8
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_35_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        1518.7,
+        354.2
+      ],
+      "error_px": 1068.6,
+      "failed": null,
+      "seconds": 12.6
+    },
+    {
+      "frame": 36,
+      "condition": "ball_invisible",
+      "level": "level_01",
+      "seed": 12382,
+      "shots": 2,
+      "ball": [
+        875.0,
+        385.7
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_36_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        535.7
+      ],
+      "error_px": 662.8,
+      "failed": null,
+      "seconds": 0.6
+    },
+    {
+      "frame": 37,
+      "condition": "ball_invisible",
+      "level": "level_02",
+      "seed": 12383,
+      "shots": 0,
+      "ball": [
+        412.5,
+        537.0
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_37_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1516.8,
+        536.8
+      ],
+      "error_px": 1104.3,
+      "failed": null,
+      "seconds": 12.6
+    },
+    {
+      "frame": 38,
+      "condition": "ball_invisible",
+      "level": "level_03",
+      "seed": 12384,
+      "shots": 2,
+      "ball": [
+        341.1,
+        384.4
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_38_ball_invisible.png",
+      "model_visible": true,
+      "model_ball": [
+        1520.6,
+        535.7
+      ],
+      "error_px": 1189.2,
+      "failed": null,
+      "seconds": 12.7
+    },
+    {
+      "frame": 39,
+      "condition": "clean",
+      "level": "level_04",
+      "seed": 12385,
+      "shots": 2,
+      "ball": [
+        428.3,
+        849.7
+      ],
+      "in_hole": false,
+      "monitor_violations": 0,
+      "screenshot": "harness\\out\\inspector_frames\\frame_39_clean.png",
+      "model_visible": true,
+      "model_ball": [
+        418.6,
+        835.9
+      ],
+      "error_px": 16.9,
+      "failed": null,
+      "seconds": 12.7
+    }
+  ]
+}

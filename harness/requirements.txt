@@ -1,6 +1,6 @@
 # Python packages for the harness (Python 3.10+). Install with:
 #   pip install -r harness/requirements.txt
-# Everything else in harness/ uses only the standard library, except local_vlm_check.py (Pillow).
+# Everything else in harness/ uses only the standard library, except local_vlm_check.py and inspector_check.py (Pillow).
 google-genai==2.29.0  # Gemini API, used by vlm_smoke_test.py
 httpx==0.28.1         # installed with google-genai; vlm_smoke_test.py uses it to catch timeouts
-Pillow                # image handling in local_vlm_check.py (not needed by the agents or the baseline)
+Pillow                # image handling in local_vlm_check.py and inspector_check.py --mode crop

@@ -38,6 +38,9 @@ var rng_seed: int = 12345 # applied at startup and on every level load
 #   fast_wall_shot: a shot fired fast (>400 px/s) and near a border wall pushes twice as hard (ball.gd)
 #   wall_gap:       level 1's bottom wall has no collision for x 1600-1650 (level.gd)
 #   hole_offset:    a holed ball is animated to a spot 60 px below the hole (goal.gd)
+# Visual-only bugs (physics untouched, so no rule can see them; for the vision inspector check):
+#   sprite_offset:  the ball is drawn 60 px to the right of where it is (ball.gd)
+#   ball_invisible: the ball is not drawn (ball.gd)
 var bugs: PackedStringArray = []
 
 func _ready() -> void:

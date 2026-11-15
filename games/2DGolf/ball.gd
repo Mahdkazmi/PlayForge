@@ -168,6 +168,8 @@ func _ready() -> void:
 	
 	var offset_vec: Vector2 = Vector2(randf_range(-Game.start_offset_range, Game.start_offset_range),randf_range(-Game.start_offset_range, Game.start_offset_range)).limit_length(Game.start_offset_range)
 	global_position += offset_vec.rotated(randf_range(-TAU, TAU))
+	if "sprite_offset" in Game.bugs: ball_sprite.position += Vector2(60., 0.) # planted visual bug: drawn 60 px off
+	if "ball_invisible" in Game.bugs: ball_sprite.visible = false # planted visual bug: not drawn
 
 func score(target_pos: Vector2):
 	freeze = true
