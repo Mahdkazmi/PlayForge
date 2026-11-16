@@ -129,13 +129,13 @@ def random_pick(cands: list[dict], finishing: bool, rng: random.Random) -> dict:
 
 def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage | None = None,
                  bugs=(), godot: str | None = None, log=print, llm: str = DEFAULT_LLM, walls=None,
-                 picker: str = "vlm") -> dict:
+                 picker: str = "vlm", visit_shots: int | None = None) -> dict:
     """Play up to total_shots across the levels (scheduled by agents.common.run_levels:
     leftover shots go to the least-covered level). Returns a result dict with the shot log.
     walls: optional extra observer (e.g. wall_coverage.WallCoverage), only measured, never used to choose."""
     coverage = coverage or Coverage()
     if picker == "random":
-        return _run_random(total_shots, seed, monitor, coverage, bugs, godot, log, walls)
+        return _run_random(total_shots, seed, monitor, coverage, bugs, godot, log, walls, visit_shots)
     shooter = make_shooter(llm, timeout_s=60, log=log, seed_key=f"explorer/{seed}")  # temperature: configs/model.json
     frame = shooter.frame
     shots_log: list[dict] = []
@@ -217,7 +217,7 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     with GolfEnv(godot=godot, render=True, bugs=list(bugs), monitor=monitor,
                  observers=[coverage] + ([walls] if walls is not None else [])) as env:
         sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after),
-                           cell_cov, log)
+                           cell_cov, log, visit_shots=visit_shots)
 
     elapsed = time.perf_counter() - t_start
     near = sum(s["miss_px"] <= NEAR_PX for s in shots_log)
@@ -235,7 +235,8 @@ def run_explorer(total_shots: int, seed: int, monitor=None, coverage: Coverage |
     return result
 
 
-def _run_random(total_shots: int, seed: int, monitor, coverage: Coverage, bugs, godot, log, walls) -> dict:
+def _run_random(total_shots: int, seed: int, monitor, coverage: Coverage, bugs, godot, log, walls,
+                visit_shots: int | None = None) -> dict:
     """run_explorer with picker="random": the same loop without the model (see the module docstring)."""
     rng = random.Random(f"explorer_random/{seed}")
     shots_log: list[dict] = []
@@ -289,7 +290,8 @@ def _run_random(total_shots: int, seed: int, monitor, coverage: Coverage, bugs, 
     cell_cov = lambda lv: coverage.percent(f"{lv}.tscn") if f"{lv}.tscn" in coverage.levels else 0.0
     with GolfEnv(godot=godot, render=False, bugs=list(bugs), monitor=monitor,
                  observers=[coverage] + ([walls] if walls is not None else [])) as env:
-        sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after), cell_cov, log)
+        sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after), cell_cov, log,
+                           visit_shots=visit_shots)
     result = {"agent": "explorer", "picker": "random", "backend": "none", "model": None, "server_version": None,
               "aiming": "random candidate (finish rule as code); code computes angle and power", "seed": seed,
               "bugs": list(bugs), "shots": len(shots_log), "planned_shots": total_shots,

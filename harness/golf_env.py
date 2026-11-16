@@ -56,6 +56,9 @@ def godot_version(godot: str | None = None) -> str | None:
         return None
 
 
+START_ATTEMPTS = 3
+
+
 class GolfEnvError(RuntimeError):
     pass
 
@@ -94,6 +97,18 @@ class GolfEnv:
         self._start()
 
     def _start(self) -> None:
+        """Start Godot and connect. A start that fails is retried (START_ATTEMPTS in all): with the
+        model loaded and several game windows open the GPU is nearly full, and a window then
+        sometimes never comes up. A fresh process is used each time, so results cannot change."""
+        for attempt in range(1, START_ATTEMPTS + 1):
+            try:
+                return self._start_once()
+            except GolfEnvError:
+                if attempt == START_ATTEMPTS:
+                    raise
+                time.sleep(2.0)
+
+    def _start_once(self) -> None:
         timeout, bugs, render = self._timeout, self._bugs, self.render
         port = _free_port()
         OUT.mkdir(exist_ok=True)

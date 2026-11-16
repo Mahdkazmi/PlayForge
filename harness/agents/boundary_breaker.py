@@ -370,7 +370,8 @@ def take_turn(env, target: dict, power: float, follow_up: bool, shots_left: int,
 
 def run_boundary_breaker(total_shots: int, seed: int, picker: str = "heuristic", monitor=None,
                          coverage: Coverage | None = None, walls: WallCoverage | None = None, bugs=(),
-                         godot: str | None = None, log=print, llm: str = DEFAULT_LLM) -> dict:
+                         godot: str | None = None, log=print, llm: str = DEFAULT_LLM,
+                         visit_shots: int | None = None) -> dict:
     coverage = coverage or Coverage()
     walls = walls or WallCoverage()
     shooter = (make_shooter(llm, timeout_s=60, log=log, seed_key=f"boundary_breaker/{seed}")  # temperature: configs/model.json
@@ -471,7 +472,7 @@ def run_boundary_breaker(total_shots: int, seed: int, picker: str = "heuristic",
     with GolfEnv(godot=godot, render=shooter is not None, bugs=list(bugs), monitor=monitor,
                  observers=[coverage, walls]) as env:
         sched = run_levels(total_shots, lambda lv, b, label, after: play_level(env, lv, b, label, after),
-                           wall_score, log)
+                           wall_score, log, visit_shots=visit_shots)
     result = {"agent": "boundary_breaker", "picker": picker, "seed": seed, "bugs": list(bugs),
               "backend": shooter.backend if shooter else None, "model": shooter.model if shooter else None,
               "server_version": shooter.server_version if shooter else None,

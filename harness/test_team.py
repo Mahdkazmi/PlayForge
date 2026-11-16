@@ -9,6 +9,9 @@ at the same time:
 2. The same, granted 3 shots at a time (paused 8 times).
 3. Boundary-Breaker and the random-picker Explorer together on hole_offset, seed 12346, the first
    granted 5 seconds at a time and the second 2 shots at a time.
+4. Boundary-Breaker as in 2, but with a game window and a screenshot every time the ball rests
+   (Team(frames=True), what the vision inspector needs): rendering and screenshots must not
+   change the physics.
 Compared with results/bb_only_followup_speed50.json and results/explorer_random_only.json:
 shots, coverage per level, and every violation (rule, tick, shot number).
 """
@@ -58,14 +61,15 @@ def play(team: Team, grants: dict) -> int:
     return rounds
 
 
-def case(name: str, condition: str, seed: int, kinds: list[str], grants: dict) -> bool:
-    with Team(seed=seed, bugs=[condition]) as team:
+def case(name: str, condition: str, seed: int, kinds: list[str], grants: dict, frames: bool = False) -> bool:
+    with Team(seed=seed, bugs=[condition], frames=frames) as team:
         for k in kinds:
             team.add(k, shots=25)
         rounds = play(team, grants)
         bad = {a.kind: d for a in team.agents if (d := differences(a, condition, seed))}
         times = ", ".join(f"{a.kind} {a.gate.used_shots} shots in {a.gate.used_seconds:.0f} s" for a in team.agents)
-        print(f"{'FAIL' if bad else 'ok  '} {name}: {rounds} rounds; {times}; combined {team.combined_coverage()}")
+        extra = f"; {len(team.frames)} screenshots kept" if frames else ""
+        print(f"{'FAIL' if bad else 'ok  '} {name}: {rounds} rounds; {times}; combined {team.combined_coverage()}{extra}")
         for kind, diffs in bad.items():
             for d in diffs:
                 print(f"       {kind}: {d}")
@@ -81,6 +85,8 @@ def main() -> None:
         case("Boundary-Breaker (5 s at a time) and random-picker Explorer (2 shots at a time) together",
              "hole_offset", 12346, ["boundary_breaker", "explorer_random"],
              {"boundary_breaker": {"seconds": 5.0}, "explorer_random": {"shots": 2}}),
+        case("Boundary-Breaker, 3 shots at a time, rendered with screenshots at rest", "fast_wall_shot", 12346,
+             ["boundary_breaker"], {"boundary_breaker": {"shots": 3}}, frames=True),
     ]
     sys.exit(0 if all(ok) else 1)
 

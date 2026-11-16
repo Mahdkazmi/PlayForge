@@ -26,6 +26,13 @@ Shared state for a Coordinator: every agent's own coverage and violations (progr
 team's combined view (combined_coverage(), violations()). Agents do not read each other's state
 yet; that is the Coordinator's job.
 
+Open-ended budgets: add(kind, shots=None) gives the agent no fixed total; it plays visits of
+VISIT_SHOTS shots (agents.common.run_levels, visit_shots) until the Coordinator stops it.
+
+Frames for the vision inspector: Team(frames=True) runs the games with a window and keeps a
+screenshot every time an agent's ball comes to rest outside the hole (team.frames, newest last,
+at most MAX_FRAMES). Taking one does not advance the game.
+
 Kinds: "boundary_breaker" (rule-based picker) and "explorer_random" (the Explorer with the random
 picker, see agents/explorer.py). One agent per kind in a team: the gate is attached by replacing
 the GolfEnv name inside that agent's module, as demo_mid1.py does.
@@ -46,11 +53,17 @@ from golf_env import OUT, GolfEnv  # noqa: E402
 from invariant_monitor import InvariantMonitor  # noqa: E402
 from wall_coverage import WallCoverage  # noqa: E402
 
+VISIT_SHOTS = 7       # open-ended budgets: shots per level visit, what each level gets in the 25-shot baselines
+OPEN_ENDED = 10 ** 6  # the shot total given to an agent whose budget is decided round by round
+MAX_FRAMES = 200
+
 KINDS = {
     "boundary_breaker": (bb_module, lambda a: bb_module.run_boundary_breaker(
-        a.shots, a.seed, "heuristic", a.monitor, a.cells, a.walls, a.bugs, a.godot, log=a.log)),
+        a.shots, a.seed, "heuristic", a.monitor, a.cells, a.walls, a.bugs, a.godot, log=a.log,
+        visit_shots=a.visit_shots)),
     "explorer_random": (explorer_module, lambda a: explorer_module.run_explorer(
-        a.shots, a.seed, a.monitor, a.cells, a.bugs, a.godot, log=a.log, walls=a.walls, picker="random")),
+        a.shots, a.seed, a.monitor, a.cells, a.bugs, a.godot, log=a.log, walls=a.walls, picker="random",
+        visit_shots=a.visit_shots)),
 }
 
 
@@ -133,15 +146,19 @@ class HoleCounter:
 
     def __init__(self):
         self.holes = 0
+        self.levels_holed: set = set()
         self._in_hole = False
+        self._level = None
 
     def start_episode(self, level_info: dict) -> None:
         self._in_hole = False
+        self._level = level_info.get("level")
 
     def feed(self, ticks: list[dict]) -> None:
         for r in ticks:
             if r["in_hole"] and not self._in_hole:
                 self.holes += 1
+                self.levels_holed.add(self._level)
             self._in_hole = bool(r["in_hole"])
 
     def on_shot(self, fired: bool, snapshot: dict) -> None:
@@ -151,8 +168,12 @@ class HoleCounter:
 class Agent:
     """One agent of a team: its thread, gate, monitor and coverage."""
 
-    def __init__(self, kind: str, shots: int, seed: int, bugs: list[str], godot, infos: list[dict], log):
-        self.kind, self.shots, self.seed, self.bugs, self.godot, self.log = kind, shots, seed, list(bugs), godot, log
+    def __init__(self, kind: str, shots: int | None, seed: int, bugs: list[str], godot, infos: list[dict], log,
+                 frames: list | None = None, frames_lock=None):
+        self.kind, self.seed, self.bugs, self.godot, self.log = kind, seed, list(bugs), godot, log
+        self.shots = OPEN_ENDED if shots is None else shots
+        self.visit_shots = VISIT_SHOTS if shots is None else None
+        self.frames, self.frames_lock = frames, frames_lock  # None: no window, no screenshots
         self.gate = Gate()
         self.monitor, self.cells, self.walls, self.holes = InvariantMonitor(), Coverage(), WallCoverage(), HoleCounter()
         for info in infos:  # so coverage is measured against all four levels, as in the baselines
@@ -163,16 +184,28 @@ class Agent:
         self._thread = threading.Thread(target=self._run, name=kind, daemon=True)
 
     def _env_class(self):
-        gate, holes = self.gate, self.holes
+        gate, holes, agent = self.gate, self.holes, self
 
         class GatedEnv(GolfEnv):
-            def __init__(self, *args, observers=(), **kw):
-                super().__init__(*args, observers=list(observers) + [holes], **kw)
+            def __init__(self, *args, observers=(), render=False, **kw):
+                super().__init__(*args, observers=list(observers) + [holes],
+                                 render=render or agent.frames is not None, **kw)
 
             def step(self, action: dict):
                 if action.get("type") == "shoot":
                     gate.before_shot()
                 return super().step(action)
+
+            def wait_until_rest(self, *args, **kw):
+                obs, h = super().wait_until_rest(*args, **kw)
+                if agent.frames is not None and not obs["in_hole"]:
+                    frame = {"agent": agent.kind, "level": self.level_info["level"], "tick": obs["tick"],
+                             "ball": [round(v, 1) for v in obs["ball_position"]], "png": self.screenshot(),
+                             "shots": agent.monitor.total_shots}
+                    with agent.frames_lock:
+                        agent.frames.append(frame)
+                        del agent.frames[:-MAX_FRAMES]
+                return obs, h
 
         return GatedEnv
 
@@ -220,22 +253,25 @@ class Agent:
 class Team:
     """A set of agents on the same game seed and bugs, with a combined view of what they found."""
 
-    def __init__(self, seed: int, bugs: list[str] | tuple = (), godot: str | None = None, log=None):
+    def __init__(self, seed: int, bugs: list[str] | tuple = (), godot: str | None = None, log=None,
+                 frames: bool = False):
         self.seed, self.bugs, self.godot = seed, list(bugs), godot
         self.log = log or (lambda msg: None)
         self.agents: list[Agent] = []
+        self.frames: list[dict] | None = [] if frames else None
+        self.frames_lock = threading.Lock()
         with GolfEnv(godot=godot, bugs=self.bugs) as env:  # level geometry with these bugs on
             self.infos = []
             for lv in LEVELS:
                 env.reset(level=lv, trace_path=OUT / "env_traces" / "grid_probe.json")
                 self.infos.append(env.level_info)
 
-    def add(self, kind: str, shots: int) -> Agent:
+    def add(self, kind: str, shots: int | None = None) -> Agent:
         if kind not in KINDS:
             raise ValueError(f"unknown agent kind {kind!r}; choose one of {', '.join(KINDS)}")
         if any(a.kind == kind for a in self.agents):
             raise ValueError(f"a team holds one agent per kind; {kind} is already in it")
-        agent = Agent(kind, shots, self.seed, self.bugs, self.godot, self.infos, self.log)
+        agent = Agent(kind, shots, self.seed, self.bugs, self.godot, self.infos, self.log, self.frames, self.frames_lock)
         self.agents.append(agent)
         return agent
 
@@ -268,6 +304,11 @@ class Team:
             walls_all += len(self.agents[0].walls.levels[name]["segments"])
         return {"cell_coverage": round(100.0 * cells / max(1, cells_all), 1),
                 "wall_coverage": round(100.0 * walls / max(1, walls_all), 1)}
+
+    def newest_frame(self, skip: set) -> dict | None:
+        """The most recent screenshot whose id(frame) is not in skip (frames the inspector already saw)."""
+        with self.frames_lock:
+            return next((f for f in reversed(self.frames or []) if id(f) not in skip), None)
 
     def violations(self) -> list[dict]:
         """Every agent's monitor violations, in one list, tagged with the agent."""
