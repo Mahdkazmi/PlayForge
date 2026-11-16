@@ -46,9 +46,18 @@ DEFAULT_ARMS = ("boundary_breaker", "explorer_random", "inspector")  # the coord
 
 
 def answer_key() -> tuple[dict, list, set]:
+    """Expected rule per planted bug, known anomalies, and the visual bugs. Also reads hidden_bugs.json when it
+    exists (hidden bugs written by a teammate after the agents were frozen; a null expected_rule = a visual bug)."""
     key = json.loads((HARNESS / "bugs.json").read_text(encoding="utf-8"))
     rules = {b["flag"]: b["expected_rule"] for b in key["bugs"]}
     visual = {b["flag"] for b in key.get("visual_bugs", [])}
+    hidden = HARNESS / "hidden_bugs.json"
+    if hidden.exists():
+        for b in json.loads(hidden.read_text(encoding="utf-8"))["bugs"]:
+            if b.get("expected_rule"):
+                rules[b["flag"]] = b["expected_rule"]
+            else:
+                visual.add(b["flag"])
     return rules, key.get("known_anomalies", []), visual
 
 

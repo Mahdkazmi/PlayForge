@@ -64,9 +64,12 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=180.0)
     ap.add_argument("--seeds", default=SEEDS)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--hidden", action="store_true", help="run the hidden bugs (harness/hidden_bugs.json) instead of the known conditions")
     ap.add_argument("--godot", default=None)
     args = ap.parse_args()
     seeds = [int(s) for s in args.seeds.split(",")]
+    if args.hidden:  # the flags only; what each bug does is not read here
+        CONDITIONS[:] = [b["flag"] for b in json.loads((HARNESS / "hidden_bugs.json").read_text(encoding="utf-8"))["bugs"]]
     RUNS.mkdir(parents=True, exist_ok=True)
     if not args.report:
         plan = []
