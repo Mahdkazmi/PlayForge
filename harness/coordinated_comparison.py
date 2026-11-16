@@ -1,10 +1,13 @@
-"""First comparison of Coordinator policies: UCB1 against equal turns, same seeds and time budget.
+"""Comparison of three systems on the same seeds and time budget.
 
-    python harness/coordinated_comparison.py [--budget 180] [--seeds 12346,12347,12348] [--report]
+    python harness/coordinated_comparison.py [--budget 180] [--seeds 12346,...,12350] [--report]
 
-Every condition and seed is run with both policies (coordinator.py, all three arms), interleaved:
-for each seed, each condition, both policies, the order of the two policies alternating, so a
-slow-down during the session hits both. One file per finished run in
+Systems (coordinator.py):
+- ucb1:   the coordinated system: Boundary-Breaker, random-picker Explorer and vision inspector, budget split by UCB1;
+- equal:  the same three agents, arms in turn: the fixed equal split with no learning (the independent baseline);
+- random: the random player alone (the random baseline), on the same time budget.
+Every condition and seed is run with every system, interleaved: for each seed, each condition, all
+systems, the order rotating, so a slow-down during the session hits all of them. One file per finished run in
 results/coordinated_comparison_runs/ (written in full, then renamed); a run that is already there
 is skipped, so an interrupted session continues where it stopped. A run that fails is reported
 and left out; start the script again to retry it. --report only prints the table.
@@ -27,7 +30,8 @@ from golf_env import HARNESS  # noqa: E402
 from safe_io import save_json  # noqa: E402
 
 CONDITIONS = ["clean", "hole_offset", "fast_wall_shot", "wall_gap", "sprite_offset", "ball_invisible"]
-POLICIES = ["ucb1", "equal"]
+POLICIES = ["ucb1", "equal", "random"]
+SEEDS = "12346,12347,12348,12349,12350"
 RUNS = HARNESS / "results" / "coordinated_comparison_runs"
 
 
@@ -44,7 +48,7 @@ def report(seeds: list[int]) -> None:
                 continue
             catch = [r["first_catch"]["seconds"] if r["first_catch"] else None for r in rs]
             fa = sum(len(r["false_alarms"] or []) for r in rs) if c == "clean" else "-"
-            arms = "/".join(str(round(mean(r["arms_used"][a]["rounds"] for r in rs), 1))
+            arms = "/".join(str(round(mean(r["arms_used"].get(a, {}).get("rounds", 0) for r in rs), 1))
                             for a in ("boundary_breaker", "explorer_random", "inspector"))
             print(f"{c:<15}{p:<7} {'-' if c == 'clean' else f'{sum(x is not None for x in catch)}/{len(rs)}':>6}  "
                   f"{', '.join('-' if x is None else str(x) for x in catch):<28}  "
@@ -58,7 +62,7 @@ def report(seeds: list[int]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--budget", type=float, default=180.0)
-    ap.add_argument("--seeds", default="12346,12347,12348")
+    ap.add_argument("--seeds", default=SEEDS)
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--godot", default=None)
     args = ap.parse_args()
@@ -68,7 +72,8 @@ def main() -> None:
         plan = []
         for i, seed in enumerate(seeds):
             for j, c in enumerate(CONDITIONS):
-                order = POLICIES if (i + j) % 2 == 0 else POLICIES[::-1]
+                k = (i + j) % len(POLICIES)
+                order = POLICIES[k:] + POLICIES[:k]
                 plan += [(p, c, seed) for p in order]
         todo = [x for x in plan if not run_file(*x).exists()]
         print(f"{len(plan) - len(todo)} of {len(plan)} runs already done; {len(todo)} to go, budget {args.budget:.0f} s each", flush=True)
@@ -76,7 +81,10 @@ def main() -> None:
             t0 = time.perf_counter()
             print(f"{time.strftime('%H:%M:%S')} [{k}/{len(todo)}] {p} {c} seed {seed} ...", flush=True)
             try:
-                r = run(seed, [] if c == "clean" else [c], args.budget, p, godot=args.godot, log=lambda m: None)
+                arms = ("random",) if p == "random" else None
+                r = run(seed, [] if c == "clean" else [c], args.budget, "equal" if p == "random" else p,
+                        **({"arms": arms} if arms else {}), godot=args.godot, log=lambda m: None)
+                r["system"] = p
             except Exception as e:  # leave it out; a rerun of the script retries it
                 print(f"    FAILED: {type(e).__name__}: {e}", flush=True)
                 traceback.print_exc()

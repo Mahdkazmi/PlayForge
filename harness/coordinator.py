@@ -36,11 +36,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bug_baseline import matches  # noqa: E402
 from golf_env import HARNESS, godot_version  # noqa: E402
+from shot_planner import region_of  # noqa: E402
 from team import Team  # noqa: E402
 
 ROUND_S = 10.0
-PLAYERS = ("boundary_breaker", "explorer_random")
+PLAYERS = ("boundary_breaker", "explorer_random", "random")
 ARMS = PLAYERS + ("inspector",)
+DEFAULT_ARMS = ("boundary_breaker", "explorer_random", "inspector")  # the coordinated system; "random" is the baseline
 
 
 def answer_key() -> tuple[dict, list, set]:
@@ -59,6 +61,32 @@ def team_state(team: Team, inspector) -> dict:
     if inspector:
         found |= {("model", s["suspicion"]["type"], s["level"]) for s in inspector.suspicions}
     return {"cells": cells, "walls": walls, "holed": holed, "found": found}
+
+
+def suspicion_map(team: Team, inspector) -> dict:
+    """Where the team's findings are: level -> region of the course (3x3) -> counts per finding, e.g.
+    {"level_02.tscn": {"bottom-left": {"rule:impossible_speed": 2, "model:ball_drawn_off": 1}}}.
+    Built from monitor violations and inspector suspicions. It is kept and reported; it does not steer
+    the agents yet (hints to the agents are planned for FYP-2)."""
+    grids = {name: lv for a in team.agents for name, lv in a.cells.levels.items()}
+
+    def region(level, pos):
+        lv = grids.get(level)
+        if lv is None or pos is None:
+            return "unknown"
+        g = lv["grid"]
+        i = min(max(int((pos[0] - g["origin"][0]) // g["cell"]), 0), g["cols"] - 1)
+        j = min(max(int((pos[1] - g["origin"][1]) // g["cell"]), 0), g["rows"] - 1)
+        return region_of(lv, i, j)
+
+    out: dict = {}
+    found = [(v["level"], v["snapshot"]["ball_position"], f"rule:{v['rule']}") for v in team.violations()]
+    if inspector:
+        found += [(s["level"], s["ball"], f"model:{s['suspicion']['type']}") for s in inspector.suspicions]
+    for level, pos, kind in found:
+        cell = out.setdefault(level, {}).setdefault(region(level, pos), {})
+        cell[kind] = cell.get(kind, 0) + 1
+    return out
 
 
 def reward_of(before: dict, after: dict, cost: float) -> tuple[float, dict]:
@@ -80,7 +108,7 @@ def choose(policy: str, available: list[str], stats: dict, turn: int) -> tuple[s
     return max(available, key=lambda a: (ucb[a], -available.index(a))), {a: round(v, 3) for a, v in ucb.items()}
 
 
-def run(seed: int, bugs: list[str], budget: float, policy: str = "ucb1", arms=ARMS, godot=None, llm="local",
+def run(seed: int, bugs: list[str], budget: float, policy: str = "ucb1", arms=DEFAULT_ARMS, godot=None, llm="local",
         log=print) -> dict:
     rules, anomalies, visual = answer_key()
     condition = bugs[0] if bugs else "clean"
@@ -90,7 +118,9 @@ def run(seed: int, bugs: list[str], budget: float, policy: str = "ucb1", arms=AR
         from inspector import Inspector  # needs Ollama and Pillow; imported only when used
         inspector = Inspector(seed=seed, llm=llm, log=log)
     t0 = time.perf_counter()
-    with Team(seed=seed, bugs=bugs, godot=godot, frames=inspector is not None) as team:
+    # Every system renders and keeps screenshots, so the time budget buys the same per-shot cost whatever the arms
+    # (rendering is about 20% slower than headless; the random baseline would otherwise get more shots per second).
+    with Team(seed=seed, bugs=bugs, godot=godot, frames=True) as team:
         agents = {k: team.add(k) for k in arms if k in PLAYERS}
         team.start()
         seen: set = set()
@@ -156,6 +186,7 @@ def run(seed: int, bugs: list[str], budget: float, policy: str = "ucb1", arms=AR
                               "mean_reward": round(s["reward"] / s["n"], 3) if s["n"] else None} for a, s in stats.items()},
             "agents": {k: a.progress() for k, a in agents.items()},
             "combined_coverage": team.combined_coverage(),
+            "suspicion_map": suspicion_map(team, inspector),
             "violations": violations,
             "false_alarms": [v for v in violations if v["class"] == "unexplained"] if condition == "clean" else None,
             "suspicions": [{k: s[k] for k in ("agent", "level", "ball", "seen", "off_px", "suspicion") if k in s}
@@ -173,7 +204,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=12346)
     ap.add_argument("--budget", type=float, default=240.0, help="seconds")
     ap.add_argument("--policy", choices=("ucb1", "equal"), default="ucb1")
-    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--arms", default=",".join(DEFAULT_ARMS))
     ap.add_argument("--llm", default="local")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--godot", default=None)

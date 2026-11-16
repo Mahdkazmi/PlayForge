@@ -33,8 +33,8 @@ Frames for the vision inspector: Team(frames=True) runs the games with a window 
 screenshot every time an agent's ball comes to rest outside the hole (team.frames, newest last,
 at most MAX_FRAMES). Taking one does not advance the game.
 
-Kinds: "boundary_breaker" (rule-based picker) and "explorer_random" (the Explorer with the random
-picker, see agents/explorer.py). One agent per kind in a team: the gate is attached by replacing
+Kinds: "boundary_breaker" (rule-based picker), "explorer_random" (the Explorer with the random
+picker, see agents/explorer.py) and "random" (the random baseline player, agents/random_player.py). One agent per kind in a team: the gate is attached by replacing
 the GolfEnv name inside that agent's module, as demo_mid1.py does.
 """
 
@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agents.boundary_breaker as bb_module  # noqa: E402
 import agents.explorer as explorer_module  # noqa: E402
+import agents.random_player as random_module  # noqa: E402
 from agents.common import LEVELS  # noqa: E402
 from coverage import Coverage  # noqa: E402
 from golf_env import OUT, GolfEnv  # noqa: E402
@@ -64,6 +65,8 @@ KINDS = {
     "explorer_random": (explorer_module, lambda a: explorer_module.run_explorer(
         a.shots, a.seed, a.monitor, a.cells, a.bugs, a.godot, log=a.log, walls=a.walls, picker="random",
         visit_shots=a.visit_shots)),
+    "random": (random_module, lambda a: random_module.run_random_player(
+        a.shots, a.seed, a.monitor, a.cells, a.bugs, a.godot, log=a.log, walls=a.walls, visit_shots=a.visit_shots)),
 }
 
 
