@@ -1,0 +1,253 @@
+{
+  "condition": "hole_offset",
+  "seed": 12350,
+  "policy": "equal",
+  "arms": [
+    "random"
+  ],
+  "budget_seconds": 180.0,
+  "round_seconds": 10.0,
+  "spent_seconds": 188.7,
+  "wall_clock_seconds": 232.1,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "model": null,
+  "server_version": null,
+  "temperature": null,
+  "expected": [
+    "rule",
+    "hole_mismatch"
+  ],
+  "caught": true,
+  "first_catch": {
+    "seconds": 124.1,
+    "round": 8,
+    "arm": "random",
+    "finding": [
+      "rule",
+      "hole_mismatch",
+      "level_04.tscn"
+    ]
+  },
+  "arms_used": {
+    "random": {
+      "rounds": 12,
+      "seconds": 188.7,
+      "mean_reward": 0.255
+    }
+  },
+  "agents": {
+    "random": {
+      "kind": "random",
+      "alive": true,
+      "error": null,
+      "shots": 83,
+      "seconds": 188.73,
+      "cells_visited": 1521,
+      "walls_hit": 47,
+      "holes": 1,
+      "violations": 1,
+      "cell_coverage": 65.8,
+      "wall_coverage": 21.6
+    }
+  },
+  "combined_coverage": {
+    "cell_coverage": 65.8,
+    "wall_coverage": 21.6
+  },
+  "suspicion_map": {
+    "level_04.tscn": {
+      "top-right": {
+        "rule:hole_mismatch": 1
+      }
+    }
+  },
+  "violations": [
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "hole_mismatch",
+      "level": "level_04.tscn",
+      "tick": 3456,
+      "position": [
+        1518.5989990234375,
+        361.68475341796875
+      ],
+      "explanation": "ball is marked in the hole but is 12.8 px from it (the game only scores within 6 px)"
+    }
+  ],
+  "false_alarms": null,
+  "suspicions": [],
+  "inspector_looks": 0,
+  "inspector_errors": 0,
+  "rounds": [
+    {
+      "round": 1,
+      "arm": "random",
+      "cost": 16.34,
+      "spent": 16.3,
+      "new": {
+        "cells": 243,
+        "walls": 5,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2041,
+      "ucb": {}
+    },
+    {
+      "round": 2,
+      "arm": "random",
+      "cost": 13.88,
+      "spent": 30.2,
+      "new": {
+        "cells": 74,
+        "walls": 1,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2401,
+      "ucb": {}
+    },
+    {
+      "round": 3,
+      "arm": "random",
+      "cost": 15.47,
+      "spent": 45.7,
+      "new": {
+        "cells": 212,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2155,
+      "ucb": {}
+    },
+    {
+      "round": 4,
+      "arm": "random",
+      "cost": 16.09,
+      "spent": 61.8,
+      "new": {
+        "cells": 244,
+        "walls": 9,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2072,
+      "ucb": {}
+    },
+    {
+      "round": 5,
+      "arm": "random",
+      "cost": 17.18,
+      "spent": 79.0,
+      "new": {
+        "cells": 138,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.194,
+      "ucb": {}
+    },
+    {
+      "round": 6,
+      "arm": "random",
+      "cost": 17.09,
+      "spent": 96.0,
+      "new": {
+        "cells": 102,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1951,
+      "ucb": {}
+    },
+    {
+      "round": 7,
+      "arm": "random",
+      "cost": 14.7,
+      "spent": 110.7,
+      "new": {
+        "cells": 76,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2268,
+      "ucb": {}
+    },
+    {
+      "round": 8,
+      "arm": "random",
+      "cost": 13.32,
+      "spent": 124.1,
+      "new": {
+        "cells": 104,
+        "walls": 3,
+        "holed": 1,
+        "found": 1
+      },
+      "reward": 0.7506,
+      "ucb": {}
+    },
+    {
+      "round": 9,
+      "arm": "random",
+      "cost": 14.83,
+      "spent": 138.9,
+      "new": {
+        "cells": 84,
+        "walls": 5,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2247,
+      "ucb": {}
+    },
+    {
+      "round": 10,
+      "arm": "random",
+      "cost": 17.59,
+      "spent": 156.5,
+      "new": {
+        "cells": 101,
+        "walls": 7,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1895,
+      "ucb": {}
+    },
+    {
+      "round": 11,
+      "arm": "random",
+      "cost": 16.4,
+      "spent": 172.9,
+      "new": {
+        "cells": 110,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2033,
+      "ucb": {}
+    },
+    {
+      "round": 12,
+      "arm": "random",
+      "cost": 15.84,
+      "spent": 188.7,
+      "new": {
+        "cells": 33,
+        "walls": 1,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2105,
+      "ucb": {}
+    }
+  ],
+  "system": "random"
+}

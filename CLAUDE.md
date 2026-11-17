@@ -228,6 +228,27 @@ Written and committed before the overnight run, so the analysis cannot be fitted
 - **Tests:** every seed shown (no averages without the seeds). For seconds to first catch, paired by seed and condition: count of wins / losses / ties (within 1 s) and a two-sided exact sign test. No system is called "faster" unless p < 0.05. Catch-rate differences reported as counts (e.g. 5/5 vs 3/5), with no test claimed for 5 seeds.
 - **Expectations stated in advance:** (H1) the coordinated system catches at least as many bugs as random in every condition; (H2) UCB1 and equal split do not differ (the headroom check, §6b, found little to gain at this budget); (H3) only systems with the inspector catch the visual bugs; (H4) no rule false alarms on the clean game. Results are reported whether or not these hold.
 
+## 6g. Final-1 comparison: results, 2026-11-17 (90 runs, analysed exactly as written in §6f)
+
+90/90 runs (36 from 2026-11-16 + 54 new; the session was paused once after run 44 and resumed, losing only the run in progress, which was redone; logs `out/coordinated_comparison_final1.log`, `_part1.log`, `_part2.log`), no failures, no agent errors. Seconds to first catch, seeds 12346-12350 ("-" = not caught in 180 s):
+
+| condition | ucb1 | equal | random |
+|---|---|---|---|
+| hole_offset | 5/5: 30.6, 31.6, 30.7, 29.3, 30.1 | 5/5: 30.4, 32.5, 30.4, 29.4, 30.0 | 4/5: 109.6, 30.4, -, 28.0, 124.1 |
+| fast_wall_shot | 5/5: 61.8, 97.0, 15.2, 110.5, 140.8 | 5/5: 45.6, 80.5, 15.3, 110.4, 139.9 | 4/5: 62.1, 30.7, -, 90.8, 45.4 |
+| wall_gap | 1/5: -, -, -, -, 14.5 | 1/5: -, -, -, -, 14.8 | 0/5 |
+| sprite_offset | 5/5: 31.3, 31.6, 42.0, 30.0, 41.6 | 5/5: 31.2, 43.8, 31.0, 40.9, 30.5 | 0/5 |
+| ball_invisible | 5/5: 30.8, 42.1, 31.3, 40.5, 41.0 | 5/5: 41.7, 31.7, 41.8, 29.7, 30.4 | 0/5 |
+
+- **Paired sign tests (wins/losses/ties within 1 s, all 5 bug conditions):** ucb1 vs equal 4/7/10, p = 0.55; ucb1 vs random 15/5/1, p = 0.041; equal vs random 16/5/0, p = 0.027. **Rule bugs only** (hole_offset, fast_wall_shot, wall_gap): ucb1 vs random 5/5/1, p = 1.0; equal vs random 6/5/0, p = 1.0; ucb1 vs equal 0/2/9, p = 0.5.
+- **Honest reading:** the p < 0.05 against random comes entirely from the visual bugs, which random cannot see by design (no inspector). On the rule bugs our agents are **not faster** than random; they are **more reliable**: 5/5 vs 4/5 on hole_offset and fast_wall_shot, 1/5 vs 0/5 on wall_gap (counts only, no test with 5 seeds). Random was faster on some fast_wall_shot seeds (30.7 vs 97 s).
+- **Expectations:** H1 holds (coordinated system ≥ random in every condition); H2 holds (UCB1 = equal split, p = 0.55); H3 holds (only systems with the inspector catch visual bugs); H4 holds (0 rule false alarms on clean in all 15 clean runs).
+- **wall_gap caught for the first time:** seed 12350, round 1, Boundary-Breaker, out_of_bounds on level_01 at 14.5 s (ucb1) and 14.8 s (equal), the same shots in both (round 1 is identical). One seed in five: it is reachable by directed play but rare.
+- **Model false alarms (suspicions in runs without a visual bug):** 11 in 168 inspector looks (≈ 6.5%), all "ball_not_visible" (ucb1 2 in 74, equal 9 in 94). Higher than §6e's 3/101 and the standalone 0/40. Kept in the separate "suspected (model)" list, never counted as bugs.
+- **Other violations:** only the known level04_zone_bounce anomaly (never_rests, 6 runs each for ucb1 and equal), correctly labelled.
+- **Inspector cost:** 7.6 s per look (ucb1, 128 looks) vs 4.9 s (equal, 135 looks); the variance is still unexplained (§4 open question).
+- **What to say in the report:** the coordinated agents + monitor catch all rule bugs except wall_gap reliably and both visual bugs, with no rule false alarms; learning the budget split (UCB1) gives no gain over equal turns at this budget (fallback result, §6b); against random play the gain is reliability and visual detection, not speed. Limits: 5 seeds, one game, planted bugs written by us (the hidden bugs test this next).
+
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
 
 Every script that starts the game needs the `GODOT` environment variable (or `--godot PATH`), pointing at the Godot 4.7.2 console exe:

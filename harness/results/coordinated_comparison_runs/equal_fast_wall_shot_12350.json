@@ -1,0 +1,471 @@
+{
+  "condition": "fast_wall_shot",
+  "seed": 12350,
+  "policy": "equal",
+  "arms": [
+    "boundary_breaker",
+    "explorer_random",
+    "inspector"
+  ],
+  "budget_seconds": 180.0,
+  "round_seconds": 10.0,
+  "spent_seconds": 189.0,
+  "wall_clock_seconds": 232.4,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "model": "qwen3-vl:4b",
+  "server_version": "0.40.3",
+  "temperature": 0.7,
+  "expected": [
+    "rule",
+    "impossible_speed"
+  ],
+  "caught": true,
+  "first_catch": {
+    "seconds": 139.9,
+    "round": 13,
+    "arm": "boundary_breaker",
+    "finding": [
+      "rule",
+      "impossible_speed",
+      "level_01.tscn"
+    ]
+  },
+  "arms_used": {
+    "boundary_breaker": {
+      "rounds": 6,
+      "seconds": 92.6,
+      "mean_reward": 0.339
+    },
+    "explorer_random": {
+      "rounds": 6,
+      "seconds": 93.7,
+      "mean_reward": 0.144
+    },
+    "inspector": {
+      "rounds": 5,
+      "seconds": 2.7,
+      "mean_reward": 0.1
+    }
+  },
+  "agents": {
+    "boundary_breaker": {
+      "kind": "boundary_breaker",
+      "alive": true,
+      "error": null,
+      "shots": 38,
+      "seconds": 92.62,
+      "cells_visited": 1314,
+      "walls_hit": 26,
+      "holes": 1,
+      "violations": 3,
+      "cell_coverage": 56.8,
+      "wall_coverage": 11.9
+    },
+    "explorer_random": {
+      "kind": "explorer_random",
+      "alive": true,
+      "error": null,
+      "shots": 39,
+      "seconds": 93.66,
+      "cells_visited": 431,
+      "walls_hit": 0,
+      "holes": 2,
+      "violations": 0,
+      "cell_coverage": 18.6,
+      "wall_coverage": 0.0
+    }
+  },
+  "combined_coverage": {
+    "cell_coverage": 64.2,
+    "wall_coverage": 11.9
+  },
+  "suspicion_map": {
+    "level_01.tscn": {
+      "bottom-right": {
+        "rule:impossible_speed": 1
+      }
+    },
+    "level_03.tscn": {
+      "bottom-left": {
+        "rule:impossible_speed": 2
+      }
+    },
+    "level_04.tscn": {
+      "middle-left": {
+        "model:ball_not_visible": 1
+      }
+    }
+  },
+  "violations": [
+    {
+      "class": "caught",
+      "agent": "boundary_breaker",
+      "rule": "impossible_speed",
+      "level": "level_01.tscn",
+      "tick": 6884,
+      "position": [
+        1648.8828125,
+        827.6287231445312
+      ],
+      "explanation": "speed reached 3433.1 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1561.1 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 2218.2 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "boundary_breaker",
+      "rule": "impossible_speed",
+      "level": "level_03.tscn",
+      "tick": 2001,
+      "position": [
+        415.8915100097656,
+        851.3556518554688
+      ],
+      "explanation": "speed reached 3478.1 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1561.1 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 2257.2 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "boundary_breaker",
+      "rule": "impossible_speed",
+      "level": "level_03.tscn",
+      "tick": 5691,
+      "position": [
+        406.2132873535156,
+        850.7435302734375
+      ],
+      "explanation": "speed reached 3548.8 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1561.2 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 2315.1 px/s"
+    }
+  ],
+  "false_alarms": null,
+  "suspicions": [
+    {
+      "agent": "explorer_random",
+      "level": "level_04.tscn",
+      "ball": [
+        266.3,
+        666.5
+      ],
+      "seen": null,
+      "suspicion": {
+        "type": "ball_not_visible",
+        "detail": "no golf ball visible near [266.3, 666.5]"
+      }
+    }
+  ],
+  "inspector_looks": 5,
+  "inspector_errors": 0,
+  "rounds": [
+    {
+      "round": 1,
+      "arm": "boundary_breaker",
+      "cost": 14.79,
+      "spent": 14.8,
+      "new": {
+        "cells": 198,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2254,
+      "ucb": {}
+    },
+    {
+      "round": 2,
+      "arm": "explorer_random",
+      "cost": 15.42,
+      "spent": 30.2,
+      "new": {
+        "cells": 67,
+        "walls": 0,
+        "holed": 1,
+        "found": 0
+      },
+      "reward": 0.2162,
+      "ucb": {}
+    },
+    {
+      "round": 3,
+      "arm": "inspector",
+      "cost": 0.55,
+      "spent": 30.8,
+      "new": {
+        "cells": 0,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.0,
+      "ucb": {},
+      "detail": {
+        "agent": "explorer_random",
+        "level": "level_01.tscn",
+        "ball": [
+          1583.5,
+          222.9
+        ],
+        "seen": [
+          1582.4,
+          222.2
+        ],
+        "off_px": 1.3,
+        "suspicion": null,
+        "error": null
+      }
+    },
+    {
+      "round": 4,
+      "arm": "boundary_breaker",
+      "cost": 15.87,
+      "spent": 46.6,
+      "new": {
+        "cells": 265,
+        "walls": 8,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.21,
+      "ucb": {}
+    },
+    {
+      "round": 5,
+      "arm": "explorer_random",
+      "cost": 14.51,
+      "spent": 61.1,
+      "new": {
+        "cells": 39,
+        "walls": 0,
+        "holed": 1,
+        "found": 0
+      },
+      "reward": 0.2297,
+      "ucb": {}
+    },
+    {
+      "round": 6,
+      "arm": "inspector",
+      "cost": 0.53,
+      "spent": 61.7,
+      "new": {
+        "cells": 0,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.0,
+      "ucb": {},
+      "detail": {
+        "agent": "explorer_random",
+        "level": "level_02.tscn",
+        "ball": [
+          1462.8,
+          465.6
+        ],
+        "seen": [
+          1463.1,
+          464.3
+        ],
+        "off_px": 1.3,
+        "suspicion": null,
+        "error": null
+      }
+    },
+    {
+      "round": 7,
+      "arm": "boundary_breaker",
+      "cost": 15.64,
+      "spent": 77.3,
+      "new": {
+        "cells": 227,
+        "walls": 3,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2131,
+      "ucb": {}
+    },
+    {
+      "round": 8,
+      "arm": "explorer_random",
+      "cost": 15.89,
+      "spent": 93.2,
+      "new": {
+        "cells": 58,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1049,
+      "ucb": {}
+    },
+    {
+      "round": 9,
+      "arm": "inspector",
+      "cost": 0.6,
+      "spent": 93.8,
+      "new": {
+        "cells": 0,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.0,
+      "ucb": {},
+      "detail": {
+        "agent": "explorer_random",
+        "level": "level_03.tscn",
+        "ball": [
+          305.4,
+          227.1
+        ],
+        "seen": [
+          304.9,
+          226.1
+        ],
+        "off_px": 1.1,
+        "suspicion": null,
+        "error": null
+      }
+    },
+    {
+      "round": 10,
+      "arm": "boundary_breaker",
+      "cost": 13.14,
+      "spent": 106.9,
+      "new": {
+        "cells": 195,
+        "walls": 3,
+        "holed": 1,
+        "found": 0
+      },
+      "reward": 0.3804,
+      "ucb": {}
+    },
+    {
+      "round": 11,
+      "arm": "explorer_random",
+      "cost": 16.01,
+      "spent": 123.0,
+      "new": {
+        "cells": 56,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1041,
+      "ucb": {}
+    },
+    {
+      "round": 12,
+      "arm": "inspector",
+      "cost": 0.48,
+      "spent": 123.4,
+      "new": {
+        "cells": 0,
+        "walls": 0,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.5,
+      "ucb": {},
+      "detail": {
+        "agent": "explorer_random",
+        "level": "level_04.tscn",
+        "ball": [
+          266.3,
+          666.5
+        ],
+        "seen": null,
+        "off_px": null,
+        "suspicion": {
+          "type": "ball_not_visible",
+          "detail": "no golf ball visible near [266.3, 666.5]"
+        },
+        "error": null
+      }
+    },
+    {
+      "round": 13,
+      "arm": "boundary_breaker",
+      "cost": 16.48,
+      "spent": 139.9,
+      "new": {
+        "cells": 169,
+        "walls": 8,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.5056,
+      "ucb": {}
+    },
+    {
+      "round": 14,
+      "arm": "explorer_random",
+      "cost": 15.71,
+      "spent": 155.6,
+      "new": {
+        "cells": 25,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1061,
+      "ucb": {}
+    },
+    {
+      "round": 15,
+      "arm": "inspector",
+      "cost": 0.55,
+      "spent": 156.2,
+      "new": {
+        "cells": 0,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.0,
+      "ucb": {},
+      "detail": {
+        "agent": "explorer_random",
+        "level": "level_04.tscn",
+        "ball": [
+          541.5,
+          343.7
+        ],
+        "seen": [
+          540.2,
+          341.6
+        ],
+        "off_px": 2.5,
+        "suspicion": null,
+        "error": null
+      }
+    },
+    {
+      "round": 16,
+      "arm": "boundary_breaker",
+      "cost": 16.69,
+      "spent": 172.9,
+      "new": {
+        "cells": 174,
+        "walls": 2,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.4993,
+      "ucb": {}
+    },
+    {
+      "round": 17,
+      "arm": "explorer_random",
+      "cost": 16.12,
+      "spent": 189.0,
+      "new": {
+        "cells": 11,
+        "walls": 0,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.1034,
+      "ucb": {}
+    }
+  ],
+  "system": "equal"
+}
