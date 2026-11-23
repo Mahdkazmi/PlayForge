@@ -119,10 +119,19 @@
       </div>
     </div>
   </section>
-  <section id="tab-reports" class="view empty">
-    <h2>Bug Reports</h2>
-    <p>One report per caught bug, with its replayable trace and reproducibility.</p>
-    <span class="pill">Planned</span>
+  <section id="tab-reports" class="view">
+    <div class="intro">
+      <p class="eyebrow">Made by <code>harness/bug_report.py</code> · every step is a replay of the game checked by the monitor</p>
+      <h1>Bug Reports</h1>
+      <div class="meta" id="rep-meta"><span class="pill">Loading…</span></div>
+    </div>
+    <div id="rep-error" class="error" hidden></div>
+    <div class="stats card" id="rep-stats" hidden></div>
+    <div class="reports-grid">
+      <nav class="card rep-list" id="rep-list" aria-label="Reports"></nav>
+      <article class="card rep-detail" id="rep-detail"><p class="dim">Select a report.</p></article>
+    </div>
+    <footer class="source"><span id="rep-source"></span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd> reports</span></footer>
   </section>
   <section id="tab-overview" class="view empty">
     <h2>Overview</h2>
@@ -133,5 +142,6 @@
 
 <script src="/static/app.js"></script>
 <script src="/static/live.js"></script>
+<script src="/static/reports.js"></script>
 </body>
 </html>

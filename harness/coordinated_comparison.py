@@ -10,7 +10,8 @@ Every condition and seed is run with every system, interleaved: for each seed, e
 systems, the order rotating, so a slow-down during the session hits all of them. One file per finished run in
 results/coordinated_comparison_runs/ (written in full, then renamed); a run that is already there
 is skipped, so an interrupted session continues where it stopped. A run that fails is reported
-and left out; start the script again to retry it. --report only prints the table.
+and left out; start the script again to retry it. --report only prints the table. --runs-dir
+results/<name> keeps a separate set of runs (the 2026-11-23 rerun after the close-stall fix).
 
 Needs the game ($GODOT), Ollama with the model (the inspector) and Pillow.
 """
@@ -66,7 +67,12 @@ def main() -> None:
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--hidden", action="store_true", help="run the hidden bugs (harness/hidden_bugs.json) instead of the known conditions")
     ap.add_argument("--godot", default=None)
+    ap.add_argument("--runs-dir", default=None, help="folder for the run files (default results/coordinated_comparison_runs); "
+                    "a new folder starts a new set of runs, e.g. after a fix to the harness")
     args = ap.parse_args()
+    global RUNS
+    if args.runs_dir:
+        RUNS = Path(args.runs_dir) if Path(args.runs_dir).is_absolute() else HARNESS / args.runs_dir
     seeds = [int(s) for s in args.seeds.split(",")]
     if args.hidden:  # the flags only; what each bug does is not read here
         CONDITIONS[:] = [b["flag"] for b in json.loads((HARNESS / "hidden_bugs.json").read_text(encoding="utf-8"))["bugs"]]

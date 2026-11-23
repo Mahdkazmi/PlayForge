@@ -1,0 +1,67 @@
+{
+ "rule": "never_rests",
+ "level": "level_04",
+ "seed": 12345,
+ "bugs": [],
+ "evidence": "out\\evidence\\20261123_204011_never_rests_level_04_t3521_15652_34800.json",
+ "original": {
+  "shots": 0,
+  "tick": 3521,
+  "explanation": "ball has been moving for 29.3 s since its last shot (peak 406 px/s); damping should stop it within 18.2 s (limit 29.3 s); now at 17.0 px/s"
+ },
+ "confirmed": true,
+ "position": [
+  1358.885009765625,
+  222.2412872314453
+ ],
+ "known_anomaly": {
+  "id": "level04_zone_bounce_top",
+  "status": "classified 2026-11-23: same mechanism as level04_zone_bounce, at the top wall under level 4's upward push zone; see its status. Added as its own entry (match region below) before the 2026-11-23 rerun of the comparison, so a hit there is not counted as an unexplained false alarm. Earlier evaluations are unchanged (the region of level04_zone_bounce is untouched)."
+ },
+ "minimised": true,
+ "method": "placed start, no shots",
+ "start": {
+  "tick": 1,
+  "x": 1344.0,
+  "y": 845.0,
+  "vx": 0.0,
+  "vy": 0.0
+ },
+ "minimal_shots": 0,
+ "sequence": [],
+ "replays_used": 31,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 3521,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  3521,
+  3521,
+  3521
+ ],
+ "robustness": [
+  {
+   "scope": "start position",
+   "noise": "small",
+   "start_px": 5.0,
+   "fired": 4,
+   "trials": 10
+  },
+  {
+   "scope": "start position",
+   "noise": "medium",
+   "start_px": 20.0,
+   "fired": 5,
+   "trials": 10
+  },
+  {
+   "scope": "start position",
+   "noise": "large",
+   "start_px": 50.0,
+   "fired": 1,
+   "trials": 10
+  }
+ ],
+ "control": null,
+ "explanation": "ball has been moving for 29.3 s since its last shot (peak 406 px/s); damping should stop it within 18.2 s (limit 29.3 s); now at 17.0 px/s",
+ "seconds": 40.2
+}

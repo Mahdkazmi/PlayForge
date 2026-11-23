@@ -4,6 +4,8 @@
 
 Results tab: read-only, computed from the results files (below). Live Run tab: see live.py
 (runs harness/demo_mid1.py --events as a subprocess and streams its events; replays saved runs).
+Bug Reports tab: read-only, the folders harness/bug_report.py writes in harness/results/bug_reports/
+(_superseded/ left out); /#reports/<folder> opens one report.
 
 FastAPI serves one static page (dashboard/static/index.html, Chart.js bundled locally so
 it works offline) and a small JSON API. Everything shown comes from files the harness
@@ -102,6 +104,40 @@ def wall_gap_check() -> dict:
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+# --- Bug Reports tab: the folders written by harness/bug_report.py (read-only) ---
+
+REPORTS = HARNESS / "results" / "bug_reports"
+REPORT_FILES = {"evidence.png", "minimal_trace.json", "full_trace.json", "report.md", "report.json"}
+
+
+def report_dirs() -> list[Path]:
+    """Current reports, newest first; superseded iterations (_superseded/) are left out."""
+    if not REPORTS.exists():
+        return []
+    dirs = [d for d in REPORTS.iterdir() if d.is_dir() and not d.name.startswith("_") and (d / "report.json").exists()]
+    return sorted(dirs, key=lambda d: d.name, reverse=True)
+
+
+@app.get("/api/reports")
+def reports():
+    out = []
+    for d in report_dirs():
+        r = load_json(d / "report.json")
+        r["id"] = d.name
+        r["files"] = sorted(f.name for f in d.iterdir() if f.name in REPORT_FILES)
+        r["path"] = str(d.relative_to(ROOT)).replace("\\", "/")
+        out.append(r)
+    return {"reports": out, "source": str(REPORTS.relative_to(ROOT)).replace("\\", "/")}
+
+
+@app.get("/api/reports/{rid}/{name}")
+def report_file(rid: str, name: str):
+    d = next((d for d in report_dirs() if d.name == rid), None)  # only known report folders and files
+    if d is None or name not in REPORT_FILES or not (d / name).exists():
+        raise HTTPException(404, "no such report file")
+    return FileResponse(d / name)
 
 
 @app.get("/api/results")

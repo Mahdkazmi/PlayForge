@@ -13,10 +13,11 @@ const $ = (id) => document.getElementById(id);
 const TABS = [...document.querySelectorAll(".tab")].map((b) => b.dataset.tab);
 
 function showTab(name, push = true) {
+  name = (name || "").split("/")[0];  // "#reports/<id>" opens one report (reports.js)
   if (!TABS.includes(name)) name = TABS[0];
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "tab-" + name));
-  if (push && location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  if (push && location.hash.split("/")[0] !== "#" + name) history.replaceState(null, "", "#" + name);
 }
 
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));

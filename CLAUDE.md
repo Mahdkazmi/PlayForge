@@ -269,6 +269,7 @@ Written and committed before the overnight run, so the analysis cannot be fitted
 | ball_invisible | visual suspicion | ball placed at rest, no shots | 5/5 looks | 0/5 | - |
 
 Earlier iterations of these reports are kept in `results/bug_reports/_superseded/`.
+- **Dashboard Bug Reports tab (2026-11-23):** list of reports (planted rule bugs, visual suspicions, then issues found in the unmodified game) and the selected report: plain-words title, what went wrong, our classification for known anomalies (from `bugs.json`, matched by `bug_report.py` like the evaluation does), the screenshot, steps to reproduce, how reliable (exact replays, control, noise bars), the replay command and the files. Read-only; files served only from known report folders. Each report now also stores where the ball was when the rule fired (`position`) and any matching known anomaly.
 
 ## 6i. level04_zone_bounce classified: a real low-severity issue in the original game, 2026-11-23 (`harness/rest_scan.py`, `results/rest_scan_level0*.json`)
 
@@ -276,7 +277,15 @@ Earlier iterations of these reports are kept in `results/bug_reports/_superseded
 - **Result:** levels 1-2 settle everywhere within 0.75 s (median 0.5 s). Level 3: median 13 s, max 17 s (the push zones carry the ball across; level design). Level 4: inside the push zones 10-20 s; at the **outer edges of both zones** (x 564-584, downward zone; x 1344-1364, upward zone) 20-50 s: the ball is pushed into the wall and, being perfectly elastic (bounce 1.0), bounces like a superball until damping stops it (bottom wall: bounces up to 220 px high, top wall: up to about 600 px for 10 s). **No spot traps the ball forever.** The monitor flags both spots (never_rests after about 29 s); reports reproduce 3/3 on the unmodified game; moving the start by +-50 px mostly removes it (narrow strips, about 1.6% of the course).
 - **Severity: low.** The player can shoot while the ball moves (`Game.can_shoot_while_moving = true`), so there is no lock-out; the cost is a ball visibly bouncing for up to 50 s. Level 4 and the ball scene are identical to the original download, and our changes do not touch the ball's physics, so this is the original game. **Whether it is a bug or intended is the designer's call; we report it as a real, reproducible low-severity physics issue that nobody planted.**
 - **The top-wall spot was already seen once (2026-10-14, `observed_cases`) but left outside the anomaly's match region.** Added as its own entry `level04_zone_bounce_top` in `bugs.json` **before the rerun** of the comparison, so a hit there on the clean game is labelled as a known anomaly instead of an unexplained false alarm; the region of the first entry is unchanged, so earlier results keep their labels.
-- Reports: `results/bug_reports/20261123_204055_never_rests_level_04` (bottom), `20261123_204137_never_rests_level_04` (top). `bug_report.py` now also handles evidence that starts from a placed ball with no shot (robustness: the start moved by +-5/20/50 px).
+- Reports: `results/bug_reports/*_never_rests_level_04` (rebuilt 20:54 with the classification attached); traces `harness/traces/anomaly_level04_zone_bounce.json` (bottom) and `anomaly_level04_zone_bounce_top.json` (top). `bug_report.py` now also handles evidence that starts from a placed ball with no shot (robustness: the start moved by +-5/20/50 px).
+
+## 6j. Rerun of the Final-1 comparison after the close-stall fix: plan written BEFORE the run (2026-11-23)
+
+Written and committed before the run, like §6f, so the analysis cannot be fitted to the results.
+- **Why:** the 90 runs of §6g lost about 10 s of budget per level visit to the close stall (§6h). They stay as the record "before the fix"; the rerun measures the system as it now is. Decided with Mahd 2026-11-23.
+- **Only change:** the harness fix (hook stops reading after "close"), evidence capture (writes files only) and the `level04_zone_bounce_top` label in `bugs.json` (classification only). Agent code identical to tag `final1-agents-frozen` (checked: `git diff final1-agents-frozen` on `harness/agents`, `team.py`, `coordinator.py`, `shot_planner.py` is empty). Same systems (ucb1, equal, random), seeds 12346-12350, 6 conditions, 180 s budget, all systems rendering, same rotating order. Runs in `results/coordinated_comparison_runs_rerun/` (`--runs-dir`).
+- **Analysis:** exactly §6f (catches out of 5, seconds to first catch for every seed, paired wins/losses/ties within 1 s, two-sided exact sign test, "faster" only if p < 0.05, rule bugs reported separately from visual bugs as in §6g; false alarms, inspector looks and seconds). Also reported: the same numbers before vs after the fix, per system.
+- **Expectations stated in advance:** H1-H4 as in §6f. (H5) catches come earlier than in §6g for the rule bugs, because each second of budget buys more play. (H6) UCB1 still does not differ from equal turns (the fix gives more shots per round, not more rounds to learn from). (H7) wall_gap is caught in at least as many seeds as in §6g (1/5). Reported whether or not they hold.
 
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
 
@@ -288,7 +297,8 @@ Every script that starts the game needs the `GODOT` environment variable (or `--
 python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2,3, --godot PATH, --events FILE
 
 # Dashboard (from the repo root; needs: pip install fastapi uvicorn)
-python dashboard/app.py                  # http://127.0.0.1:8000 · Results / Live Run tabs · /#replay plays the last run
+python dashboard/app.py                  # http://127.0.0.1:8000 · Results / Live Run / Bug Reports tabs · /#replay plays the last run
+#   Bug Reports: every folder in harness/results/bug_reports/ (not _superseded/); /#reports/<folder> opens one report.
 #   Live Run needs Ollama (ollama serve) and Godot ($GODOT, or the default path in dashboard/live.py).
 #   Keys: 1-4 tabs, P present mode. Only one live run at a time; Stop closes the game.
 #   Live Run starts demo_mid1.py with --clean-shots 2 (CLEAN_SHOTS in dashboard/live.py), ~3 min in all.

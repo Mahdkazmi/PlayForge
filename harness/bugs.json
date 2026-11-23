@@ -94,7 +94,7 @@
     {
       "id": "level04_zone_bounce",
       "category": "pre-existing anomaly",
-      "status": "classified 2026-11-23: original-game behaviour, low severity. The ball is perfectly elastic (bounce 1.0); under a constant push zone it bounces against the wall like a superball until damping stops it. A rest scan of level 4 (ball placed at rest on a 20 px grid, 2390 points, 120 s cap) found no spot where it bounces forever; inside the push zones the ball settles in 10-20 s (travel plus bouncing), at the zones' outer edges (x 564-584 and x 1344-1364) in 20-50 s (bounces up to 220 px high at the bottom wall, up to about 600 px at the top wall). Levels 1-2 settle in under 0.75 s everywhere. The player is never locked out (Game.can_shoot_while_moving is true). Level and ball scenes are identical to the original download. Whether it is a bug or intended is the designer's call; reported as a low-severity physics issue. Reports: harness/results/bug_reports/20261123_204055_never_rests_level_04 (bottom) and 20261123_204137_never_rests_level_04 (top).",
+      "status": "classified 2026-11-23: original-game behaviour, low severity. The ball is perfectly elastic (bounce 1.0); under a constant push zone it bounces against the wall like a superball until damping stops it. A rest scan of level 4 (ball placed at rest on a 20 px grid, 2390 points, 120 s cap) found no spot where it bounces forever; inside the push zones the ball settles in 10-20 s (travel plus bouncing), at the zones' outer edges (x 564-584 and x 1344-1364) in 20-50 s (bounces up to 220 px high at the bottom wall, up to about 600 px at the top wall). Levels 1-2 settle in under 0.75 s everywhere. The player is never locked out (Game.can_shoot_while_moving is true). Level and ball scenes are identical to the original download. Whether it is a bug or intended is the designer's call; reported as a low-severity physics issue. Bug reports: harness/results/bug_reports/*_never_rests_level_04 (bug_report.py). Traces: harness/traces/anomaly_level04_zone_bounce.json (bottom, from a real shot) and anomaly_level04_zone_bounce_top.json (top, placed ball).",
       "rule": "never_rests",
       "level": "level_04",
       "where": "Level 4, bottom border wall under the downward push zone (zone covers x 565-960, the whole height). A ball that stops at or inside the zone's left edge is pushed into the bottom wall.",
@@ -135,7 +135,7 @@
     {
       "id": "level04_zone_bounce_top",
       "category": "pre-existing anomaly",
-      "status": "classified 2026-11-23: same mechanism as level04_zone_bounce, at the top wall under level 4's upward push zone; see its status. Added as its own entry (match region below) before the 2026-11-23 rerun of the comparison, so a hit there is not counted as an unexplained false alarm. Earlier evaluations are unchanged (the region of level04_zone_bounce is untouched).",
+      "status": "classified 2026-11-23: original-game behaviour, low severity. Same mechanism as level04_zone_bounce, at the top wall under level 4's upward push zone: the perfectly elastic ball (bounce 1.0) is pushed into the wall and bounces for up to about 45 s, up to about 600 px high for the first 10 s. Never forever; the player can shoot while the ball moves, so there is no lock-out. Whether it is a bug or intended is the designer's call.",
       "rule": "never_rests",
       "level": "level_04",
       "where": "Level 4, top border wall under the upward push zone (x 960-1355), worst at its right edge (x 1344-1364).",
@@ -153,10 +153,11 @@
         ]
       },
       "reproduce": {
-        "trace": "harness/results/bug_reports/20261123_204137_never_rests_level_04/minimal_trace.json",
-        "how": "python harness/monitor_trace.py harness/results/bug_reports/20261123_204137_never_rests_level_04/minimal_trace.json",
-        "verified": "never_rests on tick 3521 in 3 of 3 fresh games"
-      }
+        "trace": "harness/traces/anomaly_level04_zone_bounce_top.json",
+        "how": "python harness/monitor_trace.py harness/traces/anomaly_level04_zone_bounce_top.json",
+        "verified": "never_rests on tick 3521 in 3 of 3 fresh games (ball placed at rest at (1344, 845), no shot)"
+      },
+      "note": "Added as its own entry (match region below) before the 2026-11-23 rerun of the comparison, so a hit there is not counted as an unexplained false alarm. Earlier evaluations are unchanged (the region of level04_zone_bounce is untouched)."
     }
   ],
   "visual_bugs": [

@@ -199,6 +199,14 @@ def build(evidence_path: Path, trials: int, screenshot: bool, godot=None, log=pr
         report["verdict"] = "not reproduced: the recorded shots no longer trigger the rule in a fresh game"
         return save(report, None, None, rule, stem, log)
     log(f"  confirmed by exact replay (tick {hit['tick']})")
+    report["position"] = hit["snapshot"]["ball_position"]
+    # a known pre-existing anomaly of the game (bugs.json), matched like the evaluation does
+    from bug_baseline import matches
+    known = next((a for a in json.loads((HARNESS / "bugs.json").read_text(encoding="utf-8")).get("known_anomalies", [])
+                  if matches(hit, a)), None)
+    if known:
+        report["known_anomaly"] = {"id": known["id"], "status": known["status"]}
+        log(f"  matches known anomaly {known['id']}")
 
     # 2. minimise
     seq = to_sequence(trace["shots"], info["labels"])
@@ -429,7 +437,10 @@ def save(report: dict, folder: Path | None, png: bytes | None, rule: str, stem: 
     if not report["confirmed"]:
         md += [report["verdict"]]
     else:
-        md += [f"**What goes wrong:** {report['explanation']}", "",
+        md += [f"**What goes wrong:** {report['explanation']}", ""]
+        if report.get("known_anomaly"):
+            md += [f"**Known anomaly {report['known_anomaly']['id']}:** {report['known_anomaly']['status']}", ""]
+        md += [
                f"**Game:** seed {report['seed']}, build flags {', '.join(report['bugs']) or 'none'}", "",
                f"## Steps to reproduce ({report['minimal_shots']} shot{'s' if report['minimal_shots'] != 1 else ''}, "
                f"cut down from {report['original']['shots']})", ""]
