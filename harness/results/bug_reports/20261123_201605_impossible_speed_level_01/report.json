@@ -1,0 +1,72 @@
+{
+ "rule": "impossible_speed",
+ "level": "level_01",
+ "seed": 12348,
+ "bugs": [
+  "fast_wall_shot"
+ ],
+ "evidence": "out\\evidence\\20261123_195022_impossible_speed_level_01_t1828_13768_36272.json",
+ "original": {
+  "shots": 3,
+  "tick": 1828,
+  "explanation": "speed reached 2667.7 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1564.4 px/s"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "method": "placed start + last 1 shot(s)",
+ "start": {
+  "x": 832.2904052734375,
+  "y": 850.9815673828125,
+  "vx": 1324.4229736328125,
+  "vy": -840.5703735351562
+ },
+ "minimal_shots": 1,
+ "sequence": [
+  {
+   "angle": 89.9996502943144,
+   "power": 1.0,
+   "when": "now",
+   "gap": null
+  }
+ ],
+ "replays_used": 32,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 3,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  3,
+  3,
+  3
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 10,
+   "trials": 10
+  }
+ ],
+ "control": {
+  "fired_without_flags": false
+ },
+ "explanation": "speed reached 2667.7 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1564.4 px/s",
+ "seconds": 27.1
+}

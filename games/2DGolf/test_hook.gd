@@ -44,6 +44,7 @@ var checkpoints: Dictionary = {} # tick -> state hash, while recording or replay
 var _peer: StreamPeerTCP = null # live control connection
 var _inbox: PackedByteArray = []
 var _pending: Dictionary = {} # command waiting for ticks to pass
+var _closing: bool = false # "close" received: stop reading the socket so the game can quit at once
 var _wait_start_tick: int = 0
 var _last_shot_tick: int = -100 # tick on which the last controller shot was fired
 var _shot_meta: Dictionary = {} # extra fields from the controller to store with the next recorded shot
@@ -199,7 +200,7 @@ func _control() -> void:
 		if cmd.cmd == "reset": reply["level_info"] = _level_info(int(cmd.get("coverage_cell", 40)))
 		if cmd.has("fired"): reply["fired"] = cmd.fired
 		_reply_state(reply)
-	while _pending.is_empty():
+	while _pending.is_empty() && !_closing:
 		var line: String = _read_line()
 		if line == "":
 			get_tree().quit()
@@ -248,6 +249,25 @@ func _handle(cmd: Dictionary) -> void:
 			cmd["until"] = tick + int(cmd.get("max_ticks", 36000))
 			if _at_rest(): _reply_state({"ok": true, "ticks": 0})
 			else: _pending = cmd
+		"place":
+			# Test only (like setting a variable in a debugger): put the ball at a position with a velocity,
+			# so a bug report can start from the state just before the shots that trigger the bug. Recorded
+			# in the trace as "start", so a replay starts from the same state.
+			if !is_instance_valid(_ball):
+				_send({"ok": false, "error": "no ball: call reset first"})
+				return
+			var rid: RID = _ball.get_rid()
+			var p := Vector2(float(cmd.x), float(cmd.y))
+			var v := Vector2(float(cmd.get("vx", 0.0)), float(cmd.get("vy", 0.0)))
+			PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, p))
+			PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, v)
+			PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_ANGULAR_VELOCITY, 0.0)
+			PhysicsServer2D.body_set_state(rid, PhysicsServer2D.BODY_STATE_SLEEPING, false)
+			if recording && !trace.is_empty():
+				trace["start"] = {"tick": tick, "x": p.x, "y": p.y, "vx": v.x, "vy": v.y}
+				_save_trace()
+			cmd["until"] = tick + 1
+			_pending = cmd
 		"state":
 			_reply_state({"ok": true})
 		"clear_paths":
@@ -267,6 +287,7 @@ func _handle(cmd: Dictionary) -> void:
 			_send({"ok": true, "png_base64": Marshalls.raw_to_base64(png)})
 		"close":
 			_send({"ok": true})
+			_closing = true
 			get_tree().quit()
 		var other:
 			_send({"ok": false, "error": "unknown command: " + str(other)})

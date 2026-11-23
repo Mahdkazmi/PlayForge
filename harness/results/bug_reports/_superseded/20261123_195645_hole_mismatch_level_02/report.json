@@ -1,0 +1,122 @@
+{
+ "rule": "hole_mismatch",
+ "level": "level_02",
+ "seed": 12349,
+ "bugs": [
+  "hole_offset"
+ ],
+ "evidence": "out\\evidence\\20261123_195125_hole_mismatch_level_02_t7806_13768_75120.json",
+ "original": {
+  "shots": 7,
+  "tick": 7806,
+  "explanation": "ball is marked in the hole but is 13.0 px from it (the game only scores within 6 px)"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "minimal_shots": 7,
+ "sequence": [
+  {
+   "angle": 20.245720073215768,
+   "power": 0.08912753412966135,
+   "when": "rest",
+   "gap": null
+  },
+  {
+   "angle": 5.708129651043085,
+   "power": 0.1089725546242044,
+   "when": "rest",
+   "gap": 1100
+  },
+  {
+   "angle": -164.73348494408054,
+   "power": 0.2407659677870639,
+   "when": "rest",
+   "gap": 1161
+  },
+  {
+   "angle": -16.05492347627957,
+   "power": 0.07986446240561618,
+   "when": "rest",
+   "gap": 1394
+  },
+  {
+   "angle": 42.39295509527602,
+   "power": 0.1737170725406627,
+   "when": "rest",
+   "gap": 1065
+  },
+  {
+   "angle": -45.22834905381122,
+   "power": 0.1359464240502377,
+   "when": "rest",
+   "gap": 1298
+  },
+  {
+   "angle": 22.912043819129003,
+   "power": 0.05621233028361017,
+   "when": "rest",
+   "gap": 1225
+  }
+ ],
+ "replays_used": 84,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 7866,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  7866,
+  7866,
+  7866
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 9,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 2,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 2,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 9,
+   "trials": 10
+  }
+ ],
+ "explanation": "ball is marked in the hole but is 13.0 px from it (the game only scores within 6 px)",
+ "seconds": 146.9
+}

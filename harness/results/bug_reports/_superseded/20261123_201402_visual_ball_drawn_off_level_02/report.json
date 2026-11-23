@@ -1,0 +1,18 @@
+{
+ "kind": "visual (suspected by the vision model, not rule-confirmed)",
+ "suspicion": "ball_drawn_off",
+ "level": "level_02",
+ "seed": 12346,
+ "bugs": [
+  "ball_invisible"
+ ],
+ "evidence": "out\\evidence\\20261123_200734_visual_ball_drawn_off_level_02_t7576_47424.json",
+ "original_detail": "ball seen at [1519.3, 540.8], 188 px from its physics position [1346.7, 465.5]",
+ "looks": 5,
+ "flagged_on_replayed_frame": 1,
+ "flagged_with_placed_ball": 1,
+ "minimal": "6 shots from the level start",
+ "start": null,
+ "control_flagged_without_flags": 0,
+ "seconds": 181.4
+}

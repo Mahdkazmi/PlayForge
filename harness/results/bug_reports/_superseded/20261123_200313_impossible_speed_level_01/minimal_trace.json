@@ -1,0 +1,23 @@
+{
+  "seed": 12348,
+  "level": "res://scenes/level_01.tscn",
+  "shots": [
+    {
+      "tick": 3,
+      "angle_degrees": 89.9996502943144,
+      "power": 1.0,
+      "phase": "idle"
+    }
+  ],
+  "bugs": [
+    "fast_wall_shot"
+  ],
+  "start": {
+    "tick": 1,
+    "x": 832.2904052734375,
+    "y": 850.9815673828125,
+    "vx": 1324.4229736328125,
+    "vy": -840.5703735351563
+  },
+  "checkpoints": {}
+}

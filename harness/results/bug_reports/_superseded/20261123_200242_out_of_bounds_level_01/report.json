@@ -1,0 +1,72 @@
+{
+ "rule": "out_of_bounds",
+ "level": "level_01",
+ "seed": 12350,
+ "bugs": [
+  "wall_gap"
+ ],
+ "evidence": "out\\evidence\\20261123_194939_out_of_bounds_level_01_t3616_13768_42544.json",
+ "original": {
+  "shots": 6,
+  "tick": 3616,
+  "explanation": "ball centre (1639.9, 877.0) is outside the course (x 204-1718, y 205-877): it has passed through a wall"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "method": "placed start + last 1 shot(s)",
+ "start": {
+  "x": 951.612060546875,
+  "y": 752.9773559570312,
+  "vx": 1265.64306640625,
+  "vy": 293.72344970703125
+ },
+ "minimal_shots": 1,
+ "sequence": [
+  {
+   "angle": -65.04265176908197,
+   "power": 1.0,
+   "when": "now",
+   "gap": null
+  }
+ ],
+ "replays_used": 32,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 381,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  381,
+  381,
+  381
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 6,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 1,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 3,
+   "trials": 10
+  }
+ ],
+ "control": {
+  "fired_without_flags": false
+ },
+ "explanation": "ball centre (1639.9, 877.0) is outside the course (x 204-1718, y 205-877): it has passed through a wall",
+ "seconds": 31.0
+}

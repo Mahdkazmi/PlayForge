@@ -15,10 +15,12 @@ ball more than OFF_PX from where the physics puts it). OFF_PX = 40 px, the middl
 thresholds tested (30, 40 and 50 px gave the same result on 80 frames).
 """
 
+import json
 import math
 import time
 
 from inspector_check import CROP_FRAME, PROMPT, SCHEMA, crop_around, parse
+from golf_env import OUT, frame_context
 from llm import DEFAULT_LLM, ShotError, make_shooter
 
 OFF_PX = 40.0
@@ -59,4 +61,18 @@ class Inspector:
         self.looks.append(record)
         if record["suspicion"]:
             self.suspicions.append(record)
+            self._keep_evidence(record, frame, png)
         return record
+
+    @staticmethod
+    def _keep_evidence(record: dict, frame: dict, crop: bytes) -> None:
+        """Save the frame, the zoomed window the model saw and where the frame came from (for a bug
+        report with bug_report.py, and to study false alarms). Does not change what the inspector does."""
+        folder = OUT / "evidence"
+        folder.mkdir(parents=True, exist_ok=True)
+        name = (f"{time.strftime('%Y%m%d_%H%M%S')}_visual_{record['suspicion']['type']}_"
+                f"{str(record['level']).replace('.tscn', '')}_t{record['tick']}_{id(record) % 100000}")
+        (folder / f"{name}.png").write_bytes(frame["png"])
+        (folder / f"{name}_crop.png").write_bytes(crop)
+        (folder / f"{name}.json").write_text(json.dumps(
+            {"visual": {k: v for k, v in record.items()}, "context": frame_context(frame["png"])}, indent=1), encoding="utf-8")

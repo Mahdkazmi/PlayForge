@@ -1,0 +1,69 @@
+{
+ "rule": "hole_mismatch",
+ "level": "level_02",
+ "seed": 12349,
+ "bugs": [
+  "hole_offset"
+ ],
+ "evidence": "out\\evidence\\20261123_195125_hole_mismatch_level_02_t7806_13768_75120.json",
+ "original": {
+  "shots": 7,
+  "tick": 7806,
+  "explanation": "ball is marked in the hole but is 13.0 px from it (the game only scores within 6 px)"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "method": "placed start + last 1 shot(s)",
+ "start": {
+  "x": 1346.3365478515625,
+  "y": 466.5986633300781,
+  "vx": 0.0,
+  "vy": 0.0
+ },
+ "minimal_shots": 1,
+ "sequence": [
+  {
+   "angle": 22.912043819129003,
+   "power": 0.05621233028361017,
+   "when": "rest",
+   "gap": null
+  }
+ ],
+ "replays_used": 32,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 629,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  629,
+  629,
+  629
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 10,
+   "trials": 10
+  }
+ ],
+ "explanation": "ball is marked in the hole but is 13.0 px from it (the game only scores within 6 px)",
+ "seconds": 30.1
+}

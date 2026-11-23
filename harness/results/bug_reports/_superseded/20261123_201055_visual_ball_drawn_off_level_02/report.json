@@ -1,0 +1,23 @@
+{
+ "kind": "visual (suspected by the vision model, not rule-confirmed)",
+ "suspicion": "ball_drawn_off",
+ "level": "level_02",
+ "seed": 12346,
+ "bugs": [
+  "sprite_offset"
+ ],
+ "evidence": "out\\evidence\\20261123_200640_visual_ball_drawn_off_level_02_t7576_85408.json",
+ "original_detail": "ball seen at [1405.1, 462.7], 58 px from its physics position [1346.7, 465.5]",
+ "looks": 5,
+ "flagged_on_replayed_frame": 4,
+ "flagged_with_placed_ball": 3,
+ "minimal": "ball placed at rest, no shots",
+ "start": {
+  "x": 1346.7,
+  "y": 465.5,
+  "vx": 0.0,
+  "vy": 0.0
+ },
+ "control_flagged_without_flags": 0,
+ "seconds": 176.7
+}

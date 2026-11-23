@@ -19,6 +19,9 @@ def monitor_trace(trace: dict, bugs=(), godot: str | None = None) -> InvariantMo
     monitor = InvariantMonitor()
     with GolfEnv(godot=godot, bugs=list(bugs), monitor=monitor) as env:
         obs = env.reset(seed=trace["seed"], level=trace["level"], trace_path=OUT / "env_traces" / "monitor_trace.json")
+        if trace.get("start"):  # a bug report's trace may start from a placed ball (GolfEnv.place)
+            st = trace["start"]
+            obs, _ = env.place(st["x"], st["y"], st["vx"], st["vy"])
         for s in sorted(trace["shots"], key=lambda s: s["tick"]):
             if s.get("phase", "idle") != "idle":
                 raise SystemExit("monitor_trace only supports idle-phase shots")

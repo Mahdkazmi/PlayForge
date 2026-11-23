@@ -1,0 +1,98 @@
+{
+ "rule": "impossible_speed",
+ "level": "level_01",
+ "seed": 12348,
+ "bugs": [
+  "fast_wall_shot"
+ ],
+ "evidence": "out\\evidence\\20261123_195022_impossible_speed_level_01_t1828_13768_36272.json",
+ "original": {
+  "shots": 3,
+  "tick": 1828,
+  "explanation": "speed reached 2667.7 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1564.4 px/s"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "minimal_shots": 3,
+ "sequence": [
+  {
+   "angle": 21.083636862461653,
+   "power": 1.0,
+   "when": "rest",
+   "gap": null
+  },
+  {
+   "angle": -32.41061932317822,
+   "power": 1.0,
+   "when": "rest",
+   "gap": 1823
+  },
+  {
+   "angle": 89.9996502943144,
+   "power": 1.0,
+   "when": "gap",
+   "gap": 3
+  }
+ ],
+ "replays_used": 68,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 1889,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  1889,
+  1889,
+  1889
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 2,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 1,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 4,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 10,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 10,
+   "trials": 10
+  }
+ ],
+ "explanation": "speed reached 2667.7 px/s after a shot of 1578 px/s at 90 deg on a ball moving at 1563.4 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1564.4 px/s",
+ "seconds": 70.2
+}

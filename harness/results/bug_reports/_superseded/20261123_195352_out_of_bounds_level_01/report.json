@@ -1,0 +1,116 @@
+{
+ "rule": "out_of_bounds",
+ "level": "level_01",
+ "seed": 12350,
+ "bugs": [
+  "wall_gap"
+ ],
+ "evidence": "out\\evidence\\20261123_194939_out_of_bounds_level_01_t3616_13768_42544.json",
+ "original": {
+  "shots": 6,
+  "tick": 3616,
+  "explanation": "ball centre (1639.9, 877.0) is outside the course (x 204-1718, y 205-877): it has passed through a wall"
+ },
+ "confirmed": true,
+ "minimised": true,
+ "minimal_shots": 6,
+ "sequence": [
+  {
+   "angle": 21.351659438665667,
+   "power": 1.0,
+   "when": "rest",
+   "gap": null
+  },
+  {
+   "angle": -45.0,
+   "power": 1.0,
+   "when": "gap",
+   "gap": 34
+  },
+  {
+   "angle": -17.685179902771864,
+   "power": 1.0,
+   "when": "rest",
+   "gap": 1317
+  },
+  {
+   "angle": 45.0,
+   "power": 1.0,
+   "when": "gap",
+   "gap": 15
+  },
+  {
+   "angle": 13.045889370631988,
+   "power": 1.0,
+   "when": "rest",
+   "gap": 1415
+  },
+  {
+   "angle": -65.04265176908197,
+   "power": 1.0,
+   "when": "gap",
+   "gap": 59
+  }
+ ],
+ "replays_used": 80,
+ "minimal_trace": "minimal_trace.json",
+ "violation_tick": 3677,
+ "deterministic": true,
+ "exact_replay_ticks": [
+  3677,
+  3677,
+  3677
+ ],
+ "robustness": [
+  {
+   "scope": "all shots",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 0,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 0,
+   "trials": 10
+  },
+  {
+   "scope": "all shots",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 1,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "small",
+   "angle_deg": 0.5,
+   "power_pct": 1.0,
+   "fired": 1,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "medium",
+   "angle_deg": 2.0,
+   "power_pct": 4.0,
+   "fired": 3,
+   "trials": 10
+  },
+  {
+   "scope": "last shot only",
+   "noise": "large",
+   "angle_deg": 5.0,
+   "power_pct": 10.0,
+   "fired": 1,
+   "trials": 10
+  }
+ ],
+ "explanation": "ball centre (1639.9, 877.0) is outside the course (x 204-1718, y 205-877): it has passed through a wall",
+ "seconds": 92.3
+}

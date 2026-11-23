@@ -21,6 +21,11 @@ episodes are guaranteed to match a replay of their trace. fresh_process=False
 reuses the process (faster); reloading the same level that way has matched so far,
 switching levels does not.
 
+Evidence: when the monitor reports a new violation, the trace up to that moment is saved with
+it in harness/out/evidence/ (one file per violation, never overwritten), so a catch can be
+turned into a bug report (bug_report.py) even after the run's own traces are overwritten.
+Saving it does not change the game or the agent's play.
+
 Per-tick data: every reply carries one row per physics tick that passed, as dicts in
 env.last_ticks (tick, x, y, vx, vy, sleeping, in_hole, shot_count, shots_fired,
 shot_power). Pass monitor= (e.g. invariant_monitor.InvariantMonitor) to have them
@@ -58,6 +63,17 @@ def godot_version(godot: str | None = None) -> str | None:
 
 START_ATTEMPTS = 3
 
+# Where recent screenshots came from, so evidence for a visual finding can be replayed: frame_context(png).
+_FRAMES: list[tuple[bytes, dict]] = []
+_FRAMES_LOCK = __import__("threading").Lock()
+MAX_FRAME_CONTEXTS = 200
+
+
+def frame_context(png: bytes) -> dict | None:
+    """Seed, level, build flags, tick and the trace so far for a PNG returned by GolfEnv.screenshot()."""
+    with _FRAMES_LOCK:
+        return next((c for p, c in reversed(_FRAMES) if p is png), None)
+
 
 class GolfEnvError(RuntimeError):
     pass
@@ -92,6 +108,7 @@ class GolfEnv:
         self._hole_settled = False
         self._timeout = timeout
         self._bugs = list(bugs)
+        self._evidence_seen = 0
         self._sock = None
         self._log = None
         self._start()
@@ -180,6 +197,7 @@ class GolfEnv:
             reply = self._call({"cmd": "wait", "ticks": int(action.get("ticks", 1))})
         else:
             raise ValueError(f"unknown action type: {kind!r}")
+        self._keep_evidence()
         return reply["snapshot"], reply["hash"]
 
     def wait_until_rest(self, max_ticks: int = 36000, after_hole_s: float = 1.0) -> tuple[dict, str]:
@@ -197,6 +215,18 @@ class GolfEnv:
             reply = self._call({"cmd": "wait", "ticks": n})
             self.last_ticks = ticks + self.last_ticks
             self.last_info["ticks"] = waited + n
+        self._keep_evidence()
+        return reply["snapshot"], reply["hash"]
+
+    def place(self, x: float, y: float, vx: float = 0.0, vy: float = 0.0) -> tuple[dict, str]:
+        """Test only, for bug reports: put the ball at (x, y) with velocity (vx, vy), right after
+        reset and before any shot, then advance 1 tick. Observers start a new episode from here,
+        so the jump is not checked as motion. Recorded in the trace as "start"."""
+        reply = self._call({"cmd": "place", "x": float(x), "y": float(y), "vx": float(vx), "vy": float(vy)},
+                           feed=False)
+        for o in self._observers():
+            o.start_episode(self.level_info)
+            o.feed(self.last_ticks)
         return reply["snapshot"], reply["hash"]
 
     def clear_paths(self, points: list, zones: bool = True) -> list[float]:
@@ -212,8 +242,20 @@ class GolfEnv:
         return reply["snapshot"], reply["hash"]
 
     def screenshot(self) -> bytes:
-        """The current frame as PNG bytes. Needs GolfEnv(render=True)."""
-        return base64.b64decode(self._call({"cmd": "screenshot"})["png_base64"])
+        """The current frame as PNG bytes. Needs GolfEnv(render=True). Its context (trace so far,
+        tick) is kept for frame_context(); this does not change the game."""
+        png = base64.b64decode(self._call({"cmd": "screenshot"})["png_base64"])
+        try:
+            trace = json.loads(self.trace_path.read_text(encoding="utf-8")) if self.trace_path else None
+        except (OSError, ValueError):
+            trace = None
+        snap, _ = self.state()
+        ctx = {"tick": snap["tick"], "level": self.level_info.get("level"), "bugs": self._bugs,
+               "ball_position": snap["ball_position"], "trace": trace}
+        with _FRAMES_LOCK:
+            _FRAMES.append((png, ctx))
+            del _FRAMES[:-MAX_FRAME_CONTEXTS]
+        return png
 
     def close(self) -> None:
         self._stop()
@@ -242,6 +284,27 @@ class GolfEnv:
 
     def __exit__(self, *exc):
         self.close()
+
+    def _keep_evidence(self) -> None:
+        """Save each new monitor violation with the episode's trace so far (see module docstring)."""
+        found = getattr(self.monitor, "violations", None)
+        if not found or len(found) <= self._evidence_seen or self.trace_path is None:
+            return
+        try:
+            trace = json.loads(self.trace_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return  # no trace on disk yet: nothing to keep
+        folder = OUT / "evidence"
+        folder.mkdir(parents=True, exist_ok=True)
+        for v in found[self._evidence_seen:]:
+            shots = [s for s in trace.get("shots", []) if s["tick"] <= v["tick"]]
+            name = (f"{time.strftime('%Y%m%d_%H%M%S')}_{v['rule']}_{Path(str(v.get('level'))).stem}"
+                    f"_t{v['tick']}_{os.getpid()}_{id(self) % 100000}.json")
+            path = folder / name
+            if not path.exists():
+                path.write_text(json.dumps({"violation": v, "bugs": self._bugs, "source_trace": str(self.trace_path),
+                                            "trace": {**trace, "shots": shots}}, indent=1), encoding="utf-8")
+        self._evidence_seen = len(found)
 
     # --- Wire protocol: one JSON object per line ---
 

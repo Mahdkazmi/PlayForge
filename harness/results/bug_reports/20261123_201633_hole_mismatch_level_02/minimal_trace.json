@@ -1,0 +1,36 @@
+{
+  "seed": 12349,
+  "level": "res://scenes/level_02.tscn",
+  "shots": [
+    {
+      "tick": 63,
+      "angle_degrees": 22.912043819129003,
+      "power": 0.05621233028361017,
+      "phase": "idle"
+    }
+  ],
+  "bugs": [
+    "hole_offset"
+  ],
+  "start": {
+    "tick": 1,
+    "x": 1346.3365478515625,
+    "y": 466.5986633300781,
+    "vx": 0.0,
+    "vy": 0.0
+  },
+  "checkpoints": {
+    "60": "03a0b111c3f776caf08ed38b774a1a174bce8ec129580608b7c2f51283ace968",
+    "120": "64facfa53872981286706d18f0501919eb6c2b89fe24614d84e6f9ab775b5282",
+    "180": "5d814f0a6c22032297658c89a658eb6fbda1237d196be86bd89662c867280705",
+    "240": "da62e16fe08c74e45461219d165a01769428d2b596a35087c8bce191a0d4b980",
+    "300": "0e6d94924f62f25d308e408e2e6b5328eb1cccd6704ef35682aca759e934ee99",
+    "360": "a1abc18b027aa2d647adf598952ee27fb5b0689e1ac60aa8da78f2c525292051",
+    "420": "dd171755a6190758a61a600a98c130d737729b1db5aebd7c642c45621e963995",
+    "480": "3ca316c0cfe319c279fcc8e2cdf407ed6881c392e03c5baa7b697abbf9c76df4",
+    "540": "20085a9239ffa3706788fc148a7cd5a5398e8d5c80e3af3eeb9146bdb84e7238",
+    "600": "58c175ebc12a9a7f3290d56853b7523ed2c4bc8f37a8daec5a9e194fdfde7e44",
+    "660": "21eb04714a0ffe10514562e4e31f08d4eb8b0bfdb6738a88232bf0672b48f590",
+    "720": "49553bf934406a3b3360e3875020616799ac0faf5a06b1ae3ea690d29a01bad6"
+  }
+}
