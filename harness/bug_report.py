@@ -193,7 +193,8 @@ def build(evidence_path: Path, trials: int, screenshot: bool, godot=None, log=pr
     # 1. confirm
     hit, info = rp.exact(trace["shots"], start=trace.get("start"))
     report = {"rule": rule, "level": stem, "seed": seed, "bugs": bugs, "evidence": str(evidence_path),
-              "original": {"shots": len(trace["shots"]), "tick": v["tick"], "explanation": v["explanation"]},
+              "original": {"shots": len(trace["shots"]), "tick": v["tick"], "explanation": v["explanation"],
+                           "placed_start": trace.get("start")},  # set: the evidence began from a placed ball, not agent play
               "confirmed": hit is not None}
     if not hit:
         report["verdict"] = "not reproduced: the recorded shots no longer trigger the rule in a fresh game"
@@ -247,7 +248,8 @@ def build(evidence_path: Path, trials: int, screenshot: bool, godot=None, log=pr
 
     # 3. record the minimal trace and check it replays exactly
     folder = new_folder(rule, stem)
-    # the agent's own play up to the bug, from the level start (no placing): replayed exactly in step 1
+    # the recorded play up to the bug (the agent's from the level start, or from a placed ball if the evidence has
+    # a start): replayed exactly in step 1
     (folder / "full_trace.json").write_text(json.dumps(trace, indent=1), encoding="utf-8")
     trace_file = folder / "minimal_trace.json"
     if exact_shots is None:
@@ -442,8 +444,8 @@ def save(report: dict, folder: Path | None, png: bytes | None, rule: str, stem: 
             md += [f"**Known anomaly {report['known_anomaly']['id']}:** {report['known_anomaly']['status']}", ""]
         md += [
                f"**Game:** seed {report['seed']}, build flags {', '.join(report['bugs']) or 'none'}", "",
-               f"## Steps to reproduce ({report['minimal_shots']} shot{'s' if report['minimal_shots'] != 1 else ''}, "
-               f"cut down from {report['original']['shots']})", ""]
+               f"## Steps to reproduce ({report['minimal_shots']} shot{'s' if report['minimal_shots'] != 1 else ''}"
+               + (f", cut down from {report['original']['shots']})" if report['original']['shots'] else ")"), ""]
         md += describe(report["sequence"], report.get("start")) or ["(no shots: the rule fires on its own)"]
         md += ["", f"The rule fires on tick {report['violation_tick']} ({report['violation_tick'] / 120:.2f} s into the level).", "",
                "## How reliable", "",
@@ -458,8 +460,12 @@ def save(report: dict, folder: Path | None, png: bytes | None, rule: str, stem: 
                "Shortest (from the placed state, if any):", "",
                f"    python harness/monitor_trace.py {(folder / report['minimal_trace']).relative_to(HARNESS.parent).as_posix()}"
                + "".join(f" --bug {b}" for b in report["bugs"]), "",
-               f"In normal play from the level start ({report['original']['shots']} shots, as the agent played them; "
-               f"confirmed by exact replay):", "",
+               (f"The recorded evidence ({report['original']['shots']} shots from a ball placed at "
+                f"({report['original']['placed_start']['x']:.0f}, {report['original']['placed_start']['y']:.0f}) with the "
+                f"test-only place command, not from agent play; confirmed by exact replay):"
+                if report["original"].get("placed_start") else
+                f"In normal play from the level start ({report['original']['shots']} shots, as the agent played them; "
+                f"confirmed by exact replay):"), "",
                f"    python harness/monitor_trace.py {(folder / 'full_trace.json').relative_to(HARNESS.parent).as_posix()}"
                + "".join(f" --bug {b}" for b in report["bugs"]), ""]
         if png:

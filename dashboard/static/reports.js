@@ -119,6 +119,7 @@
         <span class="badge ${isVisual(r) ? "" : "ok"}">${isVisual(r) ? "suspected" : r.confirmed ? "confirmed" : "not reproduced"}</span>
       </div>
       <p class="what">${h(what || "")}</p>
+      ${r.original && r.original.placed_start ? `<p class="note">This evidence comes from a ball we placed with the test-only <code>place</code> command (a scan of start points), not from an agent's play.</p>` : ""}
       ${r.known_anomaly ? `<div class="verdict"><p class="sub-h">Our classification · ${h(r.known_anomaly.id)}</p><p>${h(r.known_anomaly.status)}</p></div>` : ""}
       <div class="rep-cols">
         <div>
