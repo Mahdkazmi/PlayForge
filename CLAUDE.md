@@ -309,6 +309,7 @@ Written and committed before the run, like §6f, so the analysis cannot be fitte
 - **Model false alarms:** 10 in 218 looks (4.6%), all "ball_not_visible" (ucb1 7/88, equal 3/130); before: 11/168 (6.5%). Kept in the separate suspected list, never counted as bugs.
 - **Inspector cost:** 8.3 s per look (ucb1, 147 looks), 6.5 s (equal, 184 looks); before: 7.6 and 4.9. The difference between the two systems remains unexplained (§4).
 - **Other violations:** only the known level04_zone_bounce anomaly (never_rests; ucb1 16, equal 14, random 1), all at the bottom spot; `level04_zone_bounce_top` was never hit.
+- **Dashboard (2026-11-27):** the Results tab opens on this comparison (`/api/comparison`, `dashboard/static/comparison.js`), with a switch to the first run (`/#results/before`) and to the Mid-1 baseline (`/#results/mid1`). It shows: the table above, the six planned tests with their verdicts, per-system numbers (first run in grey), sentences worded from the numbers, and a "bugs caught by second" chart for rule and visual bugs. The chart is labelled descriptive: every budget is shown and none is picked (see the shorter-budget discussion: choosing a budget after seeing the times would be fitting). Every number matches this section and §6g.
 - **What to say in the report (replaces §6g's last bullet):** the system catches every planted rule bug except wall_gap in 5/5 seeds, and both visual bugs in 5/5, with no rule false alarms in 90 runs. Rule-bug catches arrive in about 10-57 s of a 180 s budget, with a narrow spread. Learning the split (UCB1) gives no gain over equal turns. On rule bugs, random play is as reliable and not slower on average; our system's added value is the visual inspector plus consistent, reproducible catches, followed by bug reports. wall_gap stays rare for every system (1 seed in 5). Limits: 5 seeds, one game, planted bugs we wrote ourselves.
 
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
@@ -322,6 +323,7 @@ python demo_mid1.py                      # flags: --explorer-seed N, --parts 1,2
 
 # Dashboard (from the repo root; needs: pip install fastapi uvicorn)
 python dashboard/app.py                  # http://127.0.0.1:8000 · Results / Live Run / Bug Reports tabs · /#replay plays the last run
+#   Results: Final-1 comparison by default (/#results = rerun, /#results/before = first run), Mid-1 baseline at /#results/mid1.
 #   Bug Reports: every folder in harness/results/bug_reports/ (not _superseded/); /#reports/<folder> opens one report.
 #   Live Run needs Ollama (ollama serve) and Godot ($GODOT, or the default path in dashboard/live.py).
 #   Keys: 1-4 tabs, P present mode. Only one live run at a time; Stop closes the game.

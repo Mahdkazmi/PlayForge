@@ -2,7 +2,11 @@
 
     python dashboard/app.py          # then open http://127.0.0.1:8000  (or /#replay)
 
-Results tab: read-only, computed from the results files (below). Live Run tab: see live.py
+Results tab: read-only, computed from the results files. Two views (switch at the top):
+  Final-1 comparison (default; /api/comparison, comparison.js): the three-system runs of CLAUDE.md §6g
+  (harness/results/coordinated_comparison_runs, "before") and the rerun of §6k (..._runs_rerun, "after"),
+  analysed as §6f planned it (paired sign tests, tie within 1 s, "faster" only if p < 0.05);
+  /#results/before opens the first run. Mid-1 baseline (/#results/mid1; /api/results, app.js): below. Live Run tab: see live.py
 (runs harness/demo_mid1.py --events as a subprocess and streams its events; replays saved runs).
 Bug Reports tab: read-only, the folders harness/bug_report.py writes in harness/results/bug_reports/
 (_superseded/ left out); /#reports/<folder> opens one report.
@@ -234,6 +238,120 @@ def results():
                      "random_caught": next((t["random_caught"] for t in table if t["condition"] == "wall_gap"), None),
                      "check": wall_gap_check()},
     }
+
+
+# --- Final-1 comparison (CLAUDE.md §6f/§6g first run, §6j/§6k rerun after the close-stall fix), read-only ---
+
+COMPARISON_SETS = {  # key -> (folder, label); the analysis is the one written before the runs (§6f)
+    "after": (HARNESS / "results" / "coordinated_comparison_runs_rerun", "After the close-stall fix · 2026-11-26"),
+    "before": (HARNESS / "results" / "coordinated_comparison_runs", "First run, before the fix · 2026-11-17"),
+}
+SYSTEMS = ["ucb1", "equal", "random"]
+TIE_SECONDS = 1.0  # §6f: catches within 1 s are a tie
+
+
+def sign_test(w: int, l: int) -> float:
+    """Two-sided exact sign test (ties dropped), as in §6f."""
+    from math import comb
+    n = w + l
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(comb(n, i) for i in range(min(w, l) + 1)) / 2 ** n)
+
+
+def comparison_set(folder: Path) -> dict | None:
+    files = sorted(folder.glob("*.json")) if folder.exists() else []
+    runs = {}
+    for f in files:
+        r = json.loads(f.read_text(encoding="utf-8"))
+        runs[(r.get("system") or r["policy"], r["condition"], r["seed"])] = r  # first-run files have no "system" (random: system=random, policy=equal)
+    if not runs:
+        return None
+    seeds = sorted({k[2] for k in runs})
+    kind = {}  # condition -> "control" | "rule" | "visual", from the run's expected finding
+    for (_, c, _), r in runs.items():
+        kind[c] = "control" if not r["expected"] else ("visual" if r["expected"][0] == "model" else "rule")
+    order = ["clean", "hole_offset", "fast_wall_shot", "wall_gap", "sprite_offset", "ball_invisible"]  # as in §6g
+    conds = sorted(kind, key=lambda c: (["control", "rule", "visual"].index(kind[c]),
+                                        order.index(c) if c in order else len(order), c))
+    budget = next(iter(runs.values()))["budget_seconds"]
+    fc = lambda r: r["first_catch"]["seconds"] if r and r["first_catch"] else None
+
+    table = []
+    for c in conds:
+        row = {"condition": c, "kind": kind[c], "systems": {},
+               "expected": next((r["expected"][1] for (_, cc, _), r in runs.items() if cc == c and r["expected"]), None)}
+        for s in SYSTEMS:
+            rs = [runs.get((s, c, seed)) for seed in seeds]
+            if kind[c] == "control":
+                row["systems"][s] = {"runs": sum(1 for r in rs if r),
+                                     "rule_false_alarms": sum(len(r.get("false_alarms") or []) for r in rs if r),
+                                     "model_suspicions": sum(len(r["suspicions"]) for r in rs if r)}
+            else:
+                t = [fc(r) for r in rs]
+                row["systems"][s] = {"runs": sum(1 for r in rs if r), "caught": sum(x is not None for x in t), "seconds": t,
+                                     "by_arm": [r["first_catch"]["arm"] if r and r["first_catch"] else None for r in rs]}
+        table.append(row)
+
+    def pair(a, b, group):
+        w = l = t = 0
+        for c in conds:
+            if kind[c] == "control" or (group != "all" and kind[c] != group):
+                continue
+            for seed in seeds:
+                x, y = fc(runs.get((a, c, seed))), fc(runs.get((b, c, seed)))
+                if x is None and y is None:
+                    continue
+                if y is None or (x is not None and y - x > TIE_SECONDS):
+                    w += 1
+                elif x is None or x - y > TIE_SECONDS:
+                    l += 1
+                else:
+                    t += 1
+        return {"a": a, "b": b, "group": group, "wins": w, "losses": l, "ties": t, "p": round(sign_test(w, l), 3)}
+
+    tests = [pair(a, b, g) for g in ("all", "rule") for a, b in (("ucb1", "equal"), ("ucb1", "random"), ("equal", "random"))]
+
+    per_system = {}
+    for s in SYSTEMS:
+        rs = [r for (ss, _, _), r in runs.items() if ss == s]
+        nonvis = [r for (ss, c, _), r in runs.items() if ss == s and kind[c] != "visual"]
+        looks = sum(r["inspector_looks"] for r in rs)
+        isec = sum(r["arms_used"].get("inspector", {}).get("seconds", 0) for r in rs)
+        per_system[s] = {
+            "runs": len(rs),
+            "shots": round(mean(sum(a["shots"] for a in r["agents"].values()) for r in rs), 1),
+            "rounds": round(mean(len(r["rounds"]) for r in rs), 1),
+            "cells": round(mean(r["combined_coverage"]["cell_coverage"] for r in rs), 1),
+            "walls": round(mean(r["combined_coverage"]["wall_coverage"] for r in rs), 1),
+            "inspector_looks": looks,
+            "seconds_per_look": round(isec / looks, 1) if looks else None,
+            "model_false_alarms": sum(len(r["suspicions"]) for r in nonvis),
+            "looks_without_visual_bug": sum(r["inspector_looks"] for r in nonvis),
+            "unexplained": sum(1 for r in rs for v in r["violations"] if v["class"] == "unexplained"),
+            "known_anomalies": sum(1 for r in rs for v in r["violations"] if str(v["class"]).startswith("anomaly")),
+            "agent_errors": sum(1 for r in rs for a in r["agents"].values() if a.get("error")),
+        }
+    first = next(iter(runs.values()))
+    return {"seeds": seeds, "budget_seconds": budget, "runs": len(runs), "planned": len(seeds) * len(conds) * len(SYSTEMS),
+            "model": first.get("model"), "server_version": first.get("server_version"),
+            "temperature": first.get("temperature"), "godot": first.get("godot_version"),
+            "table": table, "tests": tests, "per_system": per_system,
+            "updated": datetime.fromtimestamp(max(f.stat().st_mtime for f in files)).isoformat(timespec="minutes"),
+            "source": str(folder.relative_to(ROOT)).replace("\\", "/")}
+
+
+@app.get("/api/comparison")
+def comparison():
+    out = {}
+    for key, (folder, label) in COMPARISON_SETS.items():
+        d = comparison_set(folder)
+        if d:
+            d["label"] = label
+            out[key] = d
+    if not out:
+        raise HTTPException(404, "no comparison runs found")
+    return {"sets": out, "systems": SYSTEMS, "tie_seconds": TIE_SECONDS}
 
 
 if __name__ == "__main__":

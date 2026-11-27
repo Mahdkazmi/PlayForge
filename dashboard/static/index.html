@@ -25,8 +25,76 @@
 
 <main>
   <section id="tab-results" class="view active">
+    <div class="seg" role="tablist" aria-label="Which results">
+      <button class="seg-btn active" data-sub="final1">Final-1 comparison</button>
+      <button class="seg-btn" data-sub="mid1">Mid-1 baseline</button>
+    </div>
+
+    <div id="res-final1">
+      <div class="intro">
+        <p class="eyebrow">Final-1 · three systems on the same 180 s budget · analysis written before the runs</p>
+        <h1>Results</h1>
+        <div class="intro-row">
+          <div class="meta" id="cmp-meta"><span class="pill">Loading…</span></div>
+          <div class="seg small" id="cmp-set" role="tablist" aria-label="Which run"></div>
+        </div>
+      </div>
+      <div id="cmp-error" class="error" hidden></div>
+      <div class="stats card" id="cmp-stats"><div class="stat"><div class="label">Loading results…</div></div></div>
+
+      <section class="card findings" id="cmp-findings" hidden>
+        <h2>What the numbers say</h2>
+        <ol id="cmp-findings-list"></ol>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Seconds to first catch</h2>
+          <p class="legend">one number per seed · <span class="dim">–</span> not caught in 180 s · lower is better</p>
+        </div>
+        <div class="table-wrap"><table id="cmp-table" class="cmp"></table></div>
+        <p class="note"><b>UCB1</b>: the Coordinator learns how to split the budget between the Boundary-Breaker, the Explorer and the vision inspector.
+          <b>Equal turns</b>: the same three, taking turns. <b>Random</b>: random shots only, no inspector, so it cannot see the visual bugs by design.
+          All three run on the same harness and Invariant Monitor.</p>
+      </section>
+
+      <div class="split even">
+        <section class="card">
+          <div class="card-head">
+            <h2>Planned tests</h2>
+            <p class="hint">paired by seed · tie within 1 s · exact sign test</p>
+          </div>
+          <div class="table-wrap"><table id="cmp-tests" class="tests"></table></div>
+          <p class="note">Rule written before the runs: a system is called faster only if p &lt; 0.05.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2>Per system</h2>
+            <p class="hint" id="cmp-sys-hint">mean per run</p>
+          </div>
+          <div class="table-wrap"><table id="cmp-sys" class="tests"></table></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Bugs caught by second</h2>
+          <p class="hint">descriptive, not one of the planned tests · every budget shown, none picked</p>
+        </div>
+        <div class="split even charts">
+          <div><p class="sub-h" id="curve-rule-h">Rule bugs</p><div class="chart-box"><canvas id="curve-rule"></canvas></div></div>
+          <div><p class="sub-h" id="curve-vis-h">Visual bugs</p><div class="chart-box"><canvas id="curve-vis"></canvas></div></div>
+        </div>
+        <p class="note">Each step is one run catching its bug, at the second it was caught. Read across at any budget to see how many
+          runs had caught their bug by then.</p>
+      </section>
+
+      <footer class="source"><span id="cmp-source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
+    </div>
+
+    <div id="res-mid1" hidden>
     <div class="intro">
-      <p class="eyebrow">Independent baseline · no Coordinator</p>
+      <p class="eyebrow">Mid-1 · independent baseline · no Coordinator</p>
       <h1>Results</h1>
       <div class="meta" id="meta"><span class="pill">Loading…</span></div>
     </div>
@@ -71,6 +139,7 @@
     <section class="card issue" id="wallgap"></section>
 
     <footer class="source"><span id="source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
+    </div>
   </section>
 
   <section id="tab-live" class="view">
@@ -141,6 +210,7 @@
 </main>
 
 <script src="/static/app.js"></script>
+<script src="/static/comparison.js"></script>
 <script src="/static/live.js"></script>
 <script src="/static/reports.js"></script>
 </body>
