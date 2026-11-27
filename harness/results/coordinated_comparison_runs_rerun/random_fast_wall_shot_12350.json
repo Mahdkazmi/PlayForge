@@ -1,0 +1,429 @@
+{
+  "condition": "fast_wall_shot",
+  "seed": 12350,
+  "policy": "equal",
+  "arms": [
+    "random"
+  ],
+  "budget_seconds": 180.0,
+  "round_seconds": 10.0,
+  "spent_seconds": 180.9,
+  "wall_clock_seconds": 184.7,
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "model": null,
+  "server_version": null,
+  "temperature": null,
+  "expected": [
+    "rule",
+    "impossible_speed"
+  ],
+  "caught": true,
+  "first_catch": {
+    "seconds": 21.1,
+    "round": 2,
+    "arm": "random",
+    "finding": [
+      "rule",
+      "impossible_speed",
+      "level_03.tscn"
+    ]
+  },
+  "arms_used": {
+    "random": {
+      "rounds": 17,
+      "seconds": 180.9,
+      "mean_reward": 0.398
+    }
+  },
+  "agents": {
+    "random": {
+      "kind": "random",
+      "alive": true,
+      "error": null,
+      "shots": 217,
+      "seconds": 180.89,
+      "cells_visited": 2083,
+      "walls_hit": 91,
+      "holes": 0,
+      "violations": 8,
+      "cell_coverage": 90.1,
+      "wall_coverage": 41.7
+    }
+  },
+  "combined_coverage": {
+    "cell_coverage": 90.1,
+    "wall_coverage": 41.7
+  },
+  "suspicion_map": {
+    "level_03.tscn": {
+      "top-centre": {
+        "rule:impossible_speed": 1
+      },
+      "top-left": {
+        "rule:impossible_speed": 1
+      },
+      "middle-left": {
+        "rule:impossible_speed": 1
+      }
+    },
+    "level_04.tscn": {
+      "bottom-right": {
+        "rule:impossible_speed": 1
+      },
+      "bottom-left": {
+        "rule:impossible_speed": 1
+      }
+    },
+    "level_02.tscn": {
+      "top-right": {
+        "rule:impossible_speed": 1
+      },
+      "bottom-left": {
+        "rule:impossible_speed": 2
+      }
+    }
+  },
+  "violations": [
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_03.tscn",
+      "tick": 5506,
+      "position": [
+        1010.2178955078125,
+        237.76950073242188
+      ],
+      "explanation": "speed reached 1941.2 px/s after a shot of 691 px/s at 87 deg on a ball moving at 807.4 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1361.9 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_04.tscn",
+      "tick": 600,
+      "position": [
+        1698.471435546875,
+        721.2908935546875
+      ],
+      "explanation": "speed reached 2331.7 px/s after a shot of 973 px/s at -166 deg on a ball moving at 410.9 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1411.4 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_02.tscn",
+      "tick": 3068,
+      "position": [
+        1545.1280517578125,
+        239.27813720703125
+      ],
+      "explanation": "speed reached 2767.9 px/s after a shot of 1150 px/s at 152 deg on a ball moving at 467.7 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1670.0 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_02.tscn",
+      "tick": 69,
+      "position": [
+        222.9116668701172,
+        779.9639892578125
+      ],
+      "explanation": "speed reached 1293.9 px/s after a shot of 553 px/s at -155 deg on a ball moving at 490.0 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 835.0 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_03.tscn",
+      "tick": 34,
+      "position": [
+        255.27528381347656,
+        382.3594970703125
+      ],
+      "explanation": "speed reached 1530.3 px/s after a shot of 313 px/s at 4 deg on a ball moving at 979.3 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 1289.5 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_02.tscn",
+      "tick": 1752,
+      "position": [
+        237.51617431640625,
+        765.5322875976562
+      ],
+      "explanation": "speed reached 2702.8 px/s after a shot of 1404 px/s at 136 deg on a ball moving at 607.0 px/s; damping, area gravity (350 px/s^2) and the shot allow at most 1410.9 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_04.tscn",
+      "tick": 50,
+      "position": [
+        230.37985229492188,
+        791.0873413085938
+      ],
+      "explanation": "speed reached 1327.9 px/s after a shot of 332 px/s at -154 deg on a ball moving at 712.5 px/s; damping, area gravity (850 px/s^2) and the shot allow at most 1051.0 px/s"
+    },
+    {
+      "class": "caught",
+      "agent": "random",
+      "rule": "impossible_speed",
+      "level": "level_03.tscn",
+      "tick": 38,
+      "position": [
+        218.20497131347656,
+        631.1752319335938
+      ],
+      "explanation": "speed reached 1507.0 px/s after a shot of 1030 px/s at 175 deg on a ball moving at 692.0 px/s; damping, area gravity (600 px/s^2) and the shot allow at most 587.9 px/s"
+    }
+  ],
+  "false_alarms": null,
+  "suspicions": [],
+  "inspector_looks": 0,
+  "inspector_errors": 0,
+  "rounds": [
+    {
+      "round": 1,
+      "arm": "random",
+      "cost": 10.05,
+      "spent": 10.0,
+      "new": {
+        "cells": 317,
+        "walls": 6,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3318,
+      "ucb": {}
+    },
+    {
+      "round": 2,
+      "arm": "random",
+      "cost": 11.1,
+      "spent": 21.1,
+      "new": {
+        "cells": 445,
+        "walls": 13,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.7506,
+      "ucb": {}
+    },
+    {
+      "round": 3,
+      "arm": "random",
+      "cost": 10.75,
+      "spent": 31.9,
+      "new": {
+        "cells": 249,
+        "walls": 5,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3101,
+      "ucb": {}
+    },
+    {
+      "round": 4,
+      "arm": "random",
+      "cost": 10.27,
+      "spent": 42.2,
+      "new": {
+        "cells": 169,
+        "walls": 6,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.8114,
+      "ucb": {}
+    },
+    {
+      "round": 5,
+      "arm": "random",
+      "cost": 11.07,
+      "spent": 53.2,
+      "new": {
+        "cells": 156,
+        "walls": 5,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3012,
+      "ucb": {}
+    },
+    {
+      "round": 6,
+      "arm": "random",
+      "cost": 11.02,
+      "spent": 64.3,
+      "new": {
+        "cells": 160,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3026,
+      "ucb": {}
+    },
+    {
+      "round": 7,
+      "arm": "random",
+      "cost": 10.28,
+      "spent": 74.5,
+      "new": {
+        "cells": 206,
+        "walls": 10,
+        "holed": 0,
+        "found": 1
+      },
+      "reward": 0.811,
+      "ucb": {}
+    },
+    {
+      "round": 8,
+      "arm": "random",
+      "cost": 10.2,
+      "spent": 84.7,
+      "new": {
+        "cells": 100,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3268,
+      "ucb": {}
+    },
+    {
+      "round": 9,
+      "arm": "random",
+      "cost": 10.41,
+      "spent": 95.1,
+      "new": {
+        "cells": 81,
+        "walls": 10,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3201,
+      "ucb": {}
+    },
+    {
+      "round": 10,
+      "arm": "random",
+      "cost": 10.07,
+      "spent": 105.2,
+      "new": {
+        "cells": 30,
+        "walls": 3,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3309,
+      "ucb": {}
+    },
+    {
+      "round": 11,
+      "arm": "random",
+      "cost": 10.83,
+      "spent": 116.0,
+      "new": {
+        "cells": 23,
+        "walls": 7,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3078,
+      "ucb": {}
+    },
+    {
+      "round": 12,
+      "arm": "random",
+      "cost": 10.07,
+      "spent": 126.1,
+      "new": {
+        "cells": 29,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3309,
+      "ucb": {}
+    },
+    {
+      "round": 13,
+      "arm": "random",
+      "cost": 10.24,
+      "spent": 136.4,
+      "new": {
+        "cells": 41,
+        "walls": 7,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3255,
+      "ucb": {}
+    },
+    {
+      "round": 14,
+      "arm": "random",
+      "cost": 10.95,
+      "spent": 147.3,
+      "new": {
+        "cells": 29,
+        "walls": 4,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3045,
+      "ucb": {}
+    },
+    {
+      "round": 15,
+      "arm": "random",
+      "cost": 12.42,
+      "spent": 159.7,
+      "new": {
+        "cells": 22,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.2683,
+      "ucb": {}
+    },
+    {
+      "round": 16,
+      "arm": "random",
+      "cost": 10.41,
+      "spent": 170.1,
+      "new": {
+        "cells": 25,
+        "walls": 2,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3201,
+      "ucb": {}
+    },
+    {
+      "round": 17,
+      "arm": "random",
+      "cost": 10.75,
+      "spent": 180.9,
+      "new": {
+        "cells": 1,
+        "walls": 1,
+        "holed": 0,
+        "found": 0
+      },
+      "reward": 0.3102,
+      "ucb": {}
+    }
+  ],
+  "system": "random"
+}
