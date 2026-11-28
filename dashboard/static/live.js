@@ -151,7 +151,7 @@ function connect(name) {
     LIVE.source = null;
     setTimeout(async () => {
       const s = await refreshStatus();
-      if (s && s.run.running) connect(s.run.name);
+      if (s && s.run.running && s.run.kind !== "replay") connect(s.run.name);
       else setMode("idle", "");
     }, 1500);
   };
@@ -425,7 +425,7 @@ resetView();
 const autoReplay = location.hash === "#replay";   // direct link: open the Live Run tab and replay the last run
 if (autoReplay) showTab("live");
 refreshStatus().then((s) => {
-  if (s && s.run && s.run.running) connect(s.run.name);
+  if (s && s.run && s.run.running && s.run.kind !== "replay") connect(s.run.name);
   else if (autoReplay && LIVE.recordings.length) replay(LIVE.recordings[0]);
 });
 setInterval(() => { if (location.hash === "#live" && LIVE.mode === "idle") refreshStatus(); }, 5000);

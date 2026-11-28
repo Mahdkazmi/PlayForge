@@ -4,3 +4,4 @@ DESIGN.md
 dashboard/recordings/*.log
 .obsidian/
 notes/
+dashboard/recordings/replays/

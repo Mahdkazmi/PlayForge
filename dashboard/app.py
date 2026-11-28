@@ -8,8 +8,11 @@ Results tab: read-only, computed from the results files. Two views (switch at th
   analysed as §6f planned it (paired sign tests, tie within 1 s, "faster" only if p < 0.05);
   /#results/before opens the first run. Mid-1 baseline (/#results/mid1; /api/results, app.js): below. Live Run tab: see live.py
 (runs harness/demo_mid1.py --events as a subprocess and streams its events; replays saved runs).
-Bug Reports tab: read-only, the folders harness/bug_report.py writes in harness/results/bug_reports/
-(_superseded/ left out); /#reports/<folder> opens one report.
+Bug Reports tab: the folders harness/bug_report.py writes in harness/results/bug_reports/
+(_superseded/ left out); /#reports/<folder> opens one report. Its "Replay in the game" button goes through
+live.py (POST /api/live/replay -> harness/replay_window.py), the only part that starts a process.
+Coordinator tab (/api/runs, /api/run/<set>/<system>/<condition>/<seed>, coordinator.js): one comparison run
+round by round, with the suspicion map drawn on the level pictures from make_level_images.py.
 
 FastAPI serves one static page (dashboard/static/index.html, Chart.js bundled locally so
 it works offline) and a small JSON API. Everything shown comes from files the harness
@@ -352,6 +355,41 @@ def comparison():
     if not out:
         raise HTTPException(404, "no comparison runs found")
     return {"sets": out, "systems": SYSTEMS, "tie_seconds": TIE_SECONDS}
+
+
+# --- Coordinator tab: one run of the comparison, round by round (read-only) ---
+
+def run_file(set_key: str, system: str, condition: str, seed: int) -> Path:
+    if set_key not in COMPARISON_SETS or system not in SYSTEMS:
+        raise HTTPException(404, "no such run")
+    folder = COMPARISON_SETS[set_key][0]
+    f = folder / f"{system}_{condition}_{seed}.json"
+    if f.parent != folder or not re.fullmatch(r"[a-z_]+", condition) or not f.exists():  # only files of the known folders
+        raise HTTPException(404, "no such run")
+    return f
+
+
+@app.get("/api/runs")
+def runs_index():
+    """Which runs exist, per set: {set: {"label", "runs": [{system, condition, seed, caught_s}]}}."""
+    out = {}
+    for key, (folder, label) in COMPARISON_SETS.items():
+        rows = []
+        for f in sorted(folder.glob("*.json")) if folder.exists() else []:
+            r = json.loads(f.read_text(encoding="utf-8"))
+            rows.append({"system": r.get("system") or r["policy"], "condition": r["condition"], "seed": r["seed"],
+                         "caught_s": r["first_catch"]["seconds"] if r["first_catch"] else None})
+        if rows:
+            out[key] = {"label": label, "runs": rows}
+    return out
+
+
+@app.get("/api/run/{set_key}/{system}/{condition}/{seed}")
+def run_detail(set_key: str, system: str, condition: str, seed: int):
+    r = load_json(run_file(set_key, system, condition, seed))
+    r["system"] = r.get("system") or r["policy"]
+    r["source"] = str(run_file(set_key, system, condition, seed).relative_to(ROOT)).replace("\\", "/")
+    return r
 
 
 if __name__ == "__main__":

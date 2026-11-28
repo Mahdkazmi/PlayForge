@@ -578,3 +578,54 @@ html.present .bar { position: static; }
 }
 .tests .badge { white-space: nowrap; }
 .tests td:last-child, .tests th:last-child { white-space: normal; }
+
+/* Coordinator tab (coordinator.js) */
+.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sel { display: inline-flex; align-items: center; gap: 8px; padding: 3px 3px 3px 12px; border-radius: 8px; box-shadow: var(--hairline); background: var(--carbon); color: var(--fog); font-size: 13px; }
+.sel select { background: var(--obsidian); color: var(--paper); border: 0; border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; box-shadow: inset 0 0 0 1px var(--smoke); }
+.lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; white-space: nowrap; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.dot-sw { border-radius: 50%; }
+.ring-sw { border-radius: 50%; box-shadow: inset 0 0 0 2px #e4f222; }
+.timeline { padding: 8px 0 0; }
+.tl-track { position: relative; height: 64px; border-radius: 6px; background: var(--obsidian); box-shadow: var(--hairline); }
+.tl-block { position: absolute; top: 6px; bottom: 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); overflow: hidden; cursor: default; margin-left: 1px; }
+.tl-block .tl-fill { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--c) 70%, transparent); }
+.tl-block .tl-n { position: absolute; top: 3px; left: 5px; font-family: var(--mono); font-size: 11px; color: var(--paper); text-shadow: 0 0 3px #000; }
+.tl-block.flag::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--paper); }
+.tl-block.hl { box-shadow: inset 0 0 0 2px var(--paper); }
+.tl-catch { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--lime); }
+.tl-catch span { position: absolute; top: -22px; left: 6px; white-space: nowrap; color: var(--lime); font-size: 12px; font-weight: 510; }
+.tl-axis { position: relative; height: 22px; margin-top: 4px; }
+.tl-tick { position: absolute; transform: translateX(-50%); color: var(--ash); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.tl-tick:first-child { transform: none; }
+.timeline { margin-top: 18px; }
+.split-row { padding: 10px 0; border-top: 1px solid var(--graphite); }
+.split-row:first-child { border-top: 0; padding-top: 0; }
+.split-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 14px; color: var(--mist); }
+.split-top .num { font-variant-numeric: tabular-nums; }
+.split-top small { color: var(--ash); }
+.split-sub { margin-top: 6px; color: var(--ash); font-size: 12.5px; }
+.levels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .levels { grid-template-columns: 1fr; } }
+.lvl { margin: 0; }
+.lvl canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: var(--hairline); }
+.lvl figcaption { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: var(--mist); }
+.rounds tr.hl td { background: rgba(255, 255, 255, 0.05); }
+.rounds td { white-space: nowrap; }
+.warn { color: #f2e86d; }
+.tl-tick:last-child { transform: translateX(-100%); }
+
+/* Bug Reports: replay in a game window */
+.watch { margin: 16px 0 20px; padding: 14px 16px; border-radius: 10px; background: var(--obsidian); box-shadow: var(--hairline); }
+.watch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.watch-hint { font-size: 13px; }
+.watch-log { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+.watch-log li { padding: 5px 0; border-top: 1px solid var(--graphite); color: var(--mist); font-variant-numeric: tabular-nums; }
+.watch-log li:first-child { border-top: 0; }
+.watch-log li.hit { color: var(--paper); }
+.watch-log li.ok, .watch-log .ok { color: #6fd38a; }
+.watch-log li.bad, .watch-log .bad { color: #f19a9a; }
+.watch-log li.dim { color: var(--ash); }
+.watch-log code { font-family: var(--mono); font-size: 12px; }

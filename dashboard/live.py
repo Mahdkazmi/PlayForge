@@ -13,6 +13,10 @@ only starts it, follows that file and serves it to the page as Server-Sent Event
   recordings are offered for replay. Stopped or failed runs stay on disk, unused.
 - Replay needs no game and no model: the page fetches a recording and plays it back
   with the recorded timing.
+- Bug report replay (POST /api/live/replay): harness/replay_window.py shows one report's minimal
+  trace in a game window, paced to the clock, with the monitor watching. It uses the same single
+  run slot (one game at a time, same Stop) but writes to recordings/replays/, so it never appears
+  among the Live Run recordings; run_state() says which kind is running.
 """
 
 import asyncio
@@ -35,12 +39,16 @@ from fastapi.responses import StreamingResponse
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "harness"
 DEMO = HARNESS / "demo_mid1.py"
+REPLAY = HARNESS / "replay_window.py"
+REPORTS = HARNESS / "results" / "bug_reports"
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
 # Used when $GODOT is not set: the console exe documented in CLAUDE.md §7.
 DEFAULT_GODOT = "C:/Users/PC/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 STOP_GRACE_S = 10.0
 CLEAN_SHOTS = 2  # Part 3 (clean game) in the live demo: 2 shots instead of the script's default 5, to keep the run short
 NAME_RE = re.compile(r"^\d{8}_\d{6}\.jsonl$")
+REPLAY_RE = re.compile(r"^replay_\d{8}_\d{6}\.jsonl$")
+REPLAYS = Path(__file__).resolve().parent / "recordings" / "replays"
 
 sys.path.insert(0, str(HARNESS))
 import llm  # noqa: E402  (constants only: Ollama URL, model, keep-alive)
@@ -49,14 +57,14 @@ router = APIRouter(prefix="/api/live")
 
 
 class Run:
-    def __init__(self, proc: subprocess.Popen, name: str, log):
-        self.proc, self.name, self.log = proc, name, log
+    def __init__(self, proc: subprocess.Popen, name: str, log, kind: str = "demo"):
+        self.proc, self.name, self.log, self.kind = proc, name, log, kind
         self.started = datetime.now().isoformat(timespec="seconds")
         self.stopping = False
 
     @property
     def events(self) -> Path:
-        return RECORDINGS / self.name
+        return (REPLAYS if self.kind == "replay" else RECORDINGS) / self.name
 
     def running(self) -> bool:
         return self.proc.poll() is None
@@ -104,7 +112,11 @@ def run_state() -> dict:
         return {"running": False}
     end = last_event(run.events)
     status = "running" if run.running() else (end.get("status") if end and end.get("type") == "run_end" else "failed")
-    return {"running": run.running(), "name": run.name, "started": run.started, "status": status}
+    end_status = status if status != "running" else None
+    if run.kind == "replay" and end and end.get("type") == "replay_end":
+        end_status = end.get("status")
+    return {"running": run.running(), "name": run.name, "started": run.started, "kind": run.kind,
+            "status": status if run.kind == "demo" else ("running" if run.running() else end_status or "failed")}
 
 
 @router.get("/status")
@@ -168,6 +180,48 @@ def start():
         return {"ok": True, "name": name}
 
 
+@router.post("/replay")
+def replay(body: dict):
+    """Replay one bug report in a game window: {"report": <folder name>, "speed": 1.0}."""
+    global RUN
+    rid, speed = str(body.get("report", "")), body.get("speed", 1.0)
+    folder = REPORTS / rid
+    if (not re.fullmatch(r"[0-9]{8}_[0-9]{6}_[a-z0-9_]+", rid) or folder.parent != REPORTS
+            or not (folder / "report.json").exists() or not (folder / "minimal_trace.json").exists()):
+        raise HTTPException(404, "no such report")
+    try:
+        speed = min(2.0, max(0.1, float(speed)))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "bad speed")
+    rep = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+    with LOCK:
+        if RUN is not None and RUN.running():
+            raise HTTPException(409, "the game is busy: a live run or another replay is in progress")
+        godot, how = godot_path()
+        if godot is None:
+            raise HTTPException(400, f"Godot {how}")
+        if RUN is not None and not RUN.log.closed:
+            RUN.log.close()
+        REPLAYS.mkdir(parents=True, exist_ok=True)
+        name = "replay_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".jsonl"
+        log = open(REPLAYS / name.replace(".jsonl", ".log"), "w", encoding="utf-8")
+        cmd = [sys.executable, "-u", str(REPLAY), str(folder / "minimal_trace.json"), "--speed", str(speed),
+               "--events", str(REPLAYS / name)]
+        for b in rep.get("bugs") or []:
+            cmd += ["--bug", b]
+        if rep.get("rule"):  # rule report: stop a few seconds after the rule fires; say if it is the report's tick
+            cmd += ["--expect-rule", rep["rule"], "--hold", "3"]
+            if rep.get("violation_tick") is not None:
+                cmd += ["--expect-tick", str(rep["violation_tick"])]
+        else:  # visual report: show the ball for a while
+            cmd += ["--hold", "6"]
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+        proc = subprocess.Popen(cmd, cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
+                                env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
+        RUN = Run(proc, name, log, kind="replay")
+        return {"ok": True, "name": name}
+
+
 def stop_run() -> str:
     run = RUN
     if run is None or not run.running():
@@ -207,9 +261,12 @@ async def stream(name: str | None = None):
         if run is None:
             raise HTTPException(404, "no live run")
         name = run.name
-    if not NAME_RE.match(name):
+    if NAME_RE.match(name):
+        path = RECORDINGS / name
+    elif REPLAY_RE.match(name):
+        path = REPLAYS / name
+    else:
         raise HTTPException(400, "bad name")
-    path = RECORDINGS / name
 
     async def gen():
         pos, buf, idle = 0, "", 0.0

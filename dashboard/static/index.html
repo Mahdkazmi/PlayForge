@@ -14,9 +14,10 @@
     <div class="bar-right">
       <nav class="tabs" role="tablist">
         <button class="tab active" data-tab="results" role="tab" title="Shortcut: 1">Results</button>
-        <button class="tab" data-tab="live" role="tab" title="Shortcut: 2">Live Run</button>
-        <button class="tab" data-tab="reports" role="tab" title="Shortcut: 3">Bug Reports</button>
-        <button class="tab" data-tab="overview" role="tab" title="Shortcut: 4">Overview</button>
+        <button class="tab" data-tab="coordinator" role="tab" title="Shortcut: 2">Coordinator</button>
+        <button class="tab" data-tab="live" role="tab" title="Shortcut: 3">Live Run</button>
+        <button class="tab" data-tab="reports" role="tab" title="Shortcut: 4">Bug Reports</button>
+        <button class="tab" data-tab="overview" role="tab" title="Shortcut: 5">Overview</button>
       </nav>
       <button class="ghost" id="present" title="Larger text for a projector (shortcut: P)">Present <kbd>P</kbd></button>
     </div>
@@ -89,7 +90,7 @@
           runs had caught their bug by then.</p>
       </section>
 
-      <footer class="source"><span id="cmp-source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
+      <footer class="source"><span id="cmp-source"></span><span class="keys"><kbd>1</kbd>–<kbd>5</kbd> tabs · <kbd>P</kbd> present</span></footer>
     </div>
 
     <div id="res-mid1" hidden>
@@ -138,8 +139,63 @@
 
     <section class="card issue" id="wallgap"></section>
 
-    <footer class="source"><span id="source"></span><span class="keys"><kbd>1</kbd>–<kbd>4</kbd> tabs · <kbd>P</kbd> present</span></footer>
+    <footer class="source"><span id="source"></span><span class="keys"><kbd>1</kbd>–<kbd>5</kbd> tabs · <kbd>P</kbd> present</span></footer>
     </div>
+  </section>
+
+  <section id="tab-coordinator" class="view">
+    <div class="intro">
+      <p class="eyebrow">Inside one run · how the Coordinator spends its 180 s budget, round by round</p>
+      <h1>Coordinator</h1>
+      <div class="picker" id="co-picker">
+        <div class="seg small" id="co-system" aria-label="System"></div>
+        <label class="sel"><span>Bug</span><select id="co-condition"></select></label>
+        <div class="seg small" id="co-seed" aria-label="Seed"></div>
+        <div class="seg small" id="co-set" aria-label="Which run"></div>
+      </div>
+    </div>
+    <div id="co-error" class="error" hidden></div>
+    <div class="stats card" id="co-stats"><div class="stat"><div class="label">Loading…</div></div></div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Round by round</h2>
+        <p class="legend" id="co-legend"></p>
+      </div>
+      <div class="timeline" id="co-timeline"></div>
+      <p class="note" id="co-policy-note"></p>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card-head"><h2 id="co-score-h">How it chose</h2><p class="hint" id="co-score-hint"></p></div>
+        <div class="chart-box"><canvas id="co-score"></canvas></div>
+        <p class="note">Reward of a round, 0 to 1: half for a finding the team had not seen before, half for new ground
+          (new cells, new wall segments, a level newly holed), scaled down if the round overran its 10 s.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Time split</h2><p class="hint">seconds of the budget per agent</p></div>
+        <div id="co-split"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Shared suspicion map</h2>
+        <p class="legend" id="co-map-legend"></p>
+      </div>
+      <div class="levels" id="co-map"></div>
+      <p class="note">Every finding of the team, at the exact ball position the game reported, on the real level. Shaded areas: the
+        Coordinator's map, which counts findings per level in a 3 × 3 grid. It is shared by all agents and recorded in every run;
+        it does not steer them yet (planned for FYP-2).</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Rounds</h2><p class="hint">hover a block above to find its row</p></div>
+      <div class="table-wrap"><table id="co-rounds" class="tests rounds"></table></div>
+    </section>
+
+    <footer class="source"><span id="co-source"></span><span class="keys"><kbd>1</kbd>–<kbd>5</kbd> tabs · <kbd>P</kbd> present</span></footer>
   </section>
 
   <section id="tab-live" class="view">
@@ -211,6 +267,7 @@
 
 <script src="/static/app.js"></script>
 <script src="/static/comparison.js"></script>
+<script src="/static/coordinator.js"></script>
 <script src="/static/live.js"></script>
 <script src="/static/reports.js"></script>
 </body>

@@ -1,0 +1,68 @@
+{
+ "game_size": [
+  1920,
+  1080
+ ],
+ "levels": {
+  "level_01.tscn": {
+   "image": "level_01.png",
+   "origin": [
+    204.0,
+    205.00502014160156
+   ],
+   "cell": 40,
+   "cols": 38,
+   "rows": 17,
+   "hole": [
+    1520.0,
+    540.0
+   ],
+   "start": null
+  },
+  "level_02.tscn": {
+   "image": "level_02.png",
+   "origin": [
+    204.0,
+    205.00502014160156
+   ],
+   "cell": 40,
+   "cols": 38,
+   "rows": 17,
+   "hole": [
+    1520.0,
+    540.0
+   ],
+   "start": null
+  },
+  "level_03.tscn": {
+   "image": "level_03.png",
+   "origin": [
+    204.0,
+    205.00502014160156
+   ],
+   "cell": 40,
+   "cols": 38,
+   "rows": 17,
+   "hole": [
+    1520.0,
+    541.0
+   ],
+   "start": null
+  },
+  "level_04.tscn": {
+   "image": "level_04.png",
+   "origin": [
+    204.0,
+    205.00502014160156
+   ],
+   "cell": 40,
+   "cols": 38,
+   "rows": 17,
+   "hole": [
+    1520.0,
+    349.0
+   ],
+   "start": null
+  }
+ }
+}

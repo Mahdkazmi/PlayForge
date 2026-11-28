@@ -121,6 +121,16 @@
       <p class="what">${h(what || "")}</p>
       ${r.original && r.original.placed_start ? `<p class="note">This evidence comes from a ball we placed with the test-only <code>place</code> command (a scan of start points), not from an agent's play.</p>` : ""}
       ${r.known_anomaly ? `<div class="verdict"><p class="sub-h">Our classification · ${h(r.known_anomaly.id)}</p><p>${h(r.known_anomaly.status)}</p></div>` : ""}
+      <div class="watch">
+        <div class="watch-row">
+          <button class="primary" id="rw-go">▶ Replay in the game</button>
+          <div class="seg small" id="rw-speed">${[[1, "1×"], [0.5, "½×"], [0.25, "¼×"]].map(([v, t]) =>
+            `<button class="seg-btn${v === replaySpeed ? " active" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+          <button class="ghost" id="rw-stop" hidden>Stop</button>
+          <span class="dim watch-hint">${isVisual(r) ? "opens the game with the ball where the model flagged it" : "opens the game and replays the minimal steps; the monitor watches every tick"}</span>
+        </div>
+        <ol class="watch-log" id="rw-log" hidden></ol>
+      </div>
       <div class="rep-cols">
         <div>
           ${img}
@@ -141,6 +151,62 @@
       try { await navigator.clipboard.writeText(el("rep-cmd").textContent); copy.textContent = "Copied"; }
       catch (e) { copy.textContent = "Select and copy"; }
     });
+    el("rw-speed").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      replaySpeed = Number(b.dataset.v);
+      el("rw-speed").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    }));
+    el("rw-go").addEventListener("click", () => startReplay(r));
+    el("rw-stop").addEventListener("click", () => fetch("/api/live/stop", { method: "POST" }));
+  }
+
+  // --- Replay in a game window (harness/replay_window.py via /api/live/replay; one game at a time) ---
+  let replaySpeed = 1, replaySource = null;
+
+  function logLine(html, cls = "") {
+    const li = document.createElement("li");
+    if (cls) li.className = cls;
+    li.innerHTML = html;
+    el("rw-log").appendChild(li);
+  }
+
+  async function startReplay(r) {
+    const log = el("rw-log");
+    log.hidden = false;
+    log.innerHTML = "";
+    el("rw-go").disabled = true;
+    logLine("Opening the game…", "dim");
+    let res;
+    try {
+      res = await fetch("/api/live/replay", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: r.id, speed: replaySpeed }) });
+    } catch (e) { res = null; }
+    if (!res || !res.ok) {
+      const msg = res ? (await res.json().catch(() => ({}))).detail || res.statusText : "the dashboard is not reachable";
+      logLine(`Could not start: ${h(msg)}`, "bad");
+      el("rw-go").disabled = false;
+      return;
+    }
+    const { name } = await res.json();
+    el("rw-stop").hidden = false;
+    if (replaySource) replaySource.close();
+    const es = (replaySource = new EventSource("/api/live/stream?name=" + encodeURIComponent(name)));
+    es.onmessage = (m) => {
+      const e = JSON.parse(m.data);
+      if (e.type === "replay_start") logLine(`Game open: ${h(LEVEL(e.level.replace(".tscn", "")))}, seed ${h(e.seed)}` +
+        (e.bugs.length ? `, build flag <code>${h(e.bugs.join(", "))}</code>` : ", unmodified game") + ` · ${e.speed}× speed`);
+      else if (e.type === "placed") logLine(`Ball placed at (${e.x.toFixed(0)}, ${e.y.toFixed(0)})` +
+        (Math.abs(e.vx) + Math.abs(e.vy) > 0 ? ` moving at (${e.vx.toFixed(0)}, ${e.vy.toFixed(0)}) px/s` : " at rest"));
+      else if (e.type === "shot") logLine(`Shot ${e.n}: ${e.angle.toFixed(1)}°, power ${(100 * e.power).toFixed(0)}%`);
+      else if (e.type === "violation") logLine(`Monitor: <b>${h(e.rule)}</b> on tick ${e.tick}` +
+        (e.same_tick === true ? ` · <span class="ok">same tick as the report ✓</span>` : e.same_tick === false && e.expected ? ` · <span class="bad">report said tick ${r.violation_tick}</span>` : "") +
+        `<span class="dim"> · ${h(e.explanation)}</span>`, e.expected ? "hit" : "dim");
+      else if (e.type === "at_rest") logLine("Ball at rest: look at the game window.");
+      else if (e.type === "replay_end") logLine(e.status === "stopped" ? "Stopped." :
+        r.rule ? (e.fired ? (e.same_tick ? "Done: reproduced exactly." : "Done: the rule fired.") : `Done: <span class="bad">${h(r.rule)} did not fire</span>.`) : "Done.",
+        e.status === "stopped" ? "dim" : e.fired || !r.rule ? "ok" : "bad");
+    };
+    es.addEventListener("end", () => { es.close(); el("rw-go").disabled = false; el("rw-stop").hidden = true; });
+    es.onerror = () => { if (es.readyState === EventSource.CLOSED) { el("rw-go").disabled = false; el("rw-stop").hidden = true; } };
   }
 
   function render(d) {
