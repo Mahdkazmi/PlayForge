@@ -1,0 +1,75 @@
+{
+ "visual": {
+  "look": 1,
+  "agent": "explorer_random",
+  "level": "level_02.tscn",
+  "tick": 1341,
+  "ball": [
+   1144.8,
+   665.1
+  ],
+  "suspicion": {
+   "type": "ball_not_visible",
+   "detail": "no golf ball visible near [1144.8, 665.1]"
+  },
+  "error": null,
+  "seen": null,
+  "seconds": 0.44
+ },
+ "context": {
+  "tick": 1341,
+  "level": "level_02.tscn",
+  "bugs": [
+   "hole_offset"
+  ],
+  "ball_position": [
+   1144.756103515625,
+   665.1360473632812
+  ],
+  "trace": {
+   "seed": 12347,
+   "level": "res://scenes/level_02.tscn",
+   "shots": [
+    {
+     "tick": 2,
+     "angle_degrees": 9.806355490307451,
+     "power": 0.2005782880972009,
+     "phase": "idle",
+     "backend": "none",
+     "picker": "random",
+     "chosen_point": [
+      1144.0,
+      665.0
+     ]
+    }
+   ],
+   "bugs": [
+    "hole_offset"
+   ],
+   "checkpoints": {
+    "60": "cc8e4dc4c8ef81702aa79d03b6dfee7ab31b113c5d9d3a939151da4b9127c7bc",
+    "120": "ba016fc3fa53003ddcee9d8e95e898f8988193de0b63f4bffd815e0cd20bc1a9",
+    "180": "8982164af1d2b186221f82798c72bb583a874a8816a6b486d32b1500f1b5fc1b",
+    "240": "2134a62e8a49f54adceac53cb16850cc710ac8c6fc790fde0bb1a5432ceebfea",
+    "300": "9c048b0717cbe6717d562cc48cd3c101587b64e787273fa9f183fc0c6e75ebfc",
+    "360": "d10d55ee50ff18853b32780dab090cf705e3caedd44e84dc6cfc27373062a2ed",
+    "420": "3c6b319ff74901be73543e9cce440aaf81e73d3dcfd770205856c9903a43c6b2",
+    "480": "ffa126acdd5cd5ad6991e6880502bb10296a4aa2e70a0c8e4a223ca4b8d57144",
+    "540": "819c647809706e4e486b9fc823c375b9e9d96bbe743b504030e798f315571a3b",
+    "600": "dacc5f6c27a1e386fd100739571189d2d38f10a8a9292de28665e4ad78094088",
+    "660": "406333e9134cee5822b69f7312092d353d91bdc9360479f6585a110a85bad4bb",
+    "720": "458262a960b3ce027f2dcbd838db04d2435c69a2d917572af95082edc6b3f0e1",
+    "780": "1cbcba69ca69f43e3b6d8f636825f989c6aa60060153b6a969a0fcb30539518a",
+    "840": "48f2fdf50f48631ad8df2708769cae2c517a8278395ce5e11c90a8af98586d69",
+    "900": "9e732fc649ed5de05241f1fd3594bd7f8141942b5efead822737612eab473d3e",
+    "960": "d4e82a8c9a7c91693233e1b75f7835a4a9b9f9582fa2a3d94980984a0049fea4",
+    "1020": "e4d6774374ecb9f5d67a1cbe108f890dcab37a377dfbdd92d21095a2477bd83c",
+    "1080": "96ec3f50439e1dab6232d2db44f389206202471936a3121da072100ddd1f3636",
+    "1140": "fa36bc0813462dff1f2f1e807bc21886f16bd32f749d0ae712d82dfd72bb7043",
+    "1200": "7f39e3f1c1c8f0f2ee648391ec015bd44517068ff548355e0d38a5edd2ae49c6",
+    "1260": "09a594c6d49521e3d6c2bdc2f2f18280e5d23ba8bb6b28723cb900074b5a821f",
+    "1320": "55fe08b8710cdbeb9cc3ab47abb32073e2165a27e9448fbd1d5938d20c280bb9"
+   }
+  }
+ }
+}

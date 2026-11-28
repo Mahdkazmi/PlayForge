@@ -1,0 +1,77 @@
+[
+ {
+  "frame": "20261126_041337_visual_ball_not_visible_level_04_t6768_73088",
+  "seed": 12349,
+  "look": 1,
+  "ball": [
+   1569.6,
+   307.6
+  ],
+  "original_again_visible": false,
+  "A_other_seeds_missed": 1,
+  "A_errors": 0,
+  "B_other_crops_missed": 1,
+  "B_errors": 0,
+  "seconds": 140.5
+ },
+ {
+  "frame": "20261126_023701_visual_ball_not_visible_level_02_t1341_63904",
+  "seed": 12347,
+  "look": 1,
+  "ball": [
+   1144.8,
+   665.1
+  ],
+  "original_again_visible": true,
+  "A_other_seeds_missed": 2,
+  "A_errors": 0,
+  "B_other_crops_missed": 4,
+  "B_errors": 0,
+  "seconds": 130.8
+ },
+ {
+  "frame": "20261126_051511_visual_ball_not_visible_level_01_t3446_53088",
+  "seed": 12350,
+  "look": 1,
+  "ball": [
+   605.5,
+   666.1
+  ],
+  "original_again_visible": false,
+  "A_other_seeds_missed": 9,
+  "A_errors": 0,
+  "B_other_crops_missed": 0,
+  "B_errors": 0,
+  "seconds": 129.0
+ },
+ {
+  "frame": "20261126_024039_visual_ball_not_visible_level_04_t7241_79616",
+  "seed": 12347,
+  "look": 1,
+  "ball": [
+   1637.3,
+   781.2
+  ],
+  "original_again_visible": false,
+  "A_other_seeds_missed": 9,
+  "A_errors": 0,
+  "B_other_crops_missed": 0,
+  "B_errors": 0,
+  "seconds": 143.8
+ },
+ {
+  "frame": "20261126_053913_visual_ball_not_visible_level_04_t7749_5664",
+  "seed": 12350,
+  "look": 6,
+  "ball": [
+   541.7,
+   383.4
+  ],
+  "original_again_visible": false,
+  "A_other_seeds_missed": 8,
+  "A_errors": 0,
+  "B_other_crops_missed": 4,
+  "B_errors": 0,
+  "seconds": 148.4
+ }
+]

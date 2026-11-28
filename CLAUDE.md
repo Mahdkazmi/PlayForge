@@ -312,6 +312,25 @@ Written and committed before the run, like §6f, so the analysis cannot be fitte
 - **Dashboard (2026-11-27):** the Results tab opens on this comparison (`/api/comparison`, `dashboard/static/comparison.js`), with a switch to the first run (`/#results/before`) and to the Mid-1 baseline (`/#results/mid1`). It shows: the table above, the six planned tests with their verdicts, per-system numbers (first run in grey), sentences worded from the numbers, and a "bugs caught by second" chart for rule and visual bugs. The chart is labelled descriptive: every budget is shown and none is picked (see the shorter-budget discussion: choosing a budget after seeing the times would be fitting). Every number matches this section and §6g.
 - **What to say in the report (replaces §6g's last bullet):** the system catches every planted rule bug except wall_gap in 5/5 seeds, and both visual bugs in 5/5, with no rule false alarms in 90 runs. Rule-bug catches arrive in about 10-57 s of a 180 s budget, with a narrow spread. Learning the split (UCB1) gives no gain over equal turns. On rule bugs, random play is as reliable and not slower on average; our system's added value is the visual inspector plus consistent, reproducible catches, followed by bug reports. wall_gap stays rare for every system (1 seed in 5). Limits: 5 seeds, one game, planted bugs we wrote ourselves.
 
+## 6l. Inspector false alarms: what they are, 2026-11-27 (`harness/inspector_false_alarms.py`, `results/inspector_false_alarms/`)
+
+Diagnosis only; the inspector is unchanged (frozen for Final-1).
+- **All 10 rerun false alarms are "ball_not_visible", and in every frame the ball is plainly visible where the physics puts it** (frames and crops in `results/inspector_false_alarms/`). They are model misses, not rendering problems and not crop or position errors.
+- **They are 5 mistakes, not 10.** Same seed means same play, so the same frame comes up in several conditions; the crop's random shift depends on the look number and the model seed is fixed per run seed (`inspector/<seed>`, configs/model.json). Repeats had byte-identical screenshots and crops, and got the same answer (one frame on level 4, seed 12349, counted 4 times). **The same holds for all looks:** the rerun's 218 non-visual looks are 107 distinct questions (first run: 168 -> 58). Per distinct question the false-alarm rate is 5/107 = 4.7% (rerun) and 5/58 = 8.6% (first run). Asked twice, the same question got a different answer in 1 case per run, so the model is nearly but not fully deterministic. Consequence: the ucb1 vs equal difference in false alarms (7/88 vs 3/130) means nothing, and quote rates per distinct question.
+- **Probe (105 model calls, about 11 min):** for each of the 5 frames, (A) the same crop asked with 10 other model seeds, (B) the frame cropped 10 other ways with the original seed:
+
+| frame | same question again | A: other seeds, missed | B: other crops, missed |
+|---|---|---|---|
+| level 4, seed 12349, open field near the hole (4 repeats) | missed | 1/10 | 1/10 |
+| level 2, seed 12347, ball beside a diagonal wall | found | 2/10 | 4/10 |
+| level 1, seed 12350, open field | missed | 9/10 | 0/10 |
+| level 4, seed 12347, near a corner | missed | 9/10 | 0/10 |
+| level 4, seed 12350, at a push-zone colour edge | missed | 8/10 | 4/10 |
+
+- **Reading:** two kinds of miss. Mostly the exact crop is the problem (3 of 5 crops fail with 8-9 of 10 seeds, while other crops of the same frame mostly work); once it was an unlucky seed (1/10 with other seeds or crops). Nothing visible explains it: the ball is clear in all crops (open field, wall, corner, colour edge). A different crop of the same frame misses 9/50 (18%), much less than the same crop with another seed (29/50, 58%). With 10 tries per frame these are indications, not rates.
+- **What it suggests (FYP-2, not done):** before raising "ball_not_visible", look again with a differently shifted crop and keep the suspicion only if that misses too. From the probe, a second crop would have cleared most of these misses. It is generic (no knowledge of the planted bugs), costs one extra look only when a look flags (about 5% of looks), and should not lose the visual bugs (an invisible ball is missing in every crop; an offset ball is off in every crop), but that must be tested on fresh runs with the plan written first. It would change the frozen system, so not for Final-1. `bug_report.py` already does this for reports (5 looks).
+- **For the report:** the model misses a clearly visible ball in about 5% of distinct looks; these misses are kept in a separate "suspected" list and never counted as bugs; most are tied to the exact zoomed view, so a second look should remove them (FYP-2). Also a method limit: same-seed runs repeat the same model questions, so the inspector's looks are fewer independent samples than the counts suggest.
+
 ## 7. Common commands (Windows, from `harness/`, Ollama running for anything that uses the model)
 
 Every script that starts the game needs the `GODOT` environment variable (or `--godot PATH`), pointing at the Godot 4.7.2 console exe:
