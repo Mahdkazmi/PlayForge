@@ -199,6 +199,56 @@
   </section>
 
   <section id="tab-live" class="view">
+    <div class="seg" role="tablist" aria-label="Which demo">
+      <button class="seg-btn active" data-demo="final1">Final-1 demo</button>
+      <button class="seg-btn" data-demo="mid1">Mid-1 demo</button>
+    </div>
+
+    <div id="live-final1">
+      <div class="intro live-intro">
+        <div>
+          <p class="eyebrow">Final-1 demo · the Coordinator, bug reports, replay, the vision inspector · game windows on screen</p>
+          <h1>Live Run</h1>
+        </div>
+        <div class="mode" id="f1-mode" hidden></div>
+      </div>
+
+      <section class="card control">
+        <div class="checks">
+          <div class="check"><span class="dot"></span><span class="what">Ollama</span><span class="val" id="f1-ollama">checking…</span></div>
+          <div class="check"><span class="dot"></span><span class="what">Model</span><span class="val" id="f1-model">checking…</span></div>
+          <div class="check"><span class="dot"></span><span class="what">Godot</span><span class="val" id="f1-godot">checking…</span></div>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="f1-warmup">Warm up model</button>
+          <button class="ghost" id="f1-replay" disabled>Play last recording</button>
+          <button class="ghost" id="f1-stop" disabled>Stop</button>
+          <button class="primary" id="f1-start" disabled>Start the demo</button>
+        </div>
+        <p class="control-msg" id="f1-msg"></p>
+      </section>
+
+      <ol class="steps five" id="f1-steps"></ol>
+
+      <div class="f1-grid">
+        <div class="f1-main">
+          <section class="card f1-stage" id="f1-stage">
+            <div class="f1-empty">
+              <p class="f1-lead">Five parts, about four minutes. Parts 1, 4 and 5 run the Coordinator exactly as in the evaluation
+                (the frozen code, the evaluation's seeds); each stops a few seconds after its catch, where the evaluation keeps
+                playing for the full 180 s.</p>
+              <ol class="f1-plan" id="f1-plan"></ol>
+            </div>
+          </section>
+        </div>
+        <aside class="card feed-card f1-feed-card">
+          <div class="card-head"><h2>Event log</h2><p class="hint">newest first</p></div>
+          <ol class="feed" id="f1-feed"><li class="feed-empty">Start the demo or play the last recording.</li></ol>
+        </aside>
+      </div>
+    </div>
+
+    <div id="live-mid1" hidden>
     <div class="intro live-intro">
       <div>
         <p class="eyebrow">Mid-1 demo · three short runs, game window on screen</p>
@@ -243,6 +293,7 @@
         <section class="card summary" id="summary" hidden></section>
       </div>
     </div>
+    </div>
   </section>
   <section id="tab-reports" class="view">
     <div class="intro">
@@ -269,6 +320,7 @@
 <script src="/static/comparison.js"></script>
 <script src="/static/coordinator.js"></script>
 <script src="/static/live.js"></script>
+<script src="/static/final1.js"></script>
 <script src="/static/reports.js"></script>
 </body>
 </html>

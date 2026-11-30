@@ -173,6 +173,10 @@ func _fire_due_shots(phase: String, the_tick: int) -> void:
 # --- Live control ---
 
 func _start_control(port: int) -> void:
+	# The harness owns the game: ignore mouse and keyboard on the window, so a stray click cannot
+	# fire an extra shot (seen in a live demo run, 2026-11-28: stroke_mismatch) and Escape cannot
+	# quit the game. Only under --control-port; normal play and --record keep their input.
+	get_tree().root.gui_disable_input = true
 	var server := TCPServer.new()
 	if server.listen(port, "127.0.0.1") != OK:
 		push_error("TestHook: cannot listen on port %d" % port)

@@ -33,12 +33,15 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Body, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.responses import StreamingResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "harness"
 DEMO = HARNESS / "demo_mid1.py"
+DEMO_FINAL1 = HARNESS / "demo_final1.py"
+DEMO_REPORTS = HARNESS / "out" / "demo_reports"  # written by demo_final1.py part 2 (git-ignored)
 REPLAY = HARNESS / "replay_window.py"
 REPORTS = HARNESS / "results" / "bug_reports"
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -116,7 +119,7 @@ def run_state() -> dict:
     if run.kind == "replay" and end and end.get("type") == "replay_end":
         end_status = end.get("status")
     return {"running": run.running(), "name": run.name, "started": run.started, "kind": run.kind,
-            "status": status if run.kind == "demo" else ("running" if run.running() else end_status or "failed")}
+            "status": status if run.kind in ("demo", "final1") else ("running" if run.running() else end_status or "failed")}
 
 
 @router.get("/status")
@@ -154,8 +157,12 @@ def warmup():
 # --- Run control --------------------------------------------------------------
 
 @router.post("/start")
-def start():
+def start(body: dict | None = Body(default=None)):
+    """Start a demo: {"demo": "final1"} runs harness/demo_final1.py; no body (or "mid1") the Mid-1 demo."""
     global RUN
+    which = (body or {}).get("demo", "mid1")
+    if which not in ("mid1", "final1"):
+        raise HTTPException(400, "unknown demo")
     with LOCK:
         if RUN is not None and RUN.running():
             raise HTTPException(409, "a live run is already in progress")
@@ -172,12 +179,14 @@ def start():
         name = datetime.now().strftime("%Y%m%d_%H%M%S") + ".jsonl"
         log = open(RECORDINGS / name.replace(".jsonl", ".log"), "w", encoding="utf-8")
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+        cmd = ([sys.executable, "-u", str(DEMO_FINAL1), "--events", str(RECORDINGS / name)] if which == "final1" else
+               [sys.executable, "-u", str(DEMO), "--clean-shots", str(CLEAN_SHOTS), "--events", str(RECORDINGS / name)])
         proc = subprocess.Popen(
-            [sys.executable, "-u", str(DEMO), "--clean-shots", str(CLEAN_SHOTS), "--events", str(RECORDINGS / name)],
+            cmd,
             cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
             env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
-        RUN = Run(proc, name, log)
-        return {"ok": True, "name": name}
+        RUN = Run(proc, name, log, kind="final1" if which == "final1" else "demo")
+        return {"ok": True, "name": name, "demo": which}
 
 
 @router.post("/replay")
@@ -311,7 +320,7 @@ def _summary(path: Path) -> dict | None:
         return None
     first = next((e for e in events if e["type"] == "run_start"), {})
     summ = next((e for e in events if e["type"] == "summary"), {})
-    return {"name": path.name, "recorded": first.get("recorded"), "seconds": summ.get("seconds"),
+    return {"name": path.name, "demo": first.get("demo", "mid1"), "recorded": first.get("recorded"), "seconds": summ.get("seconds"),
             "results": summ.get("results", []), "events": len(events)}
 
 
@@ -332,6 +341,16 @@ def recording(name: str):
     if _summary(RECORDINGS / name) is None:
         raise HTTPException(409, "that run did not complete")
     return [json.loads(line) for line in (RECORDINGS / name).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+@router.get("/demo-report/{folder}/{name}")
+def demo_report_file(folder: str, name: str):
+    """Files of a report made during the Final-1 demo (part 2)."""
+    d = DEMO_REPORTS / folder
+    if (not re.fullmatch(r"[0-9]{8}_[0-9]{6}_[a-z0-9_]+", folder) or d.parent != DEMO_REPORTS
+            or name not in ("evidence.png", "report.md", "report.json", "minimal_trace.json") or not (d / name).exists()):
+        raise HTTPException(404, "no such file")
+    return FileResponse(d / name)
 
 
 def shutdown() -> None:
