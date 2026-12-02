@@ -2,6 +2,7 @@
 
     python harness/replay_window.py <trace.json> [--bug NAME ...] [--speed 1.0] [--expect-rule R]
                                     [--expect-tick N] [--hold 3] [--events FILE] [--godot PATH]
+                                    [--camera] [--report report.json]
 
 The visual counterpart of monitor_trace.py, for showing a bug report: the same replay (placed start
 if the trace has one, every shot on its recorded tick, then until the ball rests), but in a game
@@ -9,6 +10,13 @@ window and in real time (--speed 0.5 = half speed, so a fast bug can be followed
 same deterministic run, so the monitor flags the rule on the same tick as the report; with
 --expect-tick it says whether it did. After the expected rule fires (any rule if none is given) the
 game keeps running for --hold seconds, then the window closes.
+
+--camera: the "bug camera" for a projector (games/2DGolf/demo_overlay.gd): a ring on the ball's physics
+position and its path; for hole_mismatch the real hole, for out_of_bounds the course edge, for
+impossible_speed the ball's speed; 0.6 s before the report's tick it zooms in on the ball and slows to
+1/4 speed; when the rule fires a large banner gives the monitor's explanation and the game plays on at
+1/10 speed. A visual report zooms on the ball at rest with the report's explanation. Drawing and pacing
+only: the replay and the tick it fires on are the same, and the footer says the overlay is ours.
 
 --events FILE writes one JSON line per event (replay_start, shot, violation, replay_end), used by the
 dashboard's Bug Reports tab. Ctrl+Break (the dashboard's Stop) ends it cleanly and closes the game.
@@ -25,6 +33,32 @@ from invariant_monitor import InvariantMonitor
 
 TICKS_PER_S = 120
 CHUNK = 2  # ticks per paced step (~60 window updates per second at speed 1)
+
+# Bug camera (--camera)
+CAMERA_FOOTER = "Bug camera: drawn by PLAY FORGE from the game's physics state, not part of the game"
+CAMERA_LEAD_TICKS = 72  # 0.6 s of game time before the report's tick: zoom in, slow down
+CAMERA_ZOOM = 2.5
+CAMERA_SLOW, CAMERA_AFTER = 0.25, 0.1  # speed before the tick, and after the rule fired
+CAMERA_HOLD_S = 5.0  # at least this long on the banner
+TITLES = {"hole_mismatch": "Counted as holed, but not in the hole", "out_of_bounds": "The ball left the course",
+          "impossible_speed": "Impossible speed", "never_rests": "The ball never comes to rest",
+          "stroke_mismatch": "Strokes counted wrong", "invalid_state": "Impossible game state"}
+VISUAL = {"sprite_offset": ("The ball is drawn away from where it really is", "the ball is really here"),
+          "ball_invisible": ("The ball is not drawn", "the ball is here, but not drawn")}
+
+
+def camera_setup(rule, bugs, info) -> dict:
+    marks = []
+    if rule == "hole_mismatch" and info.get("hole"):
+        marks.append({"kind": "circle", "x": info["hole"][0], "y": info["hole"][1], "r": 26, "color": "#ffd84d",
+                      "label": "the hole"})
+    if rule == "out_of_bounds" and info.get("course"):
+        c = info["course"]
+        marks.append({"kind": "rect", "x": c["left"], "y": c["top"], "w": c["right"] - c["left"], "h": c["bottom"] - c["top"],
+                      "color": "#ffd84d", "label": "edge of the course"})
+    visual = next((VISUAL[b] for b in bugs if b in VISUAL), None) if not rule else None
+    return {"clear": True, "follow": True, "trail": True, "speed": rule in ("impossible_speed", "never_rests"),
+            "marks": marks, "ball_label": visual[1] if visual else "ball (physics position)", "footer": CAMERA_FOOTER}
 
 
 class Events:
@@ -79,13 +113,23 @@ class PacedEnv(GolfEnv):
 
 
 def replay(trace: dict, bugs, speed: float, expect_rule: str | None, expect_tick: int | None,
-           hold_s: float, ev: Events, godot: str | None = None) -> str:
+           hold_s: float, ev: Events, godot: str | None = None, camera: bool = False, report: dict | None = None) -> str:
     monitor = InvariantMonitor()
     seen = 0
-    state = {"fired_at": None}
+    state = {"fired_at": None, "env": None, "zoomed": False}
+    if camera:
+        hold_s = max(hold_s, CAMERA_HOLD_S)
+
+    def overlay(**config):
+        if camera and state["env"] is not None:
+            state["env"]._call({"cmd": "overlay", "config": config}, feed=False)
 
     def on_tick(snapshot):
         nonlocal seen
+        if camera and expect_tick is not None and not state["zoomed"] and snapshot["tick"] >= expect_tick - CAMERA_LEAD_TICKS:
+            state["zoomed"] = True
+            state["env"].speed = speed * CAMERA_SLOW
+            overlay(zoom=CAMERA_ZOOM)
         for v in monitor.violations[seen:]:
             x, y = v["snapshot"]["ball_position"]
             ev.emit("violation", rule=v["rule"], tick=v["tick"], position=[round(x, 1), round(y, 1)],
@@ -93,6 +137,12 @@ def replay(trace: dict, bugs, speed: float, expect_rule: str | None, expect_tick
                     same_tick=(None if expect_tick is None else v["tick"] == expect_tick))
             if state["fired_at"] is None and (expect_rule is None or v["rule"] == expect_rule):
                 state["fired_at"] = time.perf_counter()
+                if camera:
+                    same = expect_tick is not None and v["tick"] == expect_tick
+                    state["env"].speed = speed * CAMERA_AFTER
+                    overlay(zoom=CAMERA_ZOOM, banner={
+                        "title": f"Bug: {TITLES.get(v['rule'], v['rule'])}  ({v['rule']})",
+                        "sub": v["explanation"] + (f".  Fired on tick {v['tick']}, the same tick as the bug report." if same else "")})
         seen = len(monitor.violations)
         if state["fired_at"] is not None and time.perf_counter() - state["fired_at"] >= hold_s:
             raise Stop()
@@ -100,6 +150,9 @@ def replay(trace: dict, bugs, speed: float, expect_rule: str | None, expect_tick
     status = "complete"
     with PacedEnv(speed, on_tick, godot=godot, bugs=list(bugs), monitor=monitor) as env:
         obs = env.reset(seed=trace["seed"], level=trace["level"], trace_path=OUT / "env_traces" / "replay_window.json")
+        state["env"] = env
+        if camera:
+            overlay(**camera_setup(expect_rule, bugs, env.level_info))
         ev.emit("replay_start", level=env.level_info["level"], seed=trace["seed"], bugs=list(bugs), speed=speed,
                 shots=len(trace["shots"]), start=trace.get("start"), expect_rule=expect_rule, expect_tick=expect_tick)
         try:
@@ -124,6 +177,11 @@ def replay(trace: dict, bugs, speed: float, expect_rule: str | None, expect_tick
                 env.wait_ticks(TICKS_PER_S)
             if state["fired_at"] is None:  # nothing fired (e.g. a visual bug: look at the ball): show the rest for --hold s
                 ev.emit("at_rest", tick=env.state()[0]["tick"])
+                visual = next((VISUAL[b] for b in bugs if b in VISUAL), None)
+                if visual:
+                    overlay(zoom=CAMERA_ZOOM, banner={"title": f"Visual bug: {visual[0]}", "color": "#ffd84d",
+                                                      "sub": ((report or {}).get("explanation") or "") +
+                                                      "  No rule can see this; the vision inspector did."})
                 env.wait_ticks(int(TICKS_PER_S * speed * hold_s))
             elif state["fired_at"] is not None:  # rule fired as the ball came to rest: still show it for a moment
                 env.wait_ticks(int(TICKS_PER_S * speed * max(0.0, hold_s - (time.perf_counter() - state["fired_at"]))))
@@ -148,13 +206,16 @@ def main() -> None:
     ap.add_argument("--hold", type=float, default=3.0, help="seconds to keep the game running after the rule fires")
     ap.add_argument("--events", default=None)
     ap.add_argument("--godot", default=None)
+    ap.add_argument("--camera", action="store_true", help="bug camera for a projector (overlay, zoom, slow motion)")
+    ap.add_argument("--report", type=Path, default=None, help="the report.json, for the camera's text")
     args = ap.parse_args()
     if hasattr(signal, "SIGBREAK"):  # Windows: Ctrl+Break from the dashboard's Stop button
         def _stop(*_):
             raise KeyboardInterrupt
         signal.signal(signal.SIGBREAK, _stop)
     replay(json.loads(args.trace.read_text(encoding="utf-8")), args.bug, max(0.05, args.speed), args.expect_rule,
-           args.expect_tick, args.hold, Events(args.events), args.godot)
+           args.expect_tick, args.hold, Events(args.events), args.godot, camera=args.camera,
+           report=json.loads(args.report.read_text(encoding="utf-8")) if args.report else None)
 
 
 if __name__ == "__main__":

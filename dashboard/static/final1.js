@@ -13,15 +13,42 @@
     inspector: { name: "Vision inspector", color: "#e4f222", what: "the vision model checks a screenshot for visual bugs" },
   };
   const arm = (a) => ARMS[a] || { name: a, color: "#8a8f98", what: "" };
+  // [part, kind, title, what]; a run's own plan (run_start.plan) replaces it, e.g. for the panel's choice
   const PLAN = [
-    [1, "The Coordinator finds a rule bug", "UCB1 splits a 180 s budget between three agents; the Invariant Monitor catches hole_offset."],
-    [2, "The catch becomes a bug report", "Confirm, minimise to the fewest shots, 3 exact replays, a control without the bug, noise."],
-    [3, "The report replayed in the game", "One window, real time: the monitor must fire on the report's exact tick."],
-    [4, "The vision inspector finds a visual bug", "sprite_offset: the ball is drawn away from where the physics puts it. No rule can see it."],
-    [5, "The clean game: no false alarms", "No bug planted: nothing should fire."],
+    [1, "coord", "The Coordinator finds a rule bug", "UCB1 splits a 180 s budget between three agents; the Invariant Monitor catches hole_offset."],
+    [2, "report", "The catch becomes a bug report", "Confirm, minimise to the fewest shots, 3 exact replays, a control without the bug, noise."],
+    [3, "replay", "The report replayed in the game", "One window, real time: the monitor must fire on the report's exact tick."],
+    [4, "coord", "The vision inspector finds a visual bug", "sprite_offset: the ball is drawn away from where the physics puts it. No rule can see it."],
+    [5, "coord", "The clean game: no false alarms", "No bug planted: nothing should fire."],
   ];
+  const RULE_OF = { hole_offset: "hole_mismatch", fast_wall_shot: "impossible_speed", wall_gap: "out_of_bounds" };
 
-  const F = { mode: "idle", source: null, token: 0, status: null, recs: [], parts: {}, cur: null, view: null, P: {}, looking: null, timer: null };
+  const F = { mode: "idle", source: null, token: 0, status: null, recs: [], parts: {}, cur: null, view: null, P: {}, looking: null, timer: null,
+    plan: PLAN, pick: null, evalRuns: null };
+
+  // The evaluation's own result for a condition and seed (UCB1, the rerun of §6k), from /api/runs: shown next to a live run.
+  async function loadEval() {
+    try {
+      const d = await (await fetch("/api/runs")).json();
+      F.evalRuns = ((d.after || {}).runs || []).filter((r) => r.system === "ucb1");
+    } catch (e) { F.evalRuns = []; }
+    pickExpect();
+    render();
+  }
+  function evalOf(bug, seed) {
+    const rows = (F.evalRuns || []).filter((r) => r.condition === (bug || "clean"));
+    return { one: rows.find((r) => r.seed === seed), rows };
+  }
+  function expectText(bug, seed, budget) {
+    if (!F.evalRuns) return "";
+    const { one, rows } = evalOf(bug, seed);
+    if (!one) return "";
+    if (!bug || bug === "clean") return `In the evaluation, the clean game had <b>0 rule false alarms</b> in all 15 runs.`;
+    const caught = rows.filter((r) => r.caught_s !== null).map((r) => r.caught_s);
+    const span = caught.length ? ` · caught in ${caught.length} of ${rows.length} seeds (${caught.length === 1 ? f1(caught[0]) : f1(Math.min(...caught)) + "–" + f1(Math.max(...caught))} s)` : ` · not caught in any of the ${rows.length} seeds`;
+    return one.caught_s !== null ? `In the evaluation (UCB1, seed ${seed}): <b>caught at ${f1(one.caught_s)} s</b>${span}.`
+      : `In the evaluation (UCB1, seed ${seed}): <b>not caught in ${f1(budget || 180)} s</b>${span}.`;
+  }
 
   // ---- which demo (Final-1 default, Mid-1 behind the switch: #live/mid1) ----
   function showDemo(which, push = true) {
@@ -64,6 +91,7 @@
     const s = F.status;
     const busy = F.mode !== "idle" || (s && s.run && s.run.running);
     $("f1-start").disabled = busy || !s || !s.ollama.ok || !s.godot.ok;
+    $("f1-pick-start").disabled = $("f1-start").disabled;
     $("f1-stop").disabled = !busy;
     $("f1-replay").disabled = busy || !F.recs.length;
     $("f1-warmup").disabled = !s || !s.ollama.ok;
@@ -73,6 +101,8 @@
   function msg(text, bad = false) { $("f1-msg").textContent = text || ""; $("f1-msg").classList.toggle("bad", bad); }
 
   function setMode(mode, label) {
+    // a run starting: bring the parts and the stage to the top of the screen (on a projector the controls are not needed)
+    if (F.mode === "idle" && mode !== "idle" && !$("live-final1").hidden) $("f1-steps").scrollIntoView({ behavior: "smooth", block: "start" });
     F.mode = mode;
     const m = $("f1-mode");
     m.hidden = !label;
@@ -95,7 +125,30 @@
   $("f1-start").addEventListener("click", async () => {
     const s = await refresh();
     if (s && !s.model.loaded) msg("Note: the model is cold, so the inspector's first look will take about 25 s. Warm it up first next time.");
-    const r = await fetch("/api/live/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ demo: "final1" }) });
+    const r = await fetch("/api/live/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ demo: "final1", show_games: $("f1-show-games").checked }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { msg(d.detail || "Could not start", true); return; }
+    if (s && s.model.loaded) msg("");
+    connect(d.name);
+  });
+
+  function pickExpect() {
+    const bug = $("f1-pick-bug").value, seed = Number($("f1-pick-seed").value);
+    const t = expectText(bug, seed, 180), miss = bug !== "clean" && /not caught/.test(t.split("·")[0]);
+    const after = bug === "clean" ? "60 s of play; nothing should fire." : RULE_OF[bug] ? "If it is caught, the bug report is made and replayed in the game right after."
+      : "Visual bug: only the vision inspector can see it (a suspicion, never a confirmed bug).";
+    $("f1-pick-expect").className = "pick-expect" + (miss ? " warn" : "");
+    $("f1-pick-expect").innerHTML = (t ? t + " " : "") + after + (miss ? " A miss is shown as a miss." : "") +
+      ` <span class="dim">Rounds are timed on the clock, so live catch times vary with the PC's load.</span>`;
+  }
+  $("f1-pick-bug").addEventListener("change", pickExpect);
+  $("f1-pick-seed").addEventListener("change", pickExpect);
+
+  $("f1-pick-start").addEventListener("click", async () => {
+    const s = await refresh();
+    if (s && !s.model.loaded) msg("Note: the model is cold, so the inspector's first look will take about 25 s.");
+    const body = { demo: "pick", bug: $("f1-pick-bug").value, seed: Number($("f1-pick-seed").value), show_games: $("f1-show-games").checked };
+    const r = await fetch("/api/live/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { msg(d.detail || "Could not start", true); return; }
     if (s && s.model.loaded) msg("");
@@ -111,10 +164,13 @@
 
   $("f1-replay").addEventListener("click", () => playLast());
 
-  async function playLast() {
-    if (!F.recs.length) return;
-    const rec = F.recs[0];
-    const events = await (await fetch("/api/live/recordings/" + encodeURIComponent(rec.name))).json();
+  async function playLast(name) {
+    // name: a given recording (#live/play/<name>, e.g. a run of the panel's choice); default: the last complete demo
+    const rec = name ? { name, recorded: name.replace(/^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)\.jsonl$/, "$1-$2-$3 $4:$5:$6") } : F.recs[0];
+    if (!rec) return;
+    const r = await fetch("/api/live/recordings/" + encodeURIComponent(rec.name));
+    if (!r.ok) { msg(`No complete recording ${rec.name}`, true); return; }
+    const events = await r.json();
     reset();
     const token = ++F.token;
     setMode("playback", `Playback · recorded ${rec.recorded}`);
@@ -147,7 +203,7 @@
   // ---- state from events ----
   function reset() {
     F.parts = {};
-    PLAN.forEach(([k, title]) => (F.parts[k] = { title, state: "pending", result: "" }));
+    F.plan.forEach(([k, , title]) => (F.parts[k] = { title, state: "pending", result: "" }));
     F.cur = null;
     F.P = {};
     $("f1-feed").innerHTML = "";
@@ -171,6 +227,8 @@
     const P = k ? (F.P[k] = F.P[k] || { rounds: [] }) : null;
     switch (ev.type) {
       case "run_start":
+        F.plan = ev.plan || PLAN;
+        F.pick = ev.pick || null;
         reset();
         feed(`Demo started · ${esc(ev.recorded)}`, "dim");
         break;
@@ -178,7 +236,7 @@
         F.cur = k;
         F.view = null;  // follow the running part again
         F.parts[k].state = "active";
-        Object.assign(P, { bug: ev.bug, seed: ev.seed, budget: ev.budget, t0: ev.t });
+        Object.assign(P, { bug: ev.bug, seed: ev.seed, budget: ev.budget, t0: ev.t, kind: ev.role || kindOf(k) });
         feed(`<b>Part ${k}:</b> ${esc(ev.title)}`);
         break;
       case "coordinator_start":
@@ -217,8 +275,17 @@
         feed(`<b>Caught: ${esc(ev.finding[0] === "rule" ? ev.finding[1] : "visual: " + ev.finding[1].replace(/_/g, " "))}</b> on ${LEVEL(ev.finding[2])}` +
           ` · ${f1(ev.seconds)} s into the ${f1(P.budget)} s budget, round ${ev.round}`, "hit");
         break;
+      case "part_skip":
+        F.parts[k].state = "skipped";
+        F.parts[k].result = "skipped: nothing caught";
+        feed(`Part ${k} skipped: ${esc(ev.reason)}`, "dim");
+        break;
       case "coordinator_end":
         P.end = ev;
+        if (P.bug && P.bug !== "clean" && !ev.caught) {
+          F.parts[k].result = `not caught in ${f1(ev.spent)} s`;
+          feed(`Not caught: <b>${esc(P.bug)}</b> stayed hidden for the whole ${f1(ev.spent)} s budget`, "bad");
+        }
         if (!P.bug || P.bug === "clean") {
           const nv = (ev.violations || []).length, ns = (ev.suspicions || []).length;
           F.parts[k].result = `${nv} violations · ${ns} suspicions`;
@@ -280,10 +347,11 @@
 
   // ---- drawing ----
   function steps() {
-    $("f1-steps").innerHTML = PLAN.map(([k, title]) => {
+    $("f1-steps").className = "steps " + (F.plan.length === 5 ? "five" : "n" + Math.min(F.plan.length, 3));
+    $("f1-steps").innerHTML = F.plan.map(([k, , title]) => {
       const p = F.parts[k] || { state: "pending", result: "" };
       const shown = (F.view ?? F.cur) === k;
-      return `<li class="step ${p.state === "active" ? "active" : p.state === "done" ? "done ok" : ""}${shown ? " shown" : ""}${F.P[k] ? " clickable" : ""}" data-k="${k}"` +
+      return `<li class="step ${p.state === "active" ? "active" : p.state === "done" ? "done " + (/not caught|did not fire/.test(p.result) ? "bad" : "ok") : p.state === "skipped" ? "skipped" : ""}${shown ? " shown" : ""}${F.P[k] ? " clickable" : ""}" data-k="${k}"` +
         `${F.P[k] ? ' title="Show this part"' : ""}><span class="n">Part ${k}</span>` +
         `<span class="t">${esc(title)}</span><span class="r">${esc(p.result || (p.state === "active" ? "running…" : ""))}</span></li>`;
     }).join("");
@@ -300,24 +368,29 @@
   function render() {
     const k = F.view ?? F.cur;
     if (!k) {
-      $("f1-stage").innerHTML = `<div class="f1-empty"><p class="f1-lead">Five parts, about four minutes. Parts 1, 4 and 5 run the Coordinator exactly as in the evaluation
+      $("f1-stage").innerHTML = `<div class="f1-empty"><p class="f1-lead">Five parts, about four minutes, or your own choice of bug and seed (above). Parts 1, 4 and 5 run the Coordinator exactly as in the evaluation
         (the frozen code, the evaluation's seeds); each stops a few seconds after its catch, where the evaluation keeps playing for the full 180 s.</p>
-        <ol class="f1-plan">${PLAN.map(([n, t, d]) => `<li><span class="n">${n}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol></div>`;
+        <ol class="f1-plan">${PLAN.map(([n, , t, d]) => `<li><span class="n">${n}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol></div>`;
       return;
     }
     const P = F.P[k] || {};
-    let html = `<p class="eyebrow">Part ${k} of 5${F.view && F.view !== F.cur ? ` · looking back${F.cur ? ` (part ${F.cur} is ${F.parts[F.cur].state === "active" ? "running" : "done"}; click it to follow)` : ""}` : ""}</p><h2 class="f1-h">${esc(F.parts[k].title)}</h2>`;
+    let html = `<p class="eyebrow">${F.pick ? "Your choice · " : ""}Part ${k} of ${F.plan.length}${F.view && F.view !== F.cur ? ` · looking back${F.cur ? ` (part ${F.cur} is ${F.parts[F.cur].state === "active" ? "running" : "done"}; click it to follow)` : ""}` : ""}</p><h2 class="f1-h">${esc(F.parts[k].title)}</h2>`;
+    const kind = P.kind || kindOf(k);
     if (P.coord) html += coordView(P, k);
-    else if (k === 2) html += reportView(P);
-    else if (k === 3) html += replayView(P);
+    else if (kind === "report") html += reportView(P);
+    else if (kind === "replay") html += replayView(P);
     $("f1-stage").innerHTML = html;
   }
+
+  function kindOf(k) { return (F.plan.find((x) => x[0] === k) || [])[1]; }
 
   function coordView(P, k) {
     const exp = !P.expected ? "No bug planted: the monitor should flag nothing."
       : P.expected[0] === "rule" ? `Planted: <code>${esc(P.bug)}</code> · the Invariant Monitor's rule <code>${esc(P.expected[1])}</code> should fire.`
       : `Planted: <code>${esc(P.bug)}</code> · a drawing bug: only the vision inspector can see it.`;
     let h = `<p class="f1-sub">${exp} <span class="dim">UCB1 · seed ${P.seed} · budget ${f1(P.budget)} s</span></p>`;
+    const ex = expectText(P.bug, P.seed, P.budget);
+    if (ex) h += `<p class="f1-expect">${ex} <span class="dim">Live times differ a little: rounds are timed on the clock.</span></p>`;
     // timeline
     const end = Math.max(P.budget || 180, P.spent || 0);
     const pct = (s) => (100 * s) / end;
@@ -360,11 +433,15 @@
     if (P.catch) {
       const c = P.catch, rule = c.finding[0] === "rule";
       const v = (c.violations || []).filter((x) => rule && x.rule === c.finding[1]);
-      h += `<div class="f1-catch"><p class="big">Caught: ${esc(rule ? c.finding[1] : "ball drawn off")} <span>on ${LEVEL(c.finding[2])}</span></p>
+      h += `<div class="f1-catch"><p class="big">Caught: ${esc(rule ? c.finding[1] : String(c.finding[1]).replace(/_/g, " "))} <span>on ${LEVEL(c.finding[2])}</span></p>
         <p>${f1(c.seconds)} s into the ${f1(P.budget)} s budget · round ${c.round} · ${esc(arm((P.rounds.find((r) => r.round === c.round) || {}).arm).name)}</p>
         ${v.length ? `<p class="dim">${esc(v[0].explanation)}</p>` : ""}
         <p class="note">${rule ? "A confirmed bug: a deterministic rule fired." : "A suspicion: the vision model's finding, kept in its own list, never counted as a confirmed bug."}
         The demo ends the part here; the evaluation keeps playing for the full budget.</p></div>`;
+    } else if (P.end && P.bug && P.bug !== "clean") {
+      h += `<div class="f1-catch bad"><p class="big">Not caught in ${f1(P.end.spent)} s</p>
+        <p>${P.end.rounds} rounds · ${f1((P.end.coverage || {}).cell_coverage)}% of cells covered · ${(P.end.violations || []).length} rule violations</p>
+        <p class="note">The planted bug stayed hidden for this seed and budget. Misses are part of the results: the evaluation reports every seed.</p></div>`;
     } else if (P.end && (!P.bug || P.bug === "clean")) {
       const nv = (P.end.violations || []).length, ns = (P.end.suspicions || []).length;
       h += `<div class="f1-catch ${nv ? "bad" : "calm"}"><p class="big">${nv} rule violations · ${ns} model suspicions</p>
@@ -416,9 +493,15 @@
 
   // ---- start ----
   reset();
+  loadEval();
   refresh().then((s) => {
     if (s && s.run && s.run.running && s.run.kind === "final1") connect(s.run.name);
     else if (location.hash === "#live/play") playLast();  // fallback link: play the last complete recording, no game or model needed
+    else if (location.hash.startsWith("#live/play/")) playLast(decodeURIComponent(location.hash.slice(11)));
   });
-  setInterval(() => { if (F.mode === "idle" && !document.hidden) refresh(); }, 5000);
+  setInterval(async () => {
+    if (F.mode !== "idle" || document.hidden) return;
+    const s = await refresh();  // a run started elsewhere (another tab, the command line via the API): follow it
+    if (s && s.run && s.run.running && s.run.kind === "final1" && F.mode === "idle" && !$("live-final1").hidden) connect(s.run.name);
+  }, 3000);
 })();

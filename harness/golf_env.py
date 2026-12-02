@@ -63,6 +63,21 @@ def godot_version(godot: str | None = None) -> str | None:
 
 START_ATTEMPTS = 3
 
+# Live demo only: PLAYFORGE_WINDOW="x,y" opens every game window with its top-left corner at (x, y) on the
+# screen and brings the window that shoots to the front (the dashboard sets it for its runs). Position
+# only: the size stays 1280x720, because a smaller window also makes the screenshots smaller (checked
+# 2026-11-30: 1280x720 -> 855x481), which would change what the vision inspector sees.
+WINDOW_ENV = "PLAYFORGE_WINDOW"
+
+
+def window_position() -> tuple[int, int] | None:
+    raw = os.environ.get(WINDOW_ENV, "").strip()
+    try:
+        x, y = (int(v) for v in raw.split(","))
+        return x, y
+    except ValueError:
+        return None
+
 # Where recent screenshots came from, so evidence for a visual finding can be replayed: frame_context(png).
 _FRAMES: list[tuple[bytes, dict]] = []
 _FRAMES_LOCK = __import__("threading").Lock()
@@ -132,7 +147,19 @@ class GolfEnv:
         self._log_path = OUT / f"godot_env_{port}.log"
         cmd = [self.godot, "--fixed-fps", "120", "--path", str(GAME)]
         cmd += ["--resolution", "1280x720"] if render else ["--headless"]
+        if render:
+            # A rendered game advances one physics tick per drawn frame, so with vsync its speed is the monitor's
+            # refresh rate (measured 2026-12-01: 165 ticks/s here, 60 on a 60 Hz screen; off: ~2000). The
+            # Coordinator's rounds are wall-clock time, so that would make results depend on whether the screen
+            # is on: the evaluation ran unthrottled (round 1 of ucb1 hole_offset 12347: 498 cells, reproduced
+            # exactly with vsync off; 80 with vsync on). Frames and physics are unchanged; only waiting goes.
+            cmd.append("--disable-vsync")
+        demo_window = window_position() if render else None
+        if demo_window:  # the window's first position, before the game runs (x is kept; Godot puts y at the top here,
+            cmd += ["--position", f"{demo_window[0]},0"]  # the game moves it to y itself): no splash flashing elsewhere
         cmd += ["--", f"--control-port={port}"]
+        if demo_window:  # live demo only: every game window at one fixed spot, the shooting one in front
+            cmd.append(f"--demo-window={demo_window[0]},{demo_window[1]}")
         if bugs:
             cmd.append("--bug=" + ",".join(bugs))
         self._log = open(self._log_path, "w")

@@ -54,10 +54,13 @@ var _hit_pos: Vector2 = Vector2.ZERO # ball centre at that contact
 const SAMPLE_COLUMNS: Array = ["tick", "x", "y", "vx", "vy", "sleeping", "in_hole", "shot_count", "shots_fired",
 	"shot_power", "shot_ix", "shot_iy", "shot_v0x", "shot_v0y", "hit_speed", "hit_x", "hit_y"]
 var _samples: Array = []
+var _overlay: Node = null # bug camera (demo_overlay.gd), created by the "overlay" command
+var _raise_on_shot: bool = false # --demo-window=x,y (live demo only): bring this window to the front when it shoots
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--record="): start_recording(arg.trim_prefix("--record="))
+		elif arg.begins_with("--demo-window="): _place_demo_window(arg.trim_prefix("--demo-window="))
 		elif arg.begins_with("--control-port="): _start_control(int(arg.trim_prefix("--control-port=")))
 
 func _physics_process(_delta: float) -> void:
@@ -172,6 +175,24 @@ func _fire_due_shots(phase: String, the_tick: int) -> void:
 
 # --- Live control ---
 
+# Live demo only (--demo-window=x,y): every game window opens with its game area's top-left corner at (x, y)
+# on the main screen, and the one that shoots comes to the front (several agents' games share the spot).
+# Always-on-top on and off raises the window without taking keyboard focus. Placement and order only:
+# the size, the game, its physics and its screenshots are unchanged. (Godot's own --position cannot be
+# used: it keeps the window at the top of the screen, sized by the project's 1620 px default height.)
+func _place_demo_window(xy: String) -> void:
+	var p := xy.split(",")
+	if p.size() != 2: return
+	# (x, y) counts from the main screen's top-left; Godot counts from the top-left of all screens together
+	get_window().position = DisplayServer.screen_get_position(DisplayServer.get_primary_screen()) + Vector2i(int(p[0]), int(p[1]))
+	_raise_on_shot = true
+
+func _raise_window() -> void:
+	var w := get_window()
+	if w.always_on_top: return
+	w.always_on_top = true
+	w.always_on_top = false
+
 func _start_control(port: int) -> void:
 	# The harness owns the game: ignore mouse and keyboard on the window, so a stray click cannot
 	# fire an extra shot (seen in a live demo run, 2026-11-28: stroke_mismatch) and Escape cannot
@@ -241,6 +262,7 @@ func _handle(cmd: Dictionary) -> void:
 			cmd["fired"] = _shots_fired > before
 			_shot_meta = {}
 			if cmd.fired: _last_shot_tick = tick
+			if cmd.fired && _raise_on_shot: _raise_window()
 			# Advance until the shot shows in the ball's state: one tick, or two if the
 			# ball was asleep (a sleeping body only reports its new velocity a tick later).
 			cmd["until"] = tick + (2 if was_sleeping && cmd.fired else 1)
@@ -274,6 +296,18 @@ func _handle(cmd: Dictionary) -> void:
 			_pending = cmd
 		"state":
 			_reply_state({"ok": true})
+		"overlay":
+			# Bug camera for replays of bug reports (demo_overlay.gd); draws and zooms only, sent only by
+			# harness/replay_window.py. Needs a window.
+			if DisplayServer.get_name() == "headless":
+				_send({"ok": false, "error": "the overlay needs rendering"})
+				return
+			if _overlay == null:
+				_overlay = load("res://demo_overlay.gd").new() # loaded only when asked for
+				_overlay.hook = self
+				add_child(_overlay)
+			_overlay.apply(cmd.get("config", {}))
+			_send({"ok": true})
 		"clear_paths":
 			# For each point: how far (0..1) the ball can travel in a straight line toward it
 			# before touching a wall, an obstacle or (unless "zones": false) a push zone

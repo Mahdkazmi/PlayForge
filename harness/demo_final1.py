@@ -1,6 +1,7 @@
 """Final-1 live demo: the Coordinator, bug reports, replay, the vision inspector and the clean game.
 
     python harness/demo_final1.py [--parts 1,2,3,4,5] [--events FILE] [--godot PATH]
+    python harness/demo_final1.py --pick BUG --seed SEED [--events FILE]     (the panel's choice)
 
 Needs Godot ($GODOT) and Ollama with qwen3-vl:4b (parts 4-5 use the vision inspector). About 4-5 min.
 
@@ -19,6 +20,11 @@ final1-agents-frozen), unchanged. The demo only wraps the functions run() calls 
 team_state, Inspector.look) to report what happens, and ends a part early after the catch (the
 evaluation always spends the full 180 s; the page says so). Seeds are the evaluation's.
 
+--pick BUG --seed SEED: the panel's choice. The Coordinator (UCB1) on any condition of the evaluation
+(hole_offset, fast_wall_shot, wall_gap, sprite_offset, ball_invisible, clean) with any of its seeds and
+the evaluation's full 180 s budget (60 s for the clean game). A caught rule bug then becomes a bug
+report and is replayed (parts 2 and 3, as above); a miss is shown as a miss.
+
 --events FILE writes one JSON line per event for the dashboard's Live Run tab. Ctrl+Break stops cleanly.
 """
 
@@ -34,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bug_report  # noqa: E402
 import coordinator  # noqa: E402
+import demo_windows  # noqa: E402
 import inspector as inspector_mod  # noqa: E402
 import replay_window  # noqa: E402
 from golf_env import OUT  # noqa: E402
@@ -42,12 +49,34 @@ from inspector_check import crop_around  # noqa: E402
 HOLD_S = 3.0  # seconds the game windows stay up after a catch
 PAUSE_S = {2: 8.0}  # seconds the page keeps a finished part on screen before the next starts (default 4)
 PARTS = {
-    1: {"title": "The Coordinator finds a rule bug", "bug": "hole_offset", "seed": 12347, "budget": 180.0},
-    2: {"title": "The catch becomes a bug report"},
-    3: {"title": "The report replayed in the game"},
-    4: {"title": "The vision inspector finds a visual bug", "bug": "sprite_offset", "seed": 12346, "budget": 180.0},
-    5: {"title": "The clean game: no false alarms", "bug": None, "seed": 12346, "budget": 30.0},
+    1: {"kind": "coord", "title": "The Coordinator finds a rule bug", "bug": "hole_offset", "seed": 12347, "budget": 180.0,
+        "what": "UCB1 splits a 180 s budget between three agents; the Invariant Monitor catches hole_offset."},
+    2: {"kind": "report", "title": "The catch becomes a bug report",
+        "what": "Confirm, minimise to the fewest shots, 3 exact replays, a control without the bug, noise."},
+    3: {"kind": "replay", "title": "The report replayed in the game",
+        "what": "One window, real time: the monitor must fire on the report's exact tick."},
+    4: {"kind": "coord", "title": "The vision inspector finds a visual bug", "bug": "sprite_offset", "seed": 12346, "budget": 180.0,
+        "what": "sprite_offset: the ball is drawn away from where the physics puts it. No rule can see it."},
+    5: {"kind": "coord", "title": "The clean game: no false alarms", "bug": None, "seed": 12346, "budget": 30.0,
+        "what": "No bug planted: nothing should fire."},
 }
+# The panel's choice (--pick): the conditions and seeds of the evaluation (CLAUDE.md §6j/§6k), nothing else.
+PICK_BUGS = ["hole_offset", "fast_wall_shot", "wall_gap", "sprite_offset", "ball_invisible", "clean"]
+PICK_SEEDS = [12346, 12347, 12348, 12349, 12350]
+CLEAN_PICK_BUDGET = 60.0
+
+
+def pick_parts(bug: str, seed: int) -> dict:
+    rules, _anomalies, _visual = coordinator.answer_key()
+    clean = bug == "clean"
+    parts = {1: {"kind": "coord", "title": "The Coordinator on the panel's choice", "bug": None if clean else bug, "seed": seed,
+                 "budget": CLEAN_PICK_BUDGET if clean else 180.0,
+                 "what": (f"No bug planted, seed {seed}, {CLEAN_PICK_BUDGET:.0f} s: nothing should fire." if clean else
+                          f"{bug}, seed {seed}, the full 180 s budget of the evaluation.")}}
+    if bug in rules:
+        parts[2] = {**PARTS[2], "what": "If caught: " + PARTS[2]["what"][0].lower() + PARTS[2]["what"][1:]}
+        parts[3] = dict(PARTS[3])
+    return parts
 DEMO_REPORTS = OUT / "demo_reports"
 
 
@@ -186,7 +215,18 @@ def report_part(rule: str, godot) -> Path | None:
 def replay_part(folder: Path, godot) -> None:
     rep = json.loads((folder / "report.json").read_text(encoding="utf-8"))
     trace = json.loads((folder / "minimal_trace.json").read_text(encoding="utf-8"))
-    replay_window.replay(trace, rep["bugs"], 1.0, rep["rule"], rep.get("violation_tick"), 3.0, EV, godot)
+    import os
+    agents_at = os.environ.get("PLAYFORGE_WINDOW")
+    if os.environ.get("PLAYFORGE_REPLAY_WINDOW"):  # the dashboard: replay on top in the middle, agents' games stay off-screen
+        os.environ["PLAYFORGE_WINDOW"] = os.environ["PLAYFORGE_REPLAY_WINDOW"]
+    try:
+        replay_window.replay(trace, rep["bugs"], 1.0, rep["rule"], rep.get("violation_tick"), 3.0, EV, godot,
+                             camera=True, report=rep)  # bug camera: overlay, zoom, slow motion (drawing and pacing only)
+    finally:
+        if agents_at is None:
+            os.environ.pop("PLAYFORGE_WINDOW", None)
+        else:
+            os.environ["PLAYFORGE_WINDOW"] = agents_at
 
 
 def main() -> None:
@@ -195,33 +235,50 @@ def main() -> None:
     ap.add_argument("--parts", default="1,2,3,4,5")
     ap.add_argument("--events", default=None)
     ap.add_argument("--godot", default=None)
+    ap.add_argument("--pick", default=None, choices=PICK_BUGS, help="the panel's choice: run this condition (with --seed)")
+    ap.add_argument("--seed", type=int, default=None, choices=PICK_SEEDS)
     args = ap.parse_args()
+    if args.pick and args.seed is None:
+        ap.error("--pick needs --seed")
     EV = Events(args.events)
     if hasattr(signal, "SIGBREAK"):  # Windows: Ctrl+Break from the dashboard's Stop button
         def _stop(*_):
             raise KeyboardInterrupt
         signal.signal(signal.SIGBREAK, _stop)
-    parts = [int(x) for x in args.parts.split(",") if x.strip()]
-    EV.emit("run_start", demo="final1", recorded=time.strftime("%Y-%m-%d %H:%M:%S"), parts=parts,
-            titles={k: PARTS[k]["title"] for k in parts})
-    results, folder = [], None
+    plan = pick_parts(args.pick, args.seed) if args.pick else PARTS
+    parts = list(plan) if args.pick else [int(x) for x in args.parts.split(",") if x.strip()]
+    EV.emit("run_start", demo="pick" if args.pick else "final1", recorded=time.strftime("%Y-%m-%d %H:%M:%S"), parts=parts,
+            titles={k: plan[k]["title"] for k in parts},
+            plan=[[k, plan[k]["kind"], plan[k]["title"], plan[k]["what"]] for k in parts],
+            **({"pick": {"bug": args.pick, "seed": args.seed}} if args.pick else {}))
+    results, folder, caught_rule = [], None, None
     status = "complete"
+    import os
+    hidden = (os.environ.get("PLAYFORGE_WINDOW", "").split(",") + [""])[0].lstrip("-").isdigit() and         int(os.environ["PLAYFORGE_WINDOW"].split(",")[0]) <= -1300  # agents' games off-screen (the dashboard's default)
+    pin = demo_windows.pinned_page(hidden)  # their windows open behind the page instead of flashing on it
+    pin.__enter__()
     try:
         for k in parts:
-            p = PARTS[k]
+            p = plan[k]
             EV.part = k
-            EV.emit("part_start", title=p["title"], **{x: p[x] for x in ("bug", "seed", "budget") if x in p})
+            if p["kind"] in ("report", "replay") and args.pick and caught_rule is None:
+                EV.emit("part_skip", title=p["title"], reason="nothing to report: the rule bug was not caught in the budget")
+                results.append({"part": k, "title": p["title"], "ok": None, "skipped": True})
+                continue
+            EV.emit("part_start", title=p["title"], role=p["kind"], **{x: p[x] for x in ("bug", "seed", "budget") if x in p})
             t0 = time.perf_counter()
-            if k in (1, 4, 5):
+            if p["kind"] == "coord":
                 out = coordinator_part(p, args.godot)
                 ok = bool(out["caught"]) if p["bug"] else not any(v["class"] == "unexplained" for v in out.get("violations", []))
+                if out["caught"] and out["caught"]["finding"][0] == "rule":
+                    caught_rule = out["caught"]["finding"][1]
                 results.append({"part": k, "title": p["title"], "ok": ok, **({"caught_s": out["caught"]["seconds"]} if out["caught"] else {})})
-            elif k == 2:
-                folder = report_part("hole_mismatch", args.godot)
+            elif p["kind"] == "report":
+                folder = report_part(caught_rule or "hole_mismatch", args.godot)
                 results.append({"part": k, "title": p["title"], "ok": folder is not None})
-            elif k == 3:
+            elif p["kind"] == "replay":
                 if folder is None:
-                    found = sorted(DEMO_REPORTS.glob("*_hole_mismatch_*"), key=lambda f: f.stat().st_mtime)
+                    found = sorted(DEMO_REPORTS.glob(f"*_{caught_rule or 'hole_mismatch'}_*"), key=lambda f: f.stat().st_mtime)
                     folder = found[-1] if found else None
                 if folder is None:
                     EV.emit("replay_end", status="skipped", fired=False, tick=None, same_tick=None, violations=0)
@@ -234,6 +291,8 @@ def main() -> None:
                 time.sleep(PAUSE_S.get(k, 4.0))  # time to look at the result and explain it
     except KeyboardInterrupt:
         status = "stopped"
+    finally:
+        pin.__exit__(None, None, None)
     EV.part = None
     EV.emit("summary", results=results, seconds=round(time.perf_counter() - EV.t0, 1))
     EV.emit("run_end", status=status)

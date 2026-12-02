@@ -13,11 +13,11 @@
     <span class="logo"><span class="glyph" aria-hidden="true"></span>PLAY FORGE</span>
     <div class="bar-right">
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="results" role="tab" title="Shortcut: 1">Results</button>
-        <button class="tab" data-tab="coordinator" role="tab" title="Shortcut: 2">Coordinator</button>
-        <button class="tab" data-tab="live" role="tab" title="Shortcut: 3">Live Run</button>
+        <button class="tab active" data-tab="overview" role="tab" title="Shortcut: 1">Overview</button>
+        <button class="tab" data-tab="live" role="tab" title="Shortcut: 2">Live Run</button>
+        <button class="tab" data-tab="coordinator" role="tab" title="Shortcut: 3">Coordinator</button>
         <button class="tab" data-tab="reports" role="tab" title="Shortcut: 4">Bug Reports</button>
-        <button class="tab" data-tab="overview" role="tab" title="Shortcut: 5">Overview</button>
+        <button class="tab" data-tab="results" role="tab" title="Shortcut: 5">Results</button>
       </nav>
       <button class="ghost" id="present" title="Larger text for a projector (shortcut: P)">Present <kbd>P</kbd></button>
     </div>
@@ -25,7 +25,7 @@
 </header>
 
 <main>
-  <section id="tab-results" class="view active">
+  <section id="tab-results" class="view">
     <div class="seg" role="tablist" aria-label="Which results">
       <button class="seg-btn active" data-sub="final1">Final-1 comparison</button>
       <button class="seg-btn" data-sub="mid1">Mid-1 baseline</button>
@@ -225,7 +225,27 @@
           <button class="ghost" id="f1-stop" disabled>Stop</button>
           <button class="primary" id="f1-start" disabled>Start the demo</button>
         </div>
+        <label class="show-games"><input type="checkbox" id="f1-show-games"> Show the agents' game windows
+          <span class="dim">(off by default: they play at about 16× speed, as in the evaluation, and would cover this page; the bug replays always show)</span></label>
         <p class="control-msg" id="f1-msg"></p>
+        <div class="pick" id="f1-pick">
+          <div class="pick-head"><b>Your choice</b><span class="dim">Pick a planted bug and a seed: the Coordinator runs on it now, with the evaluation's budget.</span></div>
+          <div class="pick-row">
+            <label class="sel">Bug <select id="f1-pick-bug">
+              <option value="hole_offset">hole_offset · rule: hole_mismatch</option>
+              <option value="fast_wall_shot">fast_wall_shot · rule: impossible_speed</option>
+              <option value="wall_gap">wall_gap · rule: out_of_bounds</option>
+              <option value="sprite_offset">sprite_offset · visual: ball drawn off</option>
+              <option value="ball_invisible">ball_invisible · visual: ball not drawn</option>
+              <option value="clean">clean game · no bug planted</option>
+            </select></label>
+            <label class="sel">Seed <select id="f1-pick-seed">
+              <option>12346</option><option>12347</option><option>12348</option><option>12349</option><option>12350</option>
+            </select></label>
+            <button class="ghost" id="f1-pick-start" disabled>Run this</button>
+          </div>
+          <p class="pick-expect" id="f1-pick-expect"></p>
+        </div>
       </section>
 
       <ol class="steps five" id="f1-steps"></ol>
@@ -309,10 +329,84 @@
     </div>
     <footer class="source"><span id="rep-source"></span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd> reports</span></footer>
   </section>
-  <section id="tab-overview" class="view empty">
-    <h2>Overview</h2>
-    <p>What PLAY FORGE does, its agents and its invariant checks.</p>
-    <span class="pill">Planned</span>
+  <section id="tab-overview" class="view active">
+    <div class="ov-hero">
+      <p class="eyebrow">PLAY FORGE · automated exploratory QA for indie games · FYP-1</p>
+      <h1 class="ov-h">Agents play the game.<br>Rules catch the bugs.<br><span>Every bug becomes a replayable report.</span></h1>
+      <p class="ov-lead">A team of testing agents plays a real Godot game under a fixed time budget. A Coordinator decides who plays next,
+        an Invariant Monitor checks the game's physics on every tick, a vision model looks for bugs no rule can see, and each catch is
+        cut down to the fewest steps that still reproduce it.</p>
+      <div class="ov-cta">
+        <a class="primary ov-btn" href="#live">Watch it live</a>
+        <a class="ghost ov-btn" href="#results">See the evaluation</a>
+      </div>
+    </div>
+
+    <div class="stats card" id="ov-stats"><div class="stat"><div class="label">Loading…</div></div></div>
+
+    <section class="card">
+      <div class="card-head"><h2>How it works</h2><p class="hint">click a stage to see it in the dashboard</p></div>
+      <ol class="ov-flow">
+        <li><a href="#live" class="ov-stage">
+          <span class="ov-n">1 · The game</span>
+          <img src="/static/levels/level_02.png" alt="2DGolf, level 2" class="ov-thumb">
+          <b>2DGolf in Godot 4.7.2</b>
+          <span>Our test hook drives it over TCP in lockstep, 120 physics ticks per second. The same inputs give the same game, tick for tick, so every run can be replayed exactly.</span>
+        </a></li>
+        <li><a href="#coordinator" class="ov-stage">
+          <span class="ov-n">2 · The players</span>
+          <b>A Coordinator and three agents</b>
+          <span class="ov-agents"><i style="--c:#6fd9e6">Boundary-Breaker</i> rule-based, hard shots at walls and edges
+            <i style="--c:#a5a7f7">Explorer</i> plays towards unexplored parts of the course
+            <i style="--c:#e4f222">Vision inspector</i> a local vision model checks screenshots</span>
+          <span>The Coordinator (UCB1) splits a 180 s budget into 10 s rounds and gives each round to the agent that is paying off.</span>
+        </a></li>
+        <li><a href="#results" class="ov-stage">
+          <span class="ov-n">3 · The judges</span>
+          <b>Invariant Monitor + vision model</b>
+          <span><em>Confirmed bugs:</em> six physics rules checked on every tick, no AI. <em>Suspected bugs:</em> the vision model says where it sees the ball; if that is far from where the physics puts it, or it sees no ball, it is listed apart and never counted as confirmed.</span>
+        </a></li>
+        <li><a href="#reports" class="ov-stage">
+          <span class="ov-n">4 · The output</span>
+          <b>A bug report you can replay</b>
+          <span>Confirm by exact replay, cut down to the fewest shots, 3 exact replays, a control without the bug, small input noise, a screenshot of the moment, and one click to watch it happen in the game.</span>
+        </a></li>
+      </ol>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card-head"><h2>The six rules</h2><p class="hint">checked on every physics tick</p></div>
+        <table class="tests ov-rules">
+          <tbody>
+            <tr><td><code>out_of_bounds</code></td><td>the ball's centre is past a border wall: it went through</td><td class="dim">wall_gap</td></tr>
+            <tr><td><code>impossible_speed</code></td><td>the ball gained speed that damping, gravity and shots cannot explain</td><td class="dim">fast_wall_shot</td></tr>
+            <tr><td><code>hole_mismatch</code></td><td>the ball counts as holed but is not at the hole</td><td class="dim">hole_offset</td></tr>
+            <tr><td><code>never_rests</code></td><td>the ball keeps moving far longer than damping allows</td><td class="dim">found in the original game</td></tr>
+            <tr><td><code>stroke_mismatch</code></td><td>the stroke counter disagrees with the shots really fired</td><td class="dim">–</td></tr>
+            <tr><td><code>invalid_state</code></td><td>position or speed is not a number</td><td class="dim">–</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Right column: the bug it caught. Thresholds are deliberately lenient (the speed tolerance is about twice the worst case seen in 142,000 clean ticks),
+          so a clean game raises nothing.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Built with</h2><p class="hint">runs on one PC, offline</p></div>
+        <ul class="ov-stack">
+          <li><b>Godot 4.7.2</b><span>the game, plus our test hook (GDScript)</span></li>
+          <li><b>Python harness</b><span>agents, Coordinator, monitor, bug reports</span></li>
+          <li><b>qwen3-vl:4b on Ollama</b><span>local vision model, no cloud</span></li>
+          <li><b>FastAPI dashboard</b><span>this page: read-only over the result files</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card ov-limits">
+      <div class="card-head"><h2>Limits, stated up front</h2><p class="hint">and what FYP-2 does about them</p></div>
+      <ul id="ov-limits"></ul>
+    </section>
+
+    <footer class="source"><span>Numbers on this page come from the result files (Final-1 rerun, bug reports), not typed in.</span><span class="keys"><kbd>1</kbd>–<kbd>5</kbd> tabs · <kbd>P</kbd> present</span></footer>
   </section>
 </main>
 
@@ -322,5 +416,6 @@
 <script src="/static/live.js"></script>
 <script src="/static/final1.js"></script>
 <script src="/static/reports.js"></script>
+<script src="/static/overview.js"></script>
 </body>
 </html>

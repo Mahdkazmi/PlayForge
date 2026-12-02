@@ -59,6 +59,50 @@ import llm  # noqa: E402  (constants only: Ollama URL, model, keep-alive)
 router = APIRouter(prefix="/api/live")
 
 
+PICK_BUGS = ["hole_offset", "fast_wall_shot", "wall_gap", "sprite_offset", "ball_invisible", "clean"]  # = demo_final1.py
+PICK_SEEDS = [12346, 12347, 12348, 12349, 12350]
+WINDOW_ENV = "PLAYFORGE_WINDOW"  # = golf_env.WINDOW_ENV
+GAME_W, GAME_H = 1280, 720
+
+
+REPLAY_WINDOW_ENV = "PLAYFORGE_REPLAY_WINDOW"  # read by demo_final1.py for its replay part
+OFF_SCREEN = "-3000,304"  # left of the main screen, where no monitor is
+
+
+def _work_area():
+    import ctypes
+    import ctypes.wintypes as wt
+    r = wt.RECT()
+    ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(r), 0)  # SPI_GETWORKAREA
+    return r
+
+
+def demo_window(show: bool = True) -> str:
+    """Where the agents' game windows of dashboard runs open (top-left of the game area, screen pixels).
+    show=False (the default for demo runs): off the screen. On a projector the agents' games are a blur (they play
+    at ~16x speed, as in the evaluation) and a 1280x720 window would cover the page; off-screen windows render the
+    same frames (checked 2026-12-01: the inspector's screenshots are pixel-identical). show=True: $PLAYFORGE_WINDOW,
+    else the bottom-right corner of the main screen. Size stays 1280x720 (see golf_env.window_position)."""
+    if not show:
+        return OFF_SCREEN
+    if os.environ.get(WINDOW_ENV, "").strip():
+        return os.environ[WINDOW_ENV].strip()
+    try:
+        r = _work_area()
+        return f"{max(r.left, r.right - GAME_W - 8)},{max(r.top + 32, r.bottom - GAME_H - 8)}"
+    except (AttributeError, OSError):
+        return ""
+
+
+def replay_window_at() -> str:
+    """Replays (the bug camera) open in the middle of the main screen, on top: the moment the panel sees the bug."""
+    try:
+        r = _work_area()
+        return f"{max(r.left, (r.left + r.right - GAME_W) // 2)},{max(r.top + 32, (r.top + r.bottom - GAME_H) // 2 + 16)}"
+    except (AttributeError, OSError):
+        return ""
+
+
 class Run:
     def __init__(self, proc: subprocess.Popen, name: str, log, kind: str = "demo"):
         self.proc, self.name, self.log, self.kind = proc, name, log, kind
@@ -158,11 +202,19 @@ def warmup():
 
 @router.post("/start")
 def start(body: dict | None = Body(default=None)):
-    """Start a demo: {"demo": "final1"} runs harness/demo_final1.py; no body (or "mid1") the Mid-1 demo."""
+    """Start a demo: {"demo": "final1"} runs harness/demo_final1.py; {"demo": "pick", "bug": ..., "seed": ...} runs it
+    on the panel's choice (a condition and seed of the evaluation); no body (or "mid1") the Mid-1 demo."""
     global RUN
     which = (body or {}).get("demo", "mid1")
-    if which not in ("mid1", "final1"):
+    if which not in ("mid1", "final1", "pick"):
         raise HTTPException(400, "unknown demo")
+    show_games = bool((body or {}).get("show_games", False))
+    pick = []
+    if which == "pick":
+        bug, seed = str((body or {}).get("bug", "")), (body or {}).get("seed")
+        if bug not in PICK_BUGS or seed not in PICK_SEEDS:
+            raise HTTPException(400, f"pick one of {PICK_BUGS} and a seed of {PICK_SEEDS}")
+        pick = ["--pick", bug, "--seed", str(seed)]
     with LOCK:
         if RUN is not None and RUN.running():
             raise HTTPException(409, "a live run is already in progress")
@@ -179,13 +231,14 @@ def start(body: dict | None = Body(default=None)):
         name = datetime.now().strftime("%Y%m%d_%H%M%S") + ".jsonl"
         log = open(RECORDINGS / name.replace(".jsonl", ".log"), "w", encoding="utf-8")
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
-        cmd = ([sys.executable, "-u", str(DEMO_FINAL1), "--events", str(RECORDINGS / name)] if which == "final1" else
+        cmd = ([sys.executable, "-u", str(DEMO_FINAL1), "--events", str(RECORDINGS / name), *pick] if which in ("final1", "pick") else
                [sys.executable, "-u", str(DEMO), "--clean-shots", str(CLEAN_SHOTS), "--events", str(RECORDINGS / name)])
         proc = subprocess.Popen(
             cmd,
             cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
-            env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
-        RUN = Run(proc, name, log, kind="final1" if which == "final1" else "demo")
+            env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8",
+                 WINDOW_ENV: demo_window(show_games or which == "mid1"), REPLAY_WINDOW_ENV: replay_window_at()})
+        RUN = Run(proc, name, log, kind="final1" if which in ("final1", "pick") else "demo")
         return {"ok": True, "name": name, "demo": which}
 
 
@@ -218,6 +271,8 @@ def replay(body: dict):
                "--events", str(REPLAYS / name)]
         for b in rep.get("bugs") or []:
             cmd += ["--bug", b]
+        if body.get("camera", True):  # bug camera for the projector (replay_window.py --camera); drawing and pacing only
+            cmd += ["--camera", "--report", str(folder / "report.json")]
         if rep.get("rule"):  # rule report: stop a few seconds after the rule fires; say if it is the report's tick
             cmd += ["--expect-rule", rep["rule"], "--hold", "3"]
             if rep.get("violation_tick") is not None:
@@ -226,7 +281,7 @@ def replay(body: dict):
             cmd += ["--hold", "6"]
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         proc = subprocess.Popen(cmd, cwd=str(HARNESS), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
-                                env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8"})
+                                env={**os.environ, "GODOT": godot, "PYTHONIOENCODING": "utf-8", WINDOW_ENV: replay_window_at()})
         RUN = Run(proc, name, log, kind="replay")
         return {"ok": True, "name": name}
 
@@ -252,6 +307,11 @@ def stop_run() -> str:
         how = "killed"
     if not run.log.closed:
         run.log.close()
+    try:  # a killed demo cannot release the page it kept on top of its game windows (demo_windows.py): do it here
+        import demo_windows
+        demo_windows.pin_page(False)
+    except (ImportError, OSError):
+        pass
     return how
 
 

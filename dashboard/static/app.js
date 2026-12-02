@@ -33,6 +33,7 @@ function setPresent(on) {
 }
 $("present").addEventListener("click", () => setPresent(!document.documentElement.classList.contains("present")));
 try { setPresent(localStorage.getItem("pf-present") === "1"); } catch (e) { setPresent(false); }
+if (/[?&]present(&|=|$)/.test(location.search)) setPresent(true);  // /?present: open straight in the projector view
 
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
