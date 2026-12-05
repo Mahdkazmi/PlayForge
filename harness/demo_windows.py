@@ -59,11 +59,57 @@ def pin_page(on: bool) -> int:
     return len(wins)
 
 
+def replay_showing() -> bool:
+    """True while a bug-camera replay window is on the main screen: the only game window that is both on screen and
+    always-on-top (demo_overlay.gd sets it). Agents' games are off-screen, and their splash is not always-on-top."""
+    if os.name != "nt":
+        return False
+    import ctypes
+    import ctypes.wintypes as wt
+    user32 = ctypes.windll.user32
+    sw, sh = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)  # main screen size
+    found = []
+
+    @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def enum(hwnd, _):
+        if user32.IsWindowVisible(hwnd):
+            cls = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(hwnd, cls, 64)
+            if cls.value.startswith("Engine") and user32.GetWindowLongW(hwnd, -20) & 0x8:  # GWL_EXSTYLE, WS_EX_TOPMOST
+                r = wt.RECT()
+                user32.GetWindowRect(hwnd, ctypes.byref(r))
+                if r.right > 0 and r.bottom > 0 and r.left < sw and r.top < sh:
+                    found.append(hwnd)
+        return True
+
+    user32.EnumWindows(enum, 0)
+    return bool(found)
+
+
 @contextlib.contextmanager
 def pinned_page(enabled: bool = True):
-    n = pin_page(True) if enabled else 0
+    """Keep the page on top for the run. Checked again every 0.1 s, not only once: a browser may take a while to
+    show the page's title (seen 2026-12-02 with Opera: no page found at the start, so nothing was pinned), and the
+    page may be opened or reloaded during the run. Not while a bug-camera replay is on screen: re-pinning would put
+    the page back over the replay window (seen 2026-12-05 in Opera: the replay was above the page in 2 samples of 15 s),
+    and no agent game runs during a replay."""
+    if not enabled:
+        yield 0
+        return
+    import threading
+    stop = threading.Event()
+
+    def keep():
+        while not stop.is_set():
+            if not replay_showing():
+                pin_page(True)
+            stop.wait(0.1)  # some browsers (Opera, 2026-12-02) drop always-on-top when another window opens
+
+    t = threading.Thread(target=keep, name="pin_page", daemon=True)
+    t.start()
     try:
-        yield n
+        yield 1
     finally:
-        if n:
-            pin_page(False)
+        stop.set()
+        t.join(timeout=3)
+        pin_page(False)
