@@ -1,0 +1,140 @@
+# PLAY FORGE CI/CD
+#   CI (every push and pull request): unit tests, game regression (reference replays), and PLAY FORGE testing the
+#      game itself: the Coordinator must catch a planted bug and raise nothing on the clean game.
+#   CD (push to main, after CI passes): the dashboard's read-only online copy is built and deployed to GitHub Pages.
+#      A version tag (v*) also publishes a release bundle.
+# The vision model needs a GPU and Ollama, which hosted runners do not have: everything here runs without it.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  unit:
+    name: Unit tests and checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: pip install pillow fastapi uvicorn
+      - name: Compile every Python file
+        run: python -m compileall -q harness dashboard
+      - name: Invariant Monitor unit tests
+        working-directory: harness
+        run: python test_invariant_monitor.py
+      - name: Dashboard builds from the committed results
+        run: python dashboard/export_static.py --out site
+
+  game:
+    name: Game regression and PLAY FORGE smoke test
+    runs-on: windows-latest  # the reference hashes were recorded on Windows
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: pip install pillow fastapi uvicorn
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: godot
+          key: godot-${{ env.GODOT_VERSION }}-win64
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
+          mkdir -p godot && unzip -q godot.zip -d godot
+      - name: Point the harness at Godot and import the game
+        run: |
+          echo "GODOT=$(cygpath -m "$PWD/godot/Godot_v${GODOT_VERSION}_win64_console.exe")" >> "$GITHUB_ENV"
+          "./godot/Godot_v${GODOT_VERSION}_win64_console.exe" --headless --path games/2DGolf --import || true
+      - name: Reference replays (4 final hashes, level-4 anomaly 81/81)
+        working-directory: harness
+        run: python ci_regression.py
+      - name: Shared agent interface reproduces the stored results
+        working-directory: harness
+        env:
+          PLAYFORGE_NO_RENDER: "1"  # no GPU on the runner to render the game
+        run: python test_team.py
+      - name: PLAY FORGE tests the game (planted bug caught, clean game silent)
+        working-directory: harness
+        run: python ci_smoke.py --out out/ci
+      - name: Upload the smoke test's runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playforge-smoke-runs
+          path: harness/out/ci
+          if-no-files-found: ignore
+
+  pages:
+    name: Deploy the dashboard (read-only online copy)
+    needs: [unit, game]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install pillow fastapi uvicorn
+      - name: Build the online copy
+        run: python dashboard/export_static.py --out site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Release bundle
+    needs: [unit, game]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install pillow fastapi uvicorn
+      - name: Build the bundle (source, results, bug reports, online dashboard)
+        run: |
+          name="playforge-${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix="${name}/" -o "${name}-source.zip" HEAD
+          python dashboard/export_static.py --out "dashboard-${GITHUB_REF_NAME}"
+          zip -qr "${name}-dashboard.zip" "dashboard-${GITHUB_REF_NAME}"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" playforge-*.zip --title "PLAY FORGE $GITHUB_REF_NAME" --generate-notes

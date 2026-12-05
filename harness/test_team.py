@@ -17,6 +17,7 @@ shots, coverage per level, and every violation (rule, tick, shot number).
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -85,9 +86,12 @@ def main() -> None:
         case("Boundary-Breaker (5 s at a time) and random-picker Explorer (2 shots at a time) together",
              "hole_offset", 12346, ["boundary_breaker", "explorer_random"],
              {"boundary_breaker": {"seconds": 5.0}, "explorer_random": {"shots": 2}}),
-        case("Boundary-Breaker, 3 shots at a time, rendered with screenshots at rest", "fast_wall_shot", 12346,
-             ["boundary_breaker"], {"boundary_breaker": {"shots": 3}}, frames=True),
     ]
+    if os.environ.get("PLAYFORGE_NO_RENDER"):  # CI runners have no GPU to render the game; run this case locally
+        print("SKIP  rendered case (PLAYFORGE_NO_RENDER set: no GPU on this machine)")
+    else:
+        ok.append(case("Boundary-Breaker, 3 shots at a time, rendered with screenshots at rest", "fast_wall_shot", 12346,
+                       ["boundary_breaker"], {"boundary_breaker": {"shots": 3}}, frames=True))
     sys.exit(0 if all(ok) else 1)
 
 

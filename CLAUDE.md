@@ -36,6 +36,7 @@ Many facts here (versions, settings, results, status, design choices) are **a sn
 
 ```
 PlayForge/
+├── .github/workflows/ci-cd.yml  # CI/CD (GitHub Actions): tests on every push/PR; dashboard to GitHub Pages; release on v* tags
 ├── CLAUDE.md
 ├── README.md
 ├── documents/                 # SRS.pdf (PLAY FORGE Software Requirements Specification, 16 pages, updated 2026-10-18)
@@ -44,6 +45,7 @@ PlayForge/
 ├── dashboard/                 # local web dashboard (FastAPI + one static page, no build step)
 │   ├── app.py                 # Results tab API (read-only, from harness/results) + serves the page
 │   ├── live.py                # Live Run tab: runs harness/demo_mid1.py --events, streams events (SSE), stop, replay
+│   ├── export_static.py       # builds the read-only online copy (CD -> GitHub Pages): saves each read-only route as a file
 │   ├── static/                # index.html, style.css, app.js, live.js, Chart.js + Inter bundled (offline)
 │   └── recordings/            # one .jsonl per live run (complete runs are replayable); .log ignored
 ├── games/2DGolf/              # the Godot project: 2DGolf + test hook
@@ -61,6 +63,8 @@ PlayForge/
     ├── golf_env.py            # gym-style env; starts Godot (needs $GODOT); reset(seed) sends the seed (~line 131)
     ├── invariant_monitor.py   # the 6 invariant rules (see §4)
     ├── test_invariant_monitor.py  # monitor unit tests (plain script, no pytest)
+    ├── ci_regression.py       # CI: the 4 reference replays to their final hashes + level-4 anomaly 81/81 (needs $GODOT)
+    ├── ci_smoke.py            # CI: Coordinator (no inspector) must catch hole_offset 12347 and stay silent on clean 12346
     ├── bugs.json              # answer key: planted bugs + expected rule; known_anomalies
     ├── coverage.py            # cell coverage (40 px grid)
     ├── wall_coverage.py       # wall coverage (segments hit faster than 600 px/s)
@@ -383,6 +387,10 @@ python wall_gap_check.py --scan --random 1000   # adds the 360-degree scan and 1
 # Tests and replays
 python test_team.py                      # shared agent interface vs stored results (3 cases, ~4 min, needs the game)
 python test_invariant_monitor.py         # monitor unit tests (16 checks, all pass)
+python ci_regression.py                  # CI regression: 4 reference hashes + anomaly 81/81 (~1 min, needs the game)
+python ci_smoke.py                       # CI smoke: Coordinator catches hole_offset 12347, clean 12346 silent (~3 min, headless, no model)
+#   PLAYFORGE_NO_RENDER=1 python test_team.py   skips the rendered case (CI runners have no GPU)
+# Online copy of the dashboard (what CD deploys): python dashboard/export_static.py --out site
 python run_replays.py traces/level01_4shots.json -n 3   # exact-replay check (hashes + checkpoints)
 python monitor_trace.py traces/anomaly_level04_zone_bounce.json   # replay a trace under the monitor
 python bug_report.py --latest            # newest evidence in out/evidence/ -> results/bug_reports/<name>/ (~30 s rule bug)
@@ -406,6 +414,8 @@ Demo details (from the test runs; recheck if agents or settings change): Part 1 
 | Anthropic API in `vlm_agent.py` (old scaffold) | Ollama (local), Gemini optional |
 
 ## 9. Status and next steps (updated 2026-11-15; update as work progresses)
+
+- **CI/CD (GitHub Actions, `.github/workflows/ci-cd.yml`).** Every push and pull request: (1) unit job (Ubuntu): every Python file compiles, the 16 monitor unit tests, the dashboard builds from the committed results; (2) game job (Windows, because the reference hashes were recorded on Windows; Godot 4.7.2 downloaded and cached): `ci_regression.py`, `test_team.py` with `PLAYFORGE_NO_RENDER=1` (the rendered case needs a GPU and stays a local check), `ci_smoke.py` (PLAY FORGE testing the game: the frozen `coordinator.run()` with the Boundary-Breaker and random-picker Explorer, its games started headless instead of rendered since rendering only feeds the inspector; the runs are uploaded as artifacts). After both pass on main: the dashboard's read-only online copy (`dashboard/export_static.py`) is deployed to GitHub Pages (needs Settings > Pages > Source: GitHub Actions). A `v*` tag also publishes a release (source zip + online dashboard zip). The vision inspector is not in CI: hosted runners have no GPU or Ollama. Verified locally 2026-12-05: regression all pass, smoke caught hole_mismatch at 20.7 s and 0 violations on clean, `test_team.py` 3/3 + skip, export 180 runs / 7 reports, every tab works under a sub-path. Rule (Mahd, 2026-12-05): describe the pipeline neutrally in documents, as part of the system; no timeline remarks.
 
 FYP stages: Proposal ✅ → Mid-1 ✅ (evaluation done, per Mahd 2026-11-15) → **Final-1 (current)** → Mid-2 → Final-2.
 
