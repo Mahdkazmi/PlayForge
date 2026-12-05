@@ -5,9 +5,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x) => (x === null || x === undefined ? "–" : Number(x).toFixed(1));
   const SYS = {
-    ucb1: { name: "UCB1", long: "UCB1 Coordinator", color: "#a5a7f7" },
-    equal: { name: "Equal turns", long: "Equal turns", color: "#6fd9e6" },
-    random: { name: "Random", long: "Random agent", color: "#8a8f98" },
+    ucb1: { name: "UCB1", long: "UCB1 Coordinator", color: "#4f46e5" },
+    equal: { name: "Equal turns", long: "Equal turns", color: "#0891b2" },
+    random: { name: "Random", long: "Random agent", color: "#737373" },
   };
   const SET_NAMES = { after: "After the fix · 26 Nov", before: "Before the fix · 17 Nov" };
   const ALPHA = 0.05;  // §6f: "faster" only if p < 0.05
@@ -236,9 +236,9 @@
   function renderCurves(d) {
     charts.forEach((c) => c.destroy());
     charts = [];
-    Chart.defaults.color = "#8a8f98";
+    Chart.defaults.color = "#404040";
     Chart.defaults.font.family = "'Inter Variable', Inter, system-ui, sans-serif";
-    Chart.defaults.font.size = 13;
+    Chart.defaults.font.size = 14;
     [["rule", "curve-rule", "curve-rule-h", "Rule bugs"], ["visual", "curve-vis", "curve-vis-h", "Visual bugs"]].forEach(([kind, id, hid, title]) => {
       const curves = Object.keys(SYS).map((s) => ({ s, ...curve(d, kind, s) }));
       const total = Math.max(...curves.map((c) => c.total));
@@ -258,15 +258,15 @@
           responsive: true, maintainAspectRatio: false, animation: false,
           interaction: { mode: "nearest", axis: "x", intersect: false },
           scales: {
-            x: { type: "linear", min: 0, max: d.budget_seconds, grid: { color: "#1a1c1f" }, border: { color: "#23252a" },
+            x: { type: "linear", min: 0, max: d.budget_seconds, grid: { color: "#ececec" }, border: { color: "#d4d4d4" },
                  title: { display: true, text: "seconds of the budget" }, ticks: { stepSize: 30 } },
-            y: { min: 0, max: total, grid: { color: "#1a1c1f" }, border: { display: false }, ticks: { precision: 0 },
+            y: { min: 0, max: total, grid: { color: "#ececec" }, border: { display: false }, ticks: { precision: 0 },
                  title: { display: true, text: "runs caught" } },
           },
           plugins: {
             legend: { position: "bottom", align: "start", labels: { boxWidth: 10, boxHeight: 10, padding: 14 } },
             tooltip: {
-              backgroundColor: "#161718", borderColor: "#23252a", borderWidth: 1, padding: 10, titleColor: "#ffffff", bodyColor: "#d0d6e0",
+              backgroundColor: "#0a0a0a", borderColor: "#0a0a0a", borderWidth: 1, padding: 10, titleColor: "#ffffff", bodyColor: "#e5e5e5",
               callbacks: {
                 title: (items) => `by ${f1(items[0].parsed.x)} s`,
                 label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}/${total}`,

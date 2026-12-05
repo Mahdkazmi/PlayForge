@@ -332,7 +332,7 @@ function showAlert(ev) {
 function showCalm(ev) {
   const a = $("alert");
   a.className = "card alert calm";
-  a.innerHTML = `<div class="kind" style="color:#6fd38a">NO FALSE ALARMS</div>` +
+  a.innerHTML = `<div class="kind" style="color:var(--ok)">NO FALSE ALARMS</div>` +
     `<div class="big">${ev.shots} shots, 0 violations</div>` +
     `<p class="why">No bug was planted, and the invariant checks stayed quiet.</p>`;
   a.hidden = false;
@@ -369,7 +369,7 @@ function draw() {
   $("path-hint").textContent = LIVE.hint;
   const g = LIVE.geo;
   if (!g) {
-    ctx.fillStyle = "#62666d";
+    ctx.fillStyle = "#6b6b6b";
     ctx.font = "13px 'Inter Variable', Inter, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("The level appears here when a run starts", w / 2, h / 2);
@@ -381,9 +381,9 @@ function draw() {
   const ox = (w - (c.right - c.left + 2 * pad) * s) / 2, oy = (h - (c.bottom - c.top + 2 * pad) * s) / 2;
   const X = (x) => ox + (x - c.left + pad) * s, Y = (y) => oy + (y - c.top + pad) * s;
 
-  ctx.fillStyle = "#0f1011";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(X(c.left), Y(c.top), (c.right - c.left) * s, (c.bottom - c.top) * s);
-  ctx.strokeStyle = "#383b3f";
+  ctx.strokeStyle = "#404040";
   ctx.lineWidth = 1.5;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -391,13 +391,13 @@ function draw() {
   ctx.stroke();
 
   const r = Math.max(3, (g.ball_radius || 10) * s);
-  ctx.strokeStyle = "#d0d6e0";
+  ctx.strokeStyle = "#0a0a0a";
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(X(g.hole[0]), Y(g.hole[1]), r * 1.3, 0, Math.PI * 2); ctx.stroke();
 
   const p = LIVE.path.filter(Boolean);
   if (p.length > 1) {
-    ctx.strokeStyle = "rgba(208, 214, 224, 0.55)";
+    ctx.strokeStyle = "rgba(10, 10, 10, 0.4)";
     ctx.lineWidth = 2;
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -406,13 +406,13 @@ function draw() {
     ctx.stroke();
   }
   for (const m of LIVE.marks) {
-    ctx.strokeStyle = "#eb5757";
+    ctx.strokeStyle = "#e7000b";
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(X(m[0]), Y(m[1]), r * 2.2, 0, Math.PI * 2); ctx.stroke();
   }
   if (p.length) {
     const b = p[p.length - 1];
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#0a0a0a";
     ctx.beginPath(); ctx.arc(X(b[0]), Y(b[1]), r, 0, Math.PI * 2); ctx.fill();
   }
 }

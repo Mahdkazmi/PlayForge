@@ -190,16 +190,16 @@ function renderTable(d) {
 
 function renderChart(d) {
   const bugs = d.table.filter((t) => t.condition !== "clean");
-  Chart.defaults.color = "#8a8f98";
+  Chart.defaults.color = "#404040";
   Chart.defaults.font.family = "'Inter Variable', Inter, system-ui, sans-serif";
-  Chart.defaults.font.size = 13;
+  Chart.defaults.font.size = 14;
   window.catchChart = new Chart($("catch-chart"), {
     type: "bar",
     data: {
       labels: bugs.map((t) => t.condition),
       datasets: [
-        { label: `System, parallel-equivalent total shots (${d.meta.parallel_factor} × own shot)`, data: bugs.map((t) => t.avg_parallel_shot), backgroundColor: "#d0d6e0" },
-        { label: `Random agent (${d.meta.random_shots}-shot runs)`, data: bugs.map((t) => t.avg_random_shot), backgroundColor: "#4a4e55" },
+        { label: `System, parallel-equivalent total shots (${d.meta.parallel_factor} × own shot)`, data: bugs.map((t) => t.avg_parallel_shot), backgroundColor: "#171717" },
+        { label: `Random agent (${d.meta.random_shots}-shot runs)`, data: bugs.map((t) => t.avg_random_shot), backgroundColor: "#a3a3a3" },
       ],
     },
     options: {
@@ -207,13 +207,13 @@ function renderChart(d) {
       maintainAspectRatio: false,
       datasets: { bar: { borderRadius: 2, categoryPercentage: 0.6, barPercentage: 0.9 } },
       scales: {
-        x: { grid: { display: false }, border: { color: "#23252a" }, ticks: { color: "#d0d6e0" } },
-        y: { beginAtZero: true, grid: { color: "#1a1c1f" }, border: { display: false }, ticks: { precision: 0 } },
+        x: { grid: { display: false }, border: { color: "#d4d4d4" }, ticks: { color: "#0a0a0a" } },
+        y: { beginAtZero: true, grid: { color: "#ececec" }, border: { display: false }, ticks: { precision: 0 } },
       },
       plugins: {
         legend: { position: "bottom", align: "start", labels: { boxWidth: 10, boxHeight: 10, padding: 16 } },
         tooltip: {
-          backgroundColor: "#161718", borderColor: "#23252a", borderWidth: 1, padding: 10,
+          backgroundColor: "#0a0a0a", borderColor: "#0a0a0a", borderWidth: 1, padding: 10,
           titleColor: "#ffffff", bodyColor: "#d0d6e0",
           callbacks: {
             afterLabel: (ctx) => {

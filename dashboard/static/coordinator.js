@@ -6,12 +6,12 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x) => (x === null || x === undefined ? "–" : Number(x).toFixed(1));
   const ARMS = {
-    boundary_breaker: { name: "Boundary-Breaker", tag: "BB", color: "#6fd9e6" },
-    explorer_random: { name: "Explorer", tag: "E", color: "#a5a7f7" },
-    inspector: { name: "Vision inspector", tag: "VI", color: "#e4f222" },
-    random: { name: "Random agent", tag: "R", color: "#8a8f98" },
+    boundary_breaker: { name: "Boundary-Breaker", tag: "BB", color: "#0891b2" },
+    explorer_random: { name: "Explorer", tag: "E", color: "#4f46e5" },
+    inspector: { name: "Vision inspector", tag: "VI", color: "#ca8a04" },
+    random: { name: "Random agent", tag: "R", color: "#737373" },
   };
-  const arm = (a) => ARMS[a] || { name: a, tag: a, color: "#8a8f98" };
+  const arm = (a) => ARMS[a] || { name: a, tag: a, color: "#737373" };
   const SYSTEMS = { ucb1: "UCB1", equal: "Equal turns", random: "Random" };
   const SETS = { after: "After the fix", before: "Before the fix" };
   const ORDER = ["clean", "hole_offset", "fast_wall_shot", "wall_gap", "sprite_offset", "ball_invisible"];
@@ -159,7 +159,7 @@
 
   function renderScores(r) {
     if (chart) chart.destroy();
-    Chart.defaults.color = "#8a8f98";
+    Chart.defaults.color = "#404040";
     Chart.defaults.font.family = "'Inter Variable', Inter, system-ui, sans-serif";
     const arms = [...new Set(r.rounds.map((x) => x.arm))];
     const ucb = r.system === "ucb1" && r.rounds.some((x) => x.ucb && Object.keys(x.ucb).length);
@@ -179,13 +179,13 @@
         responsive: true, maintainAspectRatio: false, animation: false,
         interaction: { mode: "index", intersect: false },
         scales: {
-          x: { title: { display: true, text: "round" }, grid: { display: false }, border: { color: "#23252a" } },
-          y: { beginAtZero: true, grid: { color: "#1a1c1f" }, border: { display: false }, title: { display: true, text: ucb ? "UCB score" : "reward" } },
+          x: { title: { display: true, text: "round" }, grid: { display: false }, border: { color: "#d4d4d4" } },
+          y: { beginAtZero: true, grid: { color: "#ececec" }, border: { display: false }, title: { display: true, text: ucb ? "UCB score" : "reward" } },
         },
         plugins: {
           legend: { display: ucb, position: "bottom", align: "start", labels: { boxWidth: 10, boxHeight: 10, padding: 14 } },
           tooltip: {
-            backgroundColor: "#161718", borderColor: "#23252a", borderWidth: 1, padding: 10, titleColor: "#ffffff", bodyColor: "#d0d6e0",
+            backgroundColor: "#0a0a0a", borderColor: "#0a0a0a", borderWidth: 1, padding: 10, titleColor: "#ffffff", bodyColor: "#e5e5e5",
             callbacks: {
               title: (it) => { const x = r.rounds[it[0].dataIndex]; return `Round ${x.round}: ${arm(x.arm).name} played`; },
               label: (ctx) => (ucb ? `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)}` : `reward ${Number(ctx.parsed.y).toFixed(2)}`),

@@ -49,7 +49,7 @@ window.PF_STATIC = true;
     const n = document.createElement("div");
     n.textContent = "Online copy, read-only: results, Coordinator runs and bug reports from the repository. Live runs need the game and a GPU: run it locally.";
     n.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:6px 14px;font:12px/1.4 system-ui,sans-serif;" +
-                      "background:#1b1d22;color:#c9ced6;border-top:1px solid #2a2d33;text-align:center";
+                      "background:#fafafa;color:#404040;border-top:1px solid #e5e5e5;text-align:center";
     document.body.appendChild(n);
   });
 })();

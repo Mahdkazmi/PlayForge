@@ -8,11 +8,11 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const LEVEL = (l) => String(l || "").replace(/^(res:\/\/scenes\/)?level_0?(\d+)(\.tscn)?$/, "Level $2");
   const ARMS = {
-    boundary_breaker: { name: "Boundary-Breaker", color: "#6fd9e6", what: "rule-based: aims hard shots at walls and edges" },
-    explorer_random: { name: "Explorer", color: "#a5a7f7", what: "plays towards unexplored parts of the course" },
-    inspector: { name: "Vision inspector", color: "#e4f222", what: "the vision model checks a screenshot for visual bugs" },
+    boundary_breaker: { name: "Boundary-Breaker", color: "#0891b2", what: "rule-based: aims hard shots at walls and edges" },
+    explorer_random: { name: "Explorer", color: "#4f46e5", what: "plays towards unexplored parts of the course" },
+    inspector: { name: "Vision inspector", color: "#ca8a04", what: "the vision model checks a screenshot for visual bugs" },
   };
-  const arm = (a) => ARMS[a] || { name: a, color: "#8a8f98", what: "" };
+  const arm = (a) => ARMS[a] || { name: a, color: "#737373", what: "" };
   // [part, kind, title, what]; a run's own plan (run_start.plan) replaces it, e.g. for the panel's choice
   const PLAN = [
     [1, "coord", "The Coordinator finds a rule bug", "UCB1 splits a 180 s budget between three agents; the Invariant Monitor catches hole_offset."],
